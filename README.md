@@ -23,8 +23,10 @@ The full list of differences to upstream is tracked in [CUSTOMIZATIONS.md](CUSTO
 ### Additional features
 
 - 💌 **SillyTavern Multiple Greetings** — importing a SillyTavern character card picks up every
-  greeting (`first_mes` plus `alternate_greetings`), so a conversation can start with any of the
-  card's opening messages and you can switch between them like regenerated replies.
+  greeting (`first_mes` plus `alternate_greetings`), so a new conversation starts with any of the
+  card's opening messages and you can switch between them like regenerated replies. The greetings can be edited, reordered and added on the assistant's prompt page. The import also folds the card's example dialogue and extra instructions into the system prompt, uses a PNG card as the assistant's avatar, and accepts V1 cards (flat JSON without a `spec`).
+
+  Design informed by [rikkaST](https://github.com/yufanx79-gif/rikkaST), [rikkahub-plus](https://github.com/heikeyangle-code/rikkahub-plus) and [rikkahub-sillytavern-android](https://github.com/MiaoWuNYA/rikkahub-sillytavern-android)
 
 ### Included Features
 

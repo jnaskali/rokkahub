@@ -1936,4 +1936,8 @@
   <string name="setting_display_page_chat_scroll_mode_desc">Оставляйте сообщение вверху или прокручивайте вместе с ответом</string>
   <string name="setting_display_page_chat_scroll_mode_pin">Закрепить моё сообщение</string>
   <string name="setting_display_page_chat_scroll_mode_follow">Следовать за ответом</string>
+  <string name="assistant_page_alternate_greetings">Альтернативные приветствия</string>
+  <string name="assistant_page_alternate_greetings_desc">Альтернативные варианты первого сообщения; переключайте их в чате как сгенерированные заново ответы</string>
+  <string name="assistant_page_alternate_greeting_move_up">Поднять приветствие</string>
+  <string name="assistant_page_alternate_greeting_move_down">Опустить приветствие</string>
 </resources>

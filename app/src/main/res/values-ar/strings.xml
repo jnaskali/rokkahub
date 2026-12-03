@@ -1934,4 +1934,8 @@
   <string name="setting_display_page_chat_scroll_mode_desc">أبقِ رسالتك في الأعلى، أو تابع الرد بالتمرير</string>
   <string name="setting_display_page_chat_scroll_mode_pin">تثبيت رسالتي</string>
   <string name="setting_display_page_chat_scroll_mode_follow">متابعة الرد</string>
+  <string name="assistant_page_alternate_greetings">تحيات بديلة</string>
+  <string name="assistant_page_alternate_greetings_desc">رسائل افتتاحية بديلة، بدّل بينها في الدردشة مثل الردود المعاد توليدها</string>
+  <string name="assistant_page_alternate_greeting_move_up">نقل التحية لأعلى</string>
+  <string name="assistant_page_alternate_greeting_move_down">نقل التحية لأسفل</string>
 </resources>

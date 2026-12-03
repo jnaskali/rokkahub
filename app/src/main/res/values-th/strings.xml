@@ -1936,4 +1936,8 @@
   <string name="setting_display_page_chat_scroll_mode_desc">ให้ข้อความของคุณอยู่ด้านบน หรือเลื่อนตามการตอบกลับ</string>
   <string name="setting_display_page_chat_scroll_mode_pin">ปักหมุดข้อความของฉัน</string>
   <string name="setting_display_page_chat_scroll_mode_follow">ติดตามการตอบกลับ</string>
+  <string name="assistant_page_alternate_greetings">คำทักทายสำรอง</string>
+  <string name="assistant_page_alternate_greetings_desc">ข้อความเปิดแบบอื่น สลับดูในแชทได้เหมือนคำตอบที่สร้างใหม่</string>
+  <string name="assistant_page_alternate_greeting_move_up">เลื่อนคำทักทายขึ้น</string>
+  <string name="assistant_page_alternate_greeting_move_down">เลื่อนคำทักทายลง</string>
 </resources>

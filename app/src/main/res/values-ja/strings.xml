@@ -1936,4 +1936,8 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_display_page_chat_scroll_mode_desc">自分のメッセージを上部に固定するか、返信に合わせてスクロールします</string>
   <string name="setting_display_page_chat_scroll_mode_pin">自分のメッセージをピン留め</string>
   <string name="setting_display_page_chat_scroll_mode_follow">返信に追従</string>
+  <string name="assistant_page_alternate_greetings">代替グリーティング</string>
+  <string name="assistant_page_alternate_greetings_desc">開始メッセージの代替バージョン。再生成された返信のようにチャット内で切り替えられます</string>
+  <string name="assistant_page_alternate_greeting_move_up">グリーティングを上へ移動</string>
+  <string name="assistant_page_alternate_greeting_move_down">グリーティングを下へ移動</string>
 </resources>

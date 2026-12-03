@@ -1938,4 +1938,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_display_page_chat_scroll_mode_desc">将你的消息固定在顶部，或跟随回复一起滚动</string>
   <string name="setting_display_page_chat_scroll_mode_pin">置顶我的消息</string>
   <string name="setting_display_page_chat_scroll_mode_follow">跟随回复</string>
+  <string name="assistant_page_alternate_greetings">备选开场白</string>
+  <string name="assistant_page_alternate_greetings_desc">开场消息的备选版本，在聊天中像重新生成的回复一样切换</string>
+  <string name="assistant_page_alternate_greeting_move_up">上移开场白</string>
+  <string name="assistant_page_alternate_greeting_move_down">下移开场白</string>
 </resources>

@@ -445,6 +445,12 @@ private fun AssistantPromptContent(
             }
         }
 
+        // Rokka: alternative greetings, edited like the preset messages above
+        AlternateGreetingsSection(
+            assistant = assistant,
+            onUpdate = onUpdate,
+        )
+
         SectionHeader(
             title = stringResource(R.string.assistant_page_regex_title),
             description = stringResource(R.string.assistant_page_regex_desc),

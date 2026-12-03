@@ -37,6 +37,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.rerere.ai.ui.UIMessage
 import me.rerere.rikkahub.data.model.Assistant
+import me.rerere.rikkahub.data.model.Avatar
 import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.ui.components.ui.AutoAIIcon
 import me.rerere.rikkahub.ui.context.LocalToaster
@@ -150,13 +151,13 @@ private fun SillyTavernImporter(
 
 private interface TavernCardParser {
     val specName: String
-    fun parse(context: Context, json: JsonObject, background: String?): Assistant
+    fun parse(context: Context, json: JsonObject, background: String?, avatar: String?): Assistant
 }
 
 private class CharaCardV2Parser : TavernCardParser {
     override val specName: String = "chara_card_v2"
 
-    override fun parse(context: Context, json: JsonObject, background: String?): Assistant {
+    override fun parse(context: Context, json: JsonObject, background: String?, avatar: String?): Assistant {
         val data = json["data"]?.jsonObject ?: error(context.getString(R.string.assistant_importer_missing_data_field))
         val name = data["name"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: error(context.getString(R.string.assistant_importer_missing_name_field))
@@ -165,6 +166,8 @@ private class CharaCardV2Parser : TavernCardParser {
         val description = data["description"]?.jsonPrimitiveOrNull?.contentOrNull
         val personality = data["personality"]?.jsonPrimitiveOrNull?.contentOrNull
         val scenario = data["scenario"]?.jsonPrimitiveOrNull?.contentOrNull
+        // Rokka: the alternate greetings of the card
+        val alternateGreetings = data.stringList("alternate_greetings")
 
         val prompt = buildString {
             appendLine("You are roleplaying as $name.")
@@ -181,13 +184,17 @@ private class CharaCardV2Parser : TavernCardParser {
             appendLine()
             appendLine("## Scenario")
             append(scenario ?: "Empty")
-        }
+        }.appendCardSections(data) // Rokka: example dialogue and the extra instructions of the card
 
         return Assistant(
             name = name,
             presetMessages = if (firstMessage != null) listOf(UIMessage.assistant(firstMessage)) else emptyList(),
+            alternateGreetings = alternateGreetings,
             systemPrompt = prompt,
-            background = background
+            background = background,
+            // Rokka: the card image doubles as the avatar
+            avatar = if (avatar != null) Avatar.Image(avatar) else Avatar.Dummy,
+            useAssistantAvatar = avatar != null
         )
     }
 }
@@ -195,7 +202,7 @@ private class CharaCardV2Parser : TavernCardParser {
 private class CharaCardV3Parser : TavernCardParser {
     override val specName: String = "chara_card_v3"
 
-    override fun parse(context: Context, json: JsonObject, background: String?): Assistant {
+    override fun parse(context: Context, json: JsonObject, background: String?, avatar: String?): Assistant {
         val data = json["data"]?.jsonObject ?: error(context.getString(R.string.assistant_importer_missing_data_field))
         val name = data["name"]?.jsonPrimitiveOrNull?.contentOrNull ?: error(context.getString(R.string.assistant_importer_missing_name_field))
         val description = data["description"]?.jsonPrimitiveOrNull?.contentOrNull
@@ -203,6 +210,8 @@ private class CharaCardV3Parser : TavernCardParser {
         val system = data["system_prompt"]?.jsonPrimitiveOrNull?.contentOrNull
         val personality = data["personality"]?.jsonPrimitiveOrNull?.contentOrNull
         val scenario = data["scenario"]?.jsonPrimitiveOrNull?.contentOrNull
+        // Rokka: the alternate greetings of the card
+        val alternateGreetings = data.stringList("alternate_greetings")
 
         val prompt = buildString {
             appendLine("You are roleplaying as $name.")
@@ -219,18 +228,33 @@ private class CharaCardV3Parser : TavernCardParser {
             appendLine()
             appendLine("## Scenario")
             append(scenario ?: "Empty")
-        }
+        }.appendCardSections(data) // Rokka: example dialogue and the extra instructions of the card
 
         return Assistant(
             name = name,
             presetMessages = if (firstMessage != null) listOf(UIMessage.assistant(firstMessage)) else emptyList(),
+            alternateGreetings = alternateGreetings,
             systemPrompt = prompt,
-            background = background
+            background = background,
+            // Rokka: the card image doubles as the avatar
+            avatar = if (avatar != null) Avatar.Image(avatar) else Avatar.Dummy,
+            useAssistantAvatar = avatar != null
         )
     }
 }
 
+// Rokka: V1 cards keep their fields at the top level; wrapped as `data` they read exactly like V2
+private class CharaCardV1Parser : TavernCardParser {
+    override val specName: String = "chara_card_v1"
+
+    override fun parse(context: Context, json: JsonObject, background: String?, avatar: String?): Assistant {
+        val wrapped = JsonObject(json + ("data" to json))
+        return CharaCardV2Parser().parse(context = context, json = wrapped, background = background, avatar = avatar)
+    }
+}
+
 private val TAVERN_PARSERS: Map<String, TavernCardParser> = listOf(
+    CharaCardV1Parser(),
     CharaCardV2Parser(),
     CharaCardV3Parser()
 ).associateBy { it.specName }
@@ -239,11 +263,13 @@ private fun parseAssistantFromJson(
     context: Context,
     json: JsonObject,
     background: String?,
+    avatar: String?,
 ): Assistant {
+    // Rokka: cards without a spec are told apart by shape — a `data` object means V2/V3, otherwise V1
     val spec = json["spec"]?.jsonPrimitive?.contentOrNull
-        ?: error(context.getString(R.string.assistant_importer_missing_spec_field))
+        ?: if (json["data"] is JsonObject) "chara_card_v2" else "chara_card_v1"
     val parser = TAVERN_PARSERS[spec] ?: error(context.getString(R.string.assistant_importer_unsupported_spec, spec))
-    return parser.parse(context = context, json = json, background = background)
+    return parser.parse(context = context, json = json, background = background, avatar = avatar)
 }
 
 // endregion
@@ -257,14 +283,18 @@ private suspend fun importAssistantFromUri(
 ) {
     try {
         val mime = withContext(Dispatchers.IO) { filesManager.getFileMimeType(uri) }
-        val (jsonString, backgroundStr) = withContext(Dispatchers.IO) {
+        val (jsonString, backgroundStr, avatarStr) = withContext(Dispatchers.IO) {
             when (mime) {
                 "image/png" -> {
                     val result = ImageUtils.getTavernCharacterMeta(context, uri)
                     result.map { base64Data ->
                         val json = String(Base64.decode(base64Data, Base64.DEFAULT))
-                        val bg = filesManager.createChatFilesByContents(listOf(uri)).first().toString()
-                        json to bg
+                        // Rokka: the card image is the avatar too. Two copies, because avatar and background
+                        // sharing one file would lose it as soon as either is replaced
+                        val savedUris = filesManager.createChatFilesByContents(listOf(uri, uri))
+                        val bg = savedUris.first().toString()
+                        val avatar = savedUris.last().toString()
+                        Triple(json, bg, avatar)
                     }.getOrElse { throw it }
                 }
 
@@ -272,14 +302,19 @@ private suspend fun importAssistantFromUri(
                     val json = context.contentResolver.openInputStream(uri)?.bufferedReader()
                         .use { it?.readText() }
                         ?: error(context.getString(R.string.assistant_importer_read_json_failed))
-                    json to null
+                    Triple(json, null, null)
                 }
 
                 else -> error(context.getString(R.string.assistant_importer_unsupported_file_type, mime ?: "unknown"))
             }
         }
         val json = Json.parseToJsonElement(jsonString).jsonObject
-        val assistant = parseAssistantFromJson(context = context, json = json, background = backgroundStr)
+        val assistant = parseAssistantFromJson(
+            context = context,
+            json = json,
+            background = backgroundStr,
+            avatar = avatarStr,
+        )
         onImport(assistant)
     } catch (exception: Exception) {
         exception.printStackTrace()

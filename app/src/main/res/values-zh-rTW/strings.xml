@@ -1934,4 +1934,8 @@
   <string name="setting_display_page_chat_scroll_mode_desc">讓您的訊息保持在頂端，或隨回覆一起捲動</string>
   <string name="setting_display_page_chat_scroll_mode_pin">釘選我的訊息</string>
   <string name="setting_display_page_chat_scroll_mode_follow">跟隨回覆</string>
+  <string name="assistant_page_alternate_greetings">備選開場白</string>
+  <string name="assistant_page_alternate_greetings_desc">開場訊息的備選版本，在聊天中像重新產生的回覆一樣切換</string>
+  <string name="assistant_page_alternate_greeting_move_up">上移開場白</string>
+  <string name="assistant_page_alternate_greeting_move_down">下移開場白</string>
 </resources>
