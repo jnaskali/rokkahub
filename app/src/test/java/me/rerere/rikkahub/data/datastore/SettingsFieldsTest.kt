@@ -118,7 +118,11 @@ private val SAMPLE = Settings(
     customThemes = listOf(CustomTheme(id = "theme", name = "Theme")),
     developerMode = true,
     displaySetting = DisplaySetting(userNickname = "me"),
-    networkSetting = NetworkSetting(userAgent = "agent"),
+    networkSetting = NetworkSetting(
+        userAgent = "agent",
+        openRouterAppTitle = "custom-app",
+        openRouterAppUrl = "https://app.example.com",
+    ),
     favoriteModels = listOf(id(30)),
     chatModelId = id(1),
     fastModelId = id(2),
@@ -167,7 +171,6 @@ private val SAMPLE = Settings(
     webServerAccessPassword = "secret",
     webServerLocalhostOnly = true,
     backupReminderConfig = BackupReminderConfig(enabled = true),
-    sponsorAlertDismissedAt = 7,
 )
 
 private val STORED_KEYS = setOf(
@@ -222,5 +225,4 @@ private val STORED_KEYS = setOf(
     "lorebooks",
     "quick_messages",
     "backup_reminder_config",
-    "sponsor_alert_dismissed_at",
 )

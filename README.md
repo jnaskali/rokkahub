@@ -5,7 +5,8 @@
   <a href="releases"><img src="https://img.shields.io/github/v/release/jnaskali/rokkahub" alt="version tag"/></a>
 
   A personal fork of [RikkaHub](https://github.com/rikkahub/rikkahub) — a native Android LLM chat
-  client that supports different LLM providers — with small extras.
+  client that supports different LLM providers — with small extras, and without tracking, analytics
+  or sponsor content.
 
 </div>
 
@@ -18,15 +19,15 @@ and only add a small set of features on top, keeping downstream customizations s
 > ["Rikka Rokassa"](https://en.wiktionary.org/wiki/rikka_rokassa)
 > IPA: /ˈrikːɑ ˈrokɑsːɑ/ — (Finnish, idiomatic) an insignificant detail, just one thing among many
 
-The full list of differences to upstream is tracked in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md). Additions listed below.
+Design informed by [rikkaST](https://github.com/yufanx79-gif/rikkaST), [rikkahub-plus](https://github.com/heikeyangle-code/rikkahub-plus) and [rikkahub-sillytavern-android](https://github.com/MiaoWuNYA/rikkahub-sillytavern-android) The full list of differences to upstream is tracked in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md). Additions and
+removals are listed below.
 
 ### Additional features
 
 - 💌 **SillyTavern Multiple Greetings** — importing a SillyTavern character card picks up every
   greeting (`first_mes` plus `alternate_greetings`), so a new conversation starts with any of the
   card's opening messages and you can switch between them like regenerated replies. The greetings can be edited, reordered and added on the assistant's prompt page. The import also folds the card's example dialogue and extra instructions into the system prompt, uses a PNG card as the assistant's avatar, and accepts V1 cards (flat JSON without a `spec`).
-
-  Design informed by [rikkaST](https://github.com/yufanx79-gif/rikkaST), [rikkahub-plus](https://github.com/heikeyangle-code/rikkahub-plus) and [rikkahub-sillytavern-android](https://github.com/MiaoWuNYA/rikkahub-sillytavern-android)
+- 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
 
 ### Included Features
 
@@ -65,12 +66,14 @@ Technology stack documentation:
 - [Okhttp](https://square.github.io/okhttp/) (HTTP client)
 - [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (JSON serialization)
 
-> [!TIP]
-> You need a `google-services.json` file at `app` folder to build the app.
+> [!NOTE]
+> Unlike upstream, this fork does not use Firebase, so no `google-services.json` is needed to build the app.
 
 ## Installation
 
-There are currently no prebuilt releases for this fork; to build the APK yourself:
+APKs are published through GitHub Releases: pushing an `x.y.z` tag creates a release with the signed
+`rokkahub-<version>-arm64-v8a.apk` and its mapping file, and the daily build keeps a `nightly`
+pre-release with APKs for every ABI. To build the APK yourself:
 
 ```bash
 ./gradlew assembleGithubRelease

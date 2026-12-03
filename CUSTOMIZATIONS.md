@@ -13,8 +13,46 @@ Keep this list up to date whenever the fork diverges from upstream.
   stay `me.rerere.rikkahub` so merges with upstream are unaffected. Launcher, themed
   (monochrome) and notification icons, as well as `docs/icon.png`, are generated from
   `docs/rokkahub-icon.webp`.
-- **SillyTavern Multiple Greetings** (first downstream feature, planned): import `first_mes` plus
-  all `alternate_greetings` from character cards as alternative opening messages (branching on
-  the first assistant message). Downstream logic lives in its own file next to
-  `app/src/main/java/me/rerere/rikkahub/ui/pages/assistant/detail/AssistantImporter.kt`, with only
-  minimal wiring inside upstream files.
+- **No tracking or telemetry**: Firebase Analytics and Crashlytics are gone (Gradle plugins, BOM,
+  the event logging in `ChatVM`, and the `GOOGLE_SERVICES_JSON` step in both workflows), so the
+  app builds without `google-services.json`. The on-device `CrashHandler` and the in-app Request
+  Logs page are untouched.
+- **No phone-home**: the update checker (`updates.rikka-ai.com`) is removed together with the
+  drawer's update card and the "pause for N days" reminder setting, as are `SponsorAPI`
+  (`sponsors.rikka-ai.com`), the donate page with its reminder dialog, and the unused
+  `api.rikka-ai.com` Retrofit. Only the SemVer comparator survives as `utils/Version.kt`.
+- **No sponsor or affiliate content**: sponsor/reseller presets are dropped from
+  `DEFAULT_PROVIDERS`, `RecommendedProviders.kt` and the "Recommended providers" sheet are deleted,
+  and the hard-coded AiHubMix `APP-Code` and OpenRouter `X-Title`/`HTTP-Referer` headers are gone
+  from `ai` and `mediagen`. The default TTS preset is OpenAI instead of AiHubMix and the SiliconFlow
+  preset no longer links to a referral URL. Providers that users already configured are kept.
+- **OpenRouter attribution is a setting** (downstream): `NetworkSetting.openRouterAppTitle` /
+  `openRouterAppUrl` (defaults `RikkaHub` / `https://rikka-ai.com`) are applied to `openrouter.ai`
+  requests only by `data/remote/OpenRouterAttributionInterceptor.kt` and edited under Settings →
+  Network by `OpenRouterIdentityGroup.kt`. A blank value sends no header; a provider's custom
+  header wins.
+- **No upstream promotion**: QQ/Discord/documentation links, the `rikka-ai.com` watermarks on
+  exported images (`ConversationExport`, `Mermaid`), `.github/FUNDING.yml` and the AiHubMix
+  "10% off" tag are removed. The About page, the share text and the web UI footer point to
+  `https://jnaskali.github.io/rokkahub/` and `https://github.com/jnaskali/rokkahub`.
+- **Release logging**: the OkHttp `HttpLoggingInterceptor` (headers to logcat) only runs in debug
+  builds.
+- **CI workflows** (`.github/workflows/`): `release.yml` and `daily-build.yml` are rewritten in
+  English and trimmed to what the fork publishes. The Play AAB build and the Google Play upload are
+  gone (the fork has no Play listing; the `play` flavor stays in Gradle), the `KEY_BASE64` /
+  `SIGNING_CONFIG` secrets are validated up front instead of failing on an unsigned APK, artifacts are
+  named `rokkahub-<version>-arm64-v8a.apk`, and each workflow has a `concurrency` group and a timeout.
+  The `publish-release` skill (`.agents/skills/publish-release/SKILL.md`) targets `jnaskali/rokkahub`
+  with English-only changelogs and no Play steps.
+- **Kept on purpose**: the "RikkaHub" hosted search provider (needs an upstream API key), the
+  models.dev catalog refresh, the `rikkahub.github.io` MCP OAuth client metadata URL and the
+  default `RikkaHub-Android/<version>` User-Agent.
+- **SillyTavern Multiple Greetings** (downstream feature): the card importers read `alternate_greetings`
+  into `Assistant.alternateGreetings` (`data/model/Assistant.kt`), and a new conversation opens on
+  the first preset message with the greetings as branches of that node
+  (`data/model/AssistantPresetMessages.kt`, wired in `ChatService.newConversation`), so they switch
+  like regenerated replies. The greetings are edited, reordered and added on the prompt page by
+  `AlternateGreetingsSection` (`ui/pages/assistant/detail/AssistantAlternateGreetings.kt`).
+  `TavernCardFields.kt` (same package) also folds the card's example dialogue and post-history/depth
+  instructions into the system prompt, and `AssistantImporter.kt` accepts V1 cards (flat JSON without
+  a `spec`, detected by shape) and uses the card image as the assistant's avatar.

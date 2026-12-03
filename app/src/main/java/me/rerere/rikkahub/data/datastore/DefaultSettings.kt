@@ -43,8 +43,8 @@ internal val DEFAULT_TTS_PROVIDERS = listOf(
     ),
     TTSProviderSetting.OpenAI(
         id = Uuid.parse("e36b22ef-ca82-40ab-9e70-60cad861911c"),
-        name = "AiHubMix",
-        baseUrl = "https://aihubmix.com/v1",
+        name = "OpenAI",
+        baseUrl = "https://api.openai.com/v1",
         model = "gpt-4o-mini-tts",
         voice = "alloy",
     )

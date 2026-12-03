@@ -85,7 +85,6 @@ data class Settings(
     val webServerAccessPassword: String = "",
     val webServerLocalhostOnly: Boolean = false,
     val backupReminderConfig: BackupReminderConfig = BackupReminderConfig(),
-    val sponsorAlertDismissedAt: Int = 0,
 ) {
     companion object {
         // 构造一个用于初始化的settings, 但它不能用于保存，防止使用初始值存储
@@ -96,6 +95,9 @@ data class Settings(
 @Serializable
 data class NetworkSetting(
     val userAgent: String = "",
+    // 发给 OpenRouter 的应用标识（X-Title / HTTP-Referer），留空则不发送对应请求头
+    val openRouterAppTitle: String = "RikkaHub",
+    val openRouterAppUrl: String = "https://rikka-ai.com",
     val proxyUrl: String = "",
     val proxyUsername: String = "",
     val proxyPassword: String = "",
@@ -161,7 +163,6 @@ data class DisplaySetting(
     val showTokenUsage: Boolean = true,
     val showThinkingContent: Boolean = true,
     val autoCloseThinking: Boolean = true,
-    val updateCheckDisabledUntilEpochMillis: Long = 0L,
     val showMessageJumper: Boolean = true,
     val messageJumperOnLeft: Boolean = false,
     val fontSizeRatio: Float = 1.0f,
