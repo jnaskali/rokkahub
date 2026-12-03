@@ -4,7 +4,28 @@
 
 RikkaHub is a native Android LLM chat client that supports switching between different AI providers
 for conversations.
+
 Built with Jetpack Compose, Kotlin, and follows Material 3 Expressive (MD3 Expressive) design language.
+
+## Fork Policy (Rokka)
+
+This repository is a personal downstream fork (`jnaskali/rokkahub`) of upstream RikkaHub
+(<https://github.com/rikkahub/rikkahub>, canonical repo `re-ovo/rikkahub`). The development
+philosophy is to stay as close to upstream as possible while adding new features:
+
+- **Track upstream**: merge upstream changes regularly; do not reformat, refactor, or rewrite
+  upstream code without a downstream feature requiring it.
+- **Isolate downstream code**: keep fork-specific logic in new, separate files (e.g. dedicated
+  importers, transformers, components) and touch upstream files only for the minimal wiring
+  needed to hook them in. This keeps merges with upstream trivial.
+- **Keep it simple and elegant**: downstream customizations should be small, self-contained, and
+  easy to review as a diff against upstream.
+- **English only**: `README.md` and commit messages are written in English only, even when
+  upstream uses other languages.
+- **No official promotion**: upstream sponsors, donations, notices, download links, and star
+  history must not appear in the fork; remove them whenever a merge reintroduces them.
+- **Document the diff**: every difference to upstream must be recorded in
+  [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
 
 ## Design Language
 
@@ -29,9 +50,6 @@ Material 3 look (cards with dividers, plain forms).
 ./gradlew spotlessApply          # 用 ktlint 格式化相对 origin/master 改动过的 Kotlin 文件
 ./gradlew spotlessCheck          # 只检查格式不改文件
 ```
-
-App 有一个 `distribution` 维度的 product flavor：`github`（默认）和 `play`，共用同一个 applicationId。
-渠道差异用 `BuildConfig.IS_PLAY_STORE` 判断（如 Play 版不检查更新、不显示更新提醒）。
 
 ## Module Structure
 

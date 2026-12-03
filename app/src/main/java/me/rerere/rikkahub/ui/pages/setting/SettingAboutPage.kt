@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toOffset
@@ -165,12 +166,23 @@ fun SettingAboutPage() {
                                 .drawAppLogo(logoLayers)
                         )
 
-                        Text(
-                            text = "RikkaHub",
-                            style = MaterialTheme.typography.headlineLargeEmphasized.copy(
-                                fontWeight = FontWeight.Black,
-                            ),
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "RokkaHub",
+                                style = MaterialTheme.typography.headlineLargeEmphasized.copy(
+                                    fontWeight = FontWeight.Black,
+                                ),
+                            )
+                            Text(
+                                text = "a RikkaHub fork by Juhani Naskali",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
 
