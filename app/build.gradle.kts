@@ -32,6 +32,10 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
+
+        // Rokka: the version carries a local build number, e.g. 3.3.4-1, the same form as the release
+        // tags; release.yml passes -ProkkaLocalBuild=<n>, everything else builds -1
+        versionName = "$versionName-${project.findProperty("rokkaLocalBuild") ?: 1}"
     }
 
     splits {

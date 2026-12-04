@@ -4,7 +4,7 @@
   <a href="https://github.com/rikkahub/rikkahub/releases"><img src="https://img.shields.io/github/v/release/rikkahub/rikkahub?label=upstream&color=%2357B9FF" alt="upstream version tag"/></a>
   <a href="releases"><img src="https://img.shields.io/github/v/release/jnaskali/rokkahub" alt="version tag"/></a>
 
-  A personal fork of [RikkaHub](https://github.com/rikkahub/rikkahub) — a native Android LLM chat
+A personal fork of [RikkaHub](https://github.com/rikkahub/rikkahub) — a native Android LLM chat
   client that supports different LLM providers — with small extras, and without tracking, analytics
   or sponsor content.
 
@@ -67,17 +67,42 @@ Technology stack documentation:
 - [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) (JSON serialization)
 
 > [!NOTE]
-> Unlike upstream, this fork does not use Firebase, so no `google-services.json` is needed to build the app.
+> Unlike upstream, this fork does not use Firebase, so no `google-services.json` is needed to build
+> the app (`./gradlew assembleGithubRelease`).
 
 ## Installation
 
-APKs are published through GitHub Releases: pushing an `x.y.z` tag creates a release with the signed
-`rokkahub-<version>-arm64-v8a.apk` and its mapping file, and the daily build keeps a `nightly`
-pre-release with APKs for every ABI. To build the APK yourself:
+RokkaHub is distributed as signed APKs on the [releases page](https://github.com/jnaskali/rokkahub/releases)
+and needs Android 8.0 or newer.
 
-```bash
-./gradlew assembleGithubRelease
-```
+### Recommended: Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) is an open-source app that installs apps directly
+from their GitHub releases and keeps them up to date: no store account, no APK mirror, and you get
+the latest RokkaHub whenever a new release is published.
+
+1. Install Obtainium from its [releases page](https://github.com/ImranR98/Obtainium/releases) or from
+   F-Droid.
+2. Tap **Add app**, keep **GitHub** as the source and enter `https://github.com/jnaskali/rokkahub`.
+3. Obtainium picks the APK from the latest release; tap **Install** and confirm the prompts.
+
+Obtainium then checks for new releases in the background and offers the update. It follows the stable
+releases; the nightly pre-release is not tracked by default.
+
+### Manual download
+
+1. Open the [releases page](https://github.com/jnaskali/rokkahub/releases) on your Android device and go to the latest release.
+2. Download `rokkahub-<version>-arm64-v8a.apk`. The other files are for development and not needed for regular use.
+3. Open the downloaded APK and confirm the installation. The first time, Android asks you to allow
+   installing apps from your browser or file manager.
+
+Installing a newer release over an existing installation keeps your data, but you have to check for
+new releases yourself.
+
+> [!NOTE]
+> The **Nightly build** pre-release on the same page is rebuilt automatically from the latest
+> upstream changes and also carries `x86_64` and universal APKs. It is a development build that may
+> be unstable and is meant for testing only.
 
 ## License
 

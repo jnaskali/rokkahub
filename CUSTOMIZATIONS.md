@@ -4,9 +4,7 @@ This file records every difference between this fork and upstream so the delta i
 
 Keep this list up to date whenever the fork diverges from upstream.
 
-- **Docs**: `README.md` rewritten in English for the fork (fork intro, no downloads/sponsors/
-  donations/notices/star history); upstream translations `README_ZH_CN.md` / `README_ZH_TW.md`
-  and the sponsor/donation assets under `docs/` removed.
+- **Docs**: `README.md` rewritten in English for the fork, with quick title-level listing of changes and less bloat.
 - **Branding**: the app is called `RokkaHub` (`app_name` in every locale, the About page title and the
   README heading), the About page shows "a RikkaHub fork by Juhani Naskali" as a subtext under the
   title, and it uses the application ID `fi.naskali.rokkahub`; the `namespace` and Kotlin packages
@@ -37,13 +35,22 @@ Keep this list up to date whenever the fork diverges from upstream.
   `https://jnaskali.github.io/rokkahub/` and `https://github.com/jnaskali/rokkahub`.
 - **Release logging**: the OkHttp `HttpLoggingInterceptor` (headers to logcat) only runs in debug
   builds.
+- **Versioning**: releases are tagged `<upstream version>-<local build>` (`3.3.4-1`, `3.3.4-2`,
+  ...) instead of upstream's bare `x.y.z`. One line at the end of `defaultConfig` in
+  `app/build.gradle.kts` appends that local build number to upstream's `versionName`, so the APK,
+  the About page and the User-Agent report the same string as the tag. The number comes from the
+  `rokkaLocalBuild` Gradle property and defaults to `1`; `versionCode` stays upstream's, so Android
+  still installs every later build as an update.
 - **CI workflows** (`.github/workflows/`): `release.yml` and `daily-build.yml` are rewritten in
   English and trimmed to what the fork publishes. The Play AAB build and the Google Play upload are
   gone (the fork has no Play listing; the `play` flavor stays in Gradle), the `KEY_BASE64` /
   `SIGNING_CONFIG` secrets are validated up front instead of failing on an unsigned APK, artifacts are
   named `rokkahub-<version>-arm64-v8a.apk`, and each workflow has a `concurrency` group and a timeout.
-  The `publish-release` skill (`.agents/skills/publish-release/SKILL.md`) targets `jnaskali/rokkahub`
-  with English-only changelogs and no Play steps.
+  `release.yml` runs on `x.y.z-n` tags and builds with `-ProkkaLocalBuild=n`; the daily build merges
+  new commits from upstream `master` into `master` before building and pushes the merge only after
+  the APK builds, so a conflicting merge just fails the run. The `publish-release` skill
+  (`.agents/skills/publish-release/SKILL.md`) targets `jnaskali/rokkahub` with English-only
+  changelogs and no Play steps.
 - **Kept on purpose**: the "RikkaHub" hosted search provider (needs an upstream API key), the
   models.dev catalog refresh, the `rikkahub.github.io` MCP OAuth client metadata URL and the
   default `RikkaHub-Android/<version>` User-Agent.

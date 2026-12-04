@@ -1,59 +1,120 @@
-name: Daily Build
+name: Daily build
 
 on:
-  # 每天 UTC 09:00、18:00 触发（北京时间 17:00、次日 02:00）
+  # Every day at 09:00 and 18:00 UTC
   schedule:
     - cron: '0 9,18 * * *'
-  # 也支持手动触发
   workflow_dispatch:
 
+# Never two nightly builds at once: every run replaces the assets of the same prerelease
+concurrency:
+  group: daily-build
+  cancel-in-progress: true
+
 jobs:
-  # 检查过去 24 小时内是否有新提交，没有则跳过构建，避免重复打包
+  # Skip the build when there is nothing new, so nothing is built twice: that is a commit from the
+  # last 24 hours or upstream commits that are not merged yet
   check:
     runs-on: ubuntu-latest
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check for recent commits
+        with:
+          fetch-depth: 0 # telling merged and unmerged upstream commits apart needs the history
+      - name: Check for new commits
         id: check
         run: |
-          # 手动触发时无条件构建
+          # Manual runs always build
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # 定时触发：仅当过去 24 小时内有新提交才构建
-          if [ -n "$(git log --since='24 hours ago' --oneline)" ]; then
+          # Scheduled runs build only when there is something new: a commit from the last 24 hours
+          # (the bot's own upstream merges do not count, the run that pushed them already built
+          # them) or upstream commits that are not merged yet
+          RECENT=$(git log --first-parent --since='24 hours ago' --format=%an | grep -vc '^github-actions\[bot\]$' || true)
+          git remote add upstream https://github.com/rikkahub/rikkahub.git
+          git fetch upstream master
+          UNMERGED=$(git rev-list --count HEAD..upstream/master)
+          if [ "$RECENT" -gt 0 ] || [ "$UNMERGED" -gt 0 ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_build=false" >> "$GITHUB_OUTPUT"
-            echo "过去 24 小时无新提交，跳过构建"
+            echo "No new commits in the last 24 hours and nothing new upstream, skipping the build"
           fi
 
   build:
     needs: check
     if: needs.check.outputs.should_build == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     permissions:
-      contents: write   # 发布 Release 需要写权限
+      contents: write # publishing the prerelease and pushing the upstream merge need write access
 
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # merging upstream needs the history
 
-      # 与 Android Studio 自带的 JetBrains Runtime 21 保持一致
+      # Keep master in step with upstream: new upstream commits are merged in before building, and
+      # the merge reaches master further down, once the build proves it compiles. A conflicting merge
+      # fails the run and leaves master alone; it is resolved by hand with
+      # `git fetch upstream && git merge upstream/master`
+      - name: Merge upstream
+        id: upstream
+        run: |
+          git remote add upstream https://github.com/rikkahub/rikkahub.git
+          git fetch upstream master
+          UNMERGED=$(git rev-list --count HEAD..upstream/master)
+          echo "merged=false" >> "$GITHUB_OUTPUT"
+
+          if [ "$UNMERGED" -eq 0 ]; then
+            echo "master already contains upstream/master"
+          else
+            UPSTREAM_VERSION=$(git show upstream/master:app/build.gradle.kts | sed -n 's/^ *versionName = "\([0-9][0-9.]*\)"$/\1/p')
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            # "1 new commit", "14 new commits"
+            NEW_COMMITS="$UNMERGED new commit$([ "$UNMERGED" -eq 1 ] || echo s)"
+            if ! git merge --no-ff --no-edit -m "Merge upstream ${UPSTREAM_VERSION:-master} ($NEW_COMMITS)" upstream/master; then
+              CONFLICTS=$(git diff --name-only --diff-filter=U)
+              echo "$CONFLICTS" | while read -r FILE; do
+                echo "::error file=$FILE,title=Upstream merge conflict::does not merge cleanly with upstream/master"
+              done
+              {
+                echo "## Upstream merge needs a hand"
+                echo
+                echo "Pending from upstream: $NEW_COMMITS. The merge runs into conflicts, so master was left untouched and no nightly was built."
+                echo
+                echo "Conflicted files:"
+                echo "$CONFLICTS" | sed 's/.*/- `&`/'
+                echo
+                echo "Resolve the conflicts locally, make sure the app still builds, then push master; the next run picks it up from there:"
+                echo
+                echo '```'
+                echo "git remote add upstream https://github.com/rikkahub/rikkahub.git # once"
+                echo "git fetch upstream && git merge upstream/master"
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Same JDK as the JetBrains Runtime 21 bundled with Android Studio
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: 'jetbrains'
           java-version: '21'
         env:
-          # jetbrains 安装器通过 GitHub API 查询版本，带上 token 避免被限流
+          # The JetBrains installer looks up its versions through the GitHub API; the token keeps it under the rate limit
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # web 模块的 preBuild 会执行 `pnpm run build` 构建前端，必须准备好 Node + pnpm
+      # The web module's preBuild runs `pnpm run build`, so Node and pnpm have to be ready first
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -66,7 +127,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: web-ui/pnpm-lock.yaml
 
-      # gradle 的 buildWebUi 任务只跑 build 不跑 install，需在此提前安装依赖
+      # Gradle's buildWebUi task only runs `pnpm run build`, never `install`, so install the dependencies here
       - name: Install web-ui dependencies
         working-directory: web-ui
         run: pnpm install --frozen-lockfile
@@ -78,36 +139,47 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          # Fall back to the most recent cache when a Gradle file changed, instead of starting cold
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
-      - name: Prepare build files
+      # app/build.gradle.kts reads storeFile, storePassword, keyAlias and keyPassword from
+      # local.properties; without them the APKs come out unsigned and cannot be published
+      - name: Prepare signing files
+        env:
+          KEY_BASE64: ${{ secrets.KEY_BASE64 }}
+          SIGNING_CONFIG: ${{ secrets.SIGNING_CONFIG }}
         run: |
-          # 解码base64编码的keystore文件
-          echo "${{ secrets.KEY_BASE64 }}" | base64 -d > app/app.key
+          if [ -z "$KEY_BASE64" ] || [ -z "$SIGNING_CONFIG" ]; then
+            echo "::error::the KEY_BASE64 and SIGNING_CONFIG repository secrets are required to sign the build"
+            exit 1
+          fi
+          # The keystore is stored base64-encoded
+          echo "$KEY_BASE64" | base64 -d > app/app.key
+          echo "$SIGNING_CONFIG" > local.properties
 
-          # 写入签名配置到local.properties
-          echo "${{ secrets.SIGNING_CONFIG }}" > local.properties
+      - name: Build GitHub APKs
+        run: ./gradlew assembleGithubRelease
 
-          # 写入Google Services配置
-          echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
+      # The upstream merge reaches master only now that the APK built. The push is a plain
+      # fast-forward, so it is rejected, and the next run retries, when master moved in the meantime
+      - name: Push the upstream merge to master
+        if: steps.upstream.outputs.merged == 'true'
+        run: git push origin HEAD:master
 
-      - name: Gradle Build
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleGithubRelease
-
-      # 把 APK 直接发布为 Prerelease，用户点链接即可下载单个 apk，无需登录、无需解压
+      # The APKs go straight into a prerelease: one link to click, no login and nothing to unpack
       - name: Publish nightly prerelease
         uses: softprops/action-gh-release@v2
-        if: success()
         with:
-          tag_name: nightly            # 固定 tag，每晚覆盖同一个「最新每日构建」
-          name: Nightly Build
+          tag_name: nightly # fixed tag: every run replaces the assets of the same "latest build" release
+          name: Nightly build
           prerelease: true
           body: |
-            自动每日构建（commit `${{ github.sha }}`）
+            Automated build of ${{ github.repository }} at commit [${{ steps.upstream.outputs.head }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ steps.upstream.outputs.head }}) (`${{ github.ref_name }}`).
 
-            > ⚠️ 开发版本，可能不稳定，仅供测试。
-          # mapping.txt 用于还原混淆后的崩溃堆栈，所有 ABI 的 APK 共用这一份
+            > [!WARNING]
+            > Development build, may be unstable. For testing only.
+          # mapping.txt retraces stack traces of the obfuscated APKs; all ABIs share one copy
           files: |
             app/build/outputs/apk/github/release/*.apk
             app/build/outputs/mapping/githubRelease/mapping.txt
