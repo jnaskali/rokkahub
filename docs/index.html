@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RokkaHub — Local Hub for your AI chats</title>
+  <meta name="description" content="A private, local-first Android AI chat client with SillyTavern character card support, an agentic Linux workspace, and a built-in web interface.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RokkaHub — Local Hub for your AI chats">
+  <meta property="og:description" content="A private, local-first Android AI chat client with SillyTavern character card support, an agentic Linux workspace, and a built-in web interface.">
+  <meta property="og:url" content="https://jnaskali.github.io/rokkahub/">
+  <meta property="og:image" content="https://jnaskali.github.io/rokkahub/icon.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="icon.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>RokkaHub</span>
+      </div>
+      <div class="nav-actions">
+        <a class="icon-btn" href="https://github.com/jnaskali/rokkahub" target="_blank" rel="noopener" aria-label="GitHub Repository">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Source</span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <img class="hero-icon" src="icon.png" width="512" height="512" alt="RokkaHub app icon">
+          <h1>Local Hub for your AI</h1>
+          <p class="lead">
+            RokkaHub is a native Android LLM chat client. Bring your own provider, cloud or self-hosted, and keep your conversations, character cards and tools on your device, with no tracking.
+          </p>
+          <div class="cta-group">
+            <a class="btn-primary" href="https://github.com/jnaskali/rokkahub/releases/latest" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Latest APK
+            </a>
+            <a class="btn-secondary" href="https://github.com/jnaskali/rokkahub" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+              Source on GitHub
+            </a>
+          </div>
+          <p class="cta-note">
+            Needs Android 8.0 or newer. Signed APKs come straight from <a href="https://github.com/jnaskali/rokkahub/releases" target="_blank" rel="noopener">GitHub Releases</a>; use <a href="https://github.com/ImranR98/Obtainium">Obtainium</a> for automatic updates.
+          </p>
+        </div>
+        <button class="phone hero-phone" type="button" data-lightbox="img/chat.png" data-caption="Chat screen: switching between an assistant's greetings" aria-label="Open screenshot in large view">
+          <img src="img/chat.png" width="960" height="2142" alt="RokkaHub chat screen showing an imported greeting with the 1/2 switcher between greetings">
+        </button>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Fork Highlights">
+      <div class="section-label">Fork Highlights</div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2>No tracking, telemetry or sponsor content</h2>
+          </div>
+          <p>
+            No Firebase, no telemetry, no update checker, no sponsor or affiliate content. No account needed: your API keys and chats stay on the device and go straight to the endpoints you configure.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h2>SillyTavern cards with multiple greetings</h2>
+          </div>
+          <p>
+            A SillyTavern character card imports with all of its greetings, which you switch between like regenerated replies and can edit, reorder or add on the prompt page. Example dialogue is folded into the system prompt, the card image becomes the avatar, and V1 cards work too.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Inherited RikkaHub Capabilities">
+      <div class="section-label">Inherited RikkaHub Capabilities</div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h2>Any provider, cloud or local</h2>
+          </div>
+          <p>
+            Custom API, URL and models for everything OpenAI, Google or Anthropic compatible: OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, and local servers such as Ollama or llama.cpp.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h2>Linux workspace</h2>
+          </div>
+          <p>
+            A proot-based Linux agent environment where the model runs shell commands, writes scripts and manipulates files to carry out multi-step tasks from chat.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </div>
+            <h2>Phone Use</h2>
+          </div>
+          <p>
+            Let the AI operate your phone through the apps and settings you allow.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <h2>Media generation</h2>
+          </div>
+          <p>
+            Generate images and video from chat with the media providers you configure.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h2>Built-in web interface</h2>
+          </div>
+          <p>
+            Reach your chats from a browser on another device on your network: type on a full keyboard and keep using the same conversations across platforms.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h2>MCP, Skills &amp; tool calling</h2>
+          </div>
+          <p>
+            Connect Model Context Protocol (MCP) servers, attach Skills, and let models call tools to act rather than only answer.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="section" aria-label="And More">
+      <div class="section-label">And more</div>
+      <div class="chips">
+        <span class="chip">Web search</span>
+        <span class="chip">Rich rendering &amp; multimodal</span>
+        <span class="chip">Material 3 Expressive</span>
+        <span class="chip">Agent customization</span>
+        <span class="chip">File-based memory</span>
+        <span class="chip">AI translation</span>
+        <span class="chip">Prompt variables</span>
+        <span class="chip">Custom HTTP headers &amp; request bodies</span>
+        <span class="chip">QR code export &amp; import for providers</span>
+        <span class="chip">Message regex transformations</span>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Screenshots">
+      <div class="section-label">Screenshots</div>
+      <div class="shots">
+        <figure class="shot">
+          <button class="phone" type="button" data-lightbox="img/alternative_greetings.png" data-caption="Alternative greetings on the assistant's prompt page" aria-label="Open screenshot in large view">
+            <img src="img/alternative_greetings.png" width="960" height="2142" loading="lazy" decoding="async" alt="Prompts page for an assistant, editing an alternative greeting">
+          </button>
+          <figcaption>Alternative greetings on the assistant's prompt page</figcaption>
+        </figure>
+        <figure class="shot">
+          <button class="phone" type="button" data-lightbox="img/search_providers.png" data-caption="Search providers" aria-label="Open screenshot in large view">
+            <img src="img/search_providers.png" width="960" height="2142" loading="lazy" decoding="async" alt="Search Service settings listing Exa, Tavily and Brave">
+          </button>
+          <figcaption>Search providers</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <aside class="credit-box">
+      <div class="credit-text">
+        <p>
+          <strong>Built on the shoulders of RikkaHub.</strong> RokkaHub is a downstream fork of <a href="https://github.com/rikkahub/rikkahub" target="_blank" rel="noopener">rikkahub/rikkahub</a>. The overwhelming majority of the core architecture, UI polish, and engineering credit belongs to the upstream RikkaHub project and its contributors. The full list of differences is tracked in <a href="https://github.com/jnaskali/rokkahub/blob/master/CUSTOMIZATIONS.md" target="_blank" rel="noopener">CUSTOMIZATIONS.md</a>.
+        </p>
+        <p>
+          The fork's design is informed by <a href="https://github.com/yufanx79-gif/rikkaST" target="_blank" rel="noopener">rikkaST</a>, <a href="https://github.com/heikeyangle-code/rikkahub-plus" target="_blank" rel="noopener">rikkahub-plus</a> and <a href="https://github.com/MiaoWuNYA/rikkahub-sillytavern-android" target="_blank" rel="noopener">rikkahub-sillytavern-android</a>.
+        </p>
+      </div>
+      <a class="btn-secondary" href="https://github.com/rikkahub/rikkahub" target="_blank" rel="noopener">
+        Visit Upstream RikkaHub →
+      </a>
+    </aside>
+  </main>
+
+  <footer class="container">
+    <span>RokkaHub</span>
+    <span><a href="https://www.naskali.fi" target="_blank" rel="noopener">naskali.fi</a></span>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Screenshot">
+    <figure>
+      <div class="phone">
+        <img id="lightbox-img" alt="">
+      </div>
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const label = document.getElementById('theme-label');
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const ICONS = {
+        sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.8" y2="4.2"/></svg>',
+        moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 14.5A8.5 8.5 0 0 1 9.5 3.6a8.5 8.5 0 1 0 10.9 10.9z"/></svg>'
+      };
+
+      function isDark() {
+        const current = root.getAttribute('data-theme');
+        if (current) return current === 'dark';
+        return media.matches;
+      }
+
+      let lastIcon = null;
+
+      function updateUI() {
+        const dark = isDark();
+        label.textContent = dark ? 'Light' : 'Dark';
+        const icon = dark ? ICONS.sun : ICONS.moon;
+        if (icon !== lastIcon) {
+          document.getElementById('theme-icon').innerHTML = icon;
+          lastIcon = icon;
+        }
+      }
+
+      updateUI();
+
+      btn.addEventListener('click', function () {
+        const next = isDark() ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        updateUI();
+      });
+
+      if (media.addEventListener) {
+        media.addEventListener('change', updateUI);
+      }
+    })();
+
+    (function () {
+      const box = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      const caption = document.getElementById('lightbox-caption');
+      if (!box) return;
+
+      document.querySelectorAll('[data-lightbox]').forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          img.src = trigger.getAttribute('data-lightbox');
+          img.alt = trigger.querySelector('img').alt;
+          caption.textContent = trigger.getAttribute('data-caption') || '';
+          box.showModal();
+        });
+      });
+
+      // A click on the backdrop lands on the <dialog> element itself.
+      box.addEventListener('click', function (e) {
+        if (e.target === box) box.close();
+      });
+    })();
+  </script>
+</body>
+</html>
