@@ -47,8 +47,53 @@ jobs:
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
           echo "local_build=$LOCAL_BUILD" >> "$GITHUB_OUTPUT"
 
+      # The nightly prerelease always holds the assets of the last successful daily build. That
+      # build runs on master with the default local build number 1, and the prerelease notes name
+      # the commit, so for an x.y.z-1 tag on that commit the nightly's APK is exactly what the
+      # build steps below would produce. They are skipped and the nightly's files are published
+      # instead. Anything unexpected, also an APK whose version name is not the tag, builds as
+      # usual. (The `nightly` tag itself stays on the commit of the first build, so the notes are
+      # the only record of what was built.)
+      - name: Look for a nightly build of this commit
+        id: nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          LOCAL_BUILD: ${{ steps.version.outputs.local_build }}
+        run: |
+          echo "reuse=false" >> "$GITHUB_OUTPUT"
+          HEAD_SHA=$(git rev-parse HEAD)
+          NIGHTLY=$(gh release view nightly -R "$GITHUB_REPOSITORY" --json body,assets --jq '.body, .assets[].name' 2>/dev/null || true)
+          NIGHTLY_SHA=$(echo "$NIGHTLY" | grep -oE '\b[0-9a-f]{40}\b' | head -n 1)
+          if [ -z "$NIGHTLY_SHA" ] || [ "$NIGHTLY_SHA" != "$HEAD_SHA" ] || [ "$LOCAL_BUILD" != 1 ]; then
+            echo "Building: the nightly is of ${NIGHTLY_SHA:-no known commit}, this tag is $HEAD_SHA (local build $LOCAL_BUILD)"
+            exit 0
+          fi
+          for ASSET in app-github-arm64-v8a-release.apk mapping.txt; do
+            if ! echo "$NIGHTLY" | grep -qx "$ASSET"; then
+              echo "Building: the nightly has no $ASSET"
+              exit 0
+            fi
+          done
+          # The APK goes to where the build would have put it only once it passed the check below
+          SCRATCH=$(mktemp -d)
+          gh release download nightly -R "$GITHUB_REPOSITORY" --dir "$SCRATCH" --pattern 'app-github-arm64-v8a-release.apk'
+          # The version name in the APK's manifest has to be the tag, as it would be after a build
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | tail -n 1)
+          APK_NAME=$("$AAPT" dump badging "$SCRATCH/app-github-arm64-v8a-release.apk" 2>/dev/null | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          if [ -z "$APK_NAME" ] || [ "$APK_NAME" != "$VERSION" ]; then
+            echo "Building: the nightly's APK is version ${APK_NAME:-unknown}, not $VERSION"
+            exit 0
+          fi
+          APK_DIR=app/build/outputs/apk/github/release
+          mkdir -p "$APK_DIR"
+          mv "$SCRATCH/app-github-arm64-v8a-release.apk" "$APK_DIR/"
+          echo "reuse=true" >> "$GITHUB_OUTPUT"
+          echo "The nightly build of $HEAD_SHA is reused, nothing is built" >> "$GITHUB_STEP_SUMMARY"
+
       # Same JDK as the JetBrains Runtime 21 bundled with Android Studio
       - name: Set up JDK
+        if: steps.nightly.outputs.reuse != 'true'
         uses: actions/setup-java@v4
         with:
           distribution: 'jetbrains'
@@ -59,11 +104,13 @@ jobs:
 
       # The web module's preBuild runs `pnpm run build`, so Node and pnpm have to be ready first
       - name: Set up pnpm
+        if: steps.nightly.outputs.reuse != 'true'
         uses: pnpm/action-setup@v4
         with:
           version: 11
 
       - name: Set up Node
+        if: steps.nightly.outputs.reuse != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -72,10 +119,12 @@ jobs:
 
       # Gradle's buildWebUi task only runs `pnpm run build`, never `install`, so install the dependencies here
       - name: Install web-ui dependencies
+        if: steps.nightly.outputs.reuse != 'true'
         working-directory: web-ui
         run: pnpm install --frozen-lockfile
 
       - name: Gradle cache
+        if: steps.nightly.outputs.reuse != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -89,6 +138,7 @@ jobs:
       # app/build.gradle.kts reads storeFile, storePassword, keyAlias and keyPassword from
       # local.properties; without them the APKs come out unsigned and cannot be published
       - name: Prepare signing files
+        if: steps.nightly.outputs.reuse != 'true'
         env:
           KEY_BASE64: ${{ secrets.KEY_BASE64 }}
           SIGNING_CONFIG: ${{ secrets.SIGNING_CONFIG }}
@@ -103,9 +153,20 @@ jobs:
 
       # The local build number goes into the APK's version name, so it matches the tag
       - name: Build GitHub APKs
+        if: steps.nightly.outputs.reuse != 'true'
         env:
           LOCAL_BUILD: ${{ steps.version.outputs.local_build }}
         run: ./gradlew assembleGithubRelease "-ProkkaLocalBuild=$LOCAL_BUILD"
+
+      # The mapping belongs to the very APK taken from the nightly, so it retraces its stack traces
+      - name: Fetch the nightly mapping
+        if: steps.nightly.outputs.reuse == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MAPPING_DIR=app/build/outputs/mapping/githubRelease
+          mkdir -p "$MAPPING_DIR"
+          gh release download nightly -R "$GITHUB_REPOSITORY" --dir "$MAPPING_DIR" --pattern 'mapping.txt'
 
       # Only the arm64 APK is published, with the version in its name; the zipped mapping file
       # retraces crash stack traces after unpacking

@@ -3,6 +3,8 @@
   <h1>RokkaHub</h1>
   <a href="https://github.com/rikkahub/rikkahub/releases"><img src="https://img.shields.io/github/v/release/rikkahub/rikkahub?label=upstream&color=%2357B9FF" alt="upstream version tag"/></a>
   <a href="releases"><img src="https://img.shields.io/github/v/release/jnaskali/rokkahub" alt="version tag"/></a>
+  <a href="https://github.com/jnaskali/rokkahub/actions/workflows/daily-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/jnaskali/rokkahub/daily-build.yml" alt="build status"/></a>
+  <a href="https://github.com/jnaskali/rokkahub/releases"><img src="https://img.shields.io/github/downloads/jnaskali/rokkahub/total" alt="download counter"/></a>
 
 A personal fork of [RikkaHub](https://github.com/rikkahub/rikkahub) — a native Android LLM chat
   client that supports different LLM providers — with small extras, and without tracking, analytics

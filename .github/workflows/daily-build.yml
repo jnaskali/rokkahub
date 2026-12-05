@@ -16,6 +16,8 @@ jobs:
   # last 24 hours or upstream commits that are not merged yet
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # looking up what the nightly last built reads the prerelease notes
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
     steps:
@@ -24,6 +26,8 @@ jobs:
           fetch-depth: 0 # telling merged and unmerged upstream commits apart needs the history
       - name: Check for new commits
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Manual runs always build
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -33,10 +37,17 @@ jobs:
           # Scheduled runs build only when there is something new: a commit from the last 24 hours
           # (the bot's own upstream merges do not count, the run that pushed them already built
           # them) or upstream commits that are not merged yet
-          RECENT=$(git log --first-parent --since='24 hours ago' --format=%an | grep -vc '^github-actions\[bot\]$' || true)
           git remote add upstream https://github.com/rikkahub/rikkahub.git
           git fetch upstream master
           UNMERGED=$(git rev-list --count HEAD..upstream/master)
+          # The commit the nightly was last built from is in the prerelease notes
+          NIGHTLY_SHA=$(gh release view nightly -R "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null | grep -oE '\b[0-9a-f]{40}\b' | head -n 1)
+          if [ "$UNMERGED" -eq 0 ] && [ -n "$NIGHTLY_SHA" ] && [ "$NIGHTLY_SHA" = "$(git rev-parse HEAD)" ]; then
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+            echo "The nightly is already a build of $(git rev-parse HEAD), skipping the build"
+            exit 0
+          fi
+          RECENT=$(git log --first-parent --since='24 hours ago' --format=%an | grep -vc '^github-actions\[bot\]$' || true)
           if [ "$RECENT" -gt 0 ] || [ "$UNMERGED" -gt 0 ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
           else

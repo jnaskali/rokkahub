@@ -10,7 +10,9 @@ Write a changelog from the git log, then push a version tag; CI builds and publi
 Building and uploading is done by `.github/workflows/release.yml`: pushing an `x.y.z-n` tag
 (upstream version, dash, local build number, for example `3.3.4-1`; no `v` prefix) builds the signed
 GitHub-flavor APKs, with `-n` appended to `versionName`, and creates a **draft** GitHub Release with
-`rokkahub-<tag>-arm64-v8a.apk` and `mapping-<tag>.zip` attached. Nothing is built or uploaded
+`rokkahub-<tag>-arm64-v8a.apk` and `mapping-<tag>.zip` attached. When the tag is `x.y.z-1` and the
+nightly was last built from the tagged commit, the workflow publishes the nightly's files instead of
+building, which takes a minute or two rather than about ten. Nothing is built or uploaded
 locally, and nothing goes to Google Play: the fork has no Play listing.
 
 Releases are published from `origin` (`jnaskali/rokkahub`); upstream (`rikkahub/rikkahub`) is only a

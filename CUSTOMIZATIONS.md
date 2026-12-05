@@ -36,9 +36,12 @@ Keep this list up to date whenever the fork diverges from upstream.
 - **Release logging**: the OkHttp `HttpLoggingInterceptor` (headers to logcat) only runs in debug
   builds.
 - **Versioning**: releases are tagged `<upstream version>-<local build>` (`3.3.4-1`, `3.3.4-2`,
-  ...) instead of upstream's bare `x.y.z`. One line at the end of `defaultConfig` in
-  `app/build.gradle.kts` appends that local build number to upstream's `versionName`, so the APK,
-  the About page and the User-Agent report the same string as the tag. The number comes from the
+  ...) instead of upstream's bare `x.y.z`. At the end of `defaultConfig` in
+  `app/build.gradle.kts` the fork first exposes upstream's bare `versionName` as
+  `BuildConfig.UPSTREAM_VERSION_NAME` and then appends the local build number to `versionName`, so
+  the APK and the About page report the same string as the tag, while the default User-Agent
+  (`DataSourceModule.kt`, `SettingPreferencesNetworkPage.kt`) stays upstream's
+  `RikkaHub-Android/<upstream version>` without the local build number. The number comes from the
   `rokkaLocalBuild` Gradle property and defaults to `1`; `versionCode` stays upstream's, so Android
   still installs every later build as an update.
 - **CI workflows** (`.github/workflows/`): `release.yml` and `daily-build.yml` are rewritten in
@@ -46,7 +49,10 @@ Keep this list up to date whenever the fork diverges from upstream.
   gone (the fork has no Play listing; the `play` flavor stays in Gradle), the `KEY_BASE64` /
   `SIGNING_CONFIG` secrets are validated up front instead of failing on an unsigned APK, artifacts are
   named `rokkahub-<version>-arm64-v8a.apk`, and each workflow has a `concurrency` group and a timeout.
-  `release.yml` runs on `x.y.z-n` tags and builds with `-ProkkaLocalBuild=n`; the daily build merges
+  `release.yml` runs on `x.y.z-n` tags and builds with `-ProkkaLocalBuild=n`; for an `x.y.z-1` tag on
+  the commit the nightly was last built from it publishes the nightly's arm64 APK and mapping
+  instead of building again. The daily build skips a scheduled run when the nightly is already a
+  build of `master` HEAD. It merges
   new commits from upstream `master` into `master` before building and pushes the merge only after
   the APK builds, so a conflicting merge just fails the run. The `publish-release` skill
   (`.agents/skills/publish-release/SKILL.md`) targets `jnaskali/rokkahub` with English-only

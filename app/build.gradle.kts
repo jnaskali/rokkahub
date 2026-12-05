@@ -34,7 +34,10 @@ android {
         }
 
         // Rokka: the version carries a local build number, e.g. 3.3.4-1, the same form as the release
-        // tags; release.yml passes -ProkkaLocalBuild=<n>, everything else builds -1
+        // tags; release.yml passes -ProkkaLocalBuild=<n>, everything else builds -1.
+        // The bare upstream version is exposed as BuildConfig.UPSTREAM_VERSION_NAME so the default
+        // User-Agent stays identical to upstream's RikkaHub-Android/<version>
+        buildConfigField("String", "UPSTREAM_VERSION_NAME", "\"$versionName\"")
         versionName = "$versionName-${project.findProperty("rokkaLocalBuild") ?: 1}"
     }
 
