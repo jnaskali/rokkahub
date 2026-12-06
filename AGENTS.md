@@ -26,6 +26,10 @@ philosophy is to stay as close to upstream as possible while adding new features
   history must not appear in the fork; remove them whenever a merge reintroduces them.
 - **Document the diff**: every difference to upstream must be recorded in
   [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
+- **Document new features for users**: every new fork feature gets a short, user-facing description
+  in the "Additional features" list of [README.md](README.md) and as a card under "Fork
+  Highlights" in [docs/index.html](docs/index.html). Say what it does and where to find it, and
+  note when it is off by default.
 
 ## Design Language
 

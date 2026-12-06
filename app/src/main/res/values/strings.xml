@@ -701,6 +701,8 @@
   <string name="setting_display_page_show_thinking_content_title">Show Thinking Content</string>
   <string name="setting_display_page_show_token_usage_desc">Display token usage and message count</string>
   <string name="setting_display_page_show_token_usage_title">Show Token &amp; Context Stats</string>
+  <string name="setting_display_page_show_token_cost_desc">Show the cost of each response and the daily total of this assistant\'s chats next to the date in the chat list, for models with a price</string>
+  <string name="setting_display_page_show_token_cost_title">Show Token Cost</string>
   <string name="setting_display_page_show_user_avatar_desc">Whether to display user avatar in chat messages</string>
   <string name="setting_display_page_show_user_avatar_title">Show User Avatar</string>
   <string name="setting_display_page_skip_crop_image_desc">Skip crop interface after importing images or taking photos</string>
@@ -1549,6 +1551,15 @@
   <string name="memory_file_page_edit_warning">Try not to edit memories by hand. Ask the AI in chat to remember or change things for you instead.</string>
   <string name="setting_provider_page_context_length">Context Length</string>
   <string name="setting_provider_page_context_length_custom">Custom</string>
+  <string name="setting_provider_page_token_price">Price</string>
+  <string name="setting_provider_page_token_price_desc">USD per 1M tokens. Used to show the cost of each response and the daily total. Leave blank for no cost; cached input uses the input price unless set.</string>
+  <string name="setting_provider_page_token_price_input">Input</string>
+  <string name="setting_provider_page_token_price_cached">Cached</string>
+  <string name="setting_provider_page_token_price_output">Output</string>
+  <string name="setting_provider_page_price_changes_title">Prices changed</string>
+  <string name="setting_provider_page_price_changes_desc">The provider now reports different prices (input / cached / output, USD per 1M tokens) for these models. Overwrite all of them? If you keep the current prices, these models are no longer updated automatically.</string>
+  <string name="setting_provider_page_price_changes_overwrite">Overwrite all</string>
+  <string name="setting_provider_page_price_changes_keep">Keep current</string>
   <string name="setting_media_page_asset_storage">Asset Storage</string>
   <string name="translator_page_error">Translation failed</string>
   <string name="translator_page_model_missing">No translation model selected. Tap the top-right corner to choose one.</string>
@@ -1584,6 +1595,7 @@
   <string name="chat_message_usage_context_short">%1$s ctx</string>
   <string name="chat_message_usage_cached_short">(%1$s cached)</string>
   <string name="chat_message_usage_context">Context</string>
+  <string name="chat_message_usage_cost">Cost</string>
   <string name="chat_message_usage_step_count">Steps</string>
   <string name="chat_message_usage_input">Input</string>
   <string name="chat_message_usage_cached">Cached</string>

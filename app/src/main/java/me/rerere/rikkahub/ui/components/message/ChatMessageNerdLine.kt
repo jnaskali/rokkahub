@@ -44,10 +44,14 @@ import kotlinx.datetime.toJavaLocalDateTime
 import me.rerere.ai.core.TokenUsage
 import me.rerere.ai.ui.UIMessage
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Dollar01
 import me.rerere.hugeicons.stroke.Layers01
 import me.rerere.hugeicons.stroke.Repeat
 import me.rerere.hugeicons.stroke.Zap
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.costOf
+import me.rerere.rikkahub.data.ai.formatTokenCost
+import me.rerere.rikkahub.data.ai.tokenPriceOrNull
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.ui.context.LocalSettings
 import me.rerere.rikkahub.utils.formatNumber
@@ -75,6 +79,11 @@ fun ChatMessageNerdLine(
     // 消息里的模型快照不带上下文窗口，只能从设置里按 ID 找；模型被删了就不显示窗口大小
     val contextLength = remember(settings.providers, message.modelId) {
         settings.findModelById(message.modelId)?.contextLength?.takeIf { it > 0 }
+    }
+    // 整条消息（各步累计）按模型当前的价格算花费，模型没设价格或被删了就不显示
+    val cost = remember(settings.providers, message.modelId, usage) {
+        settings.findModelById(message.modelId)?.tokenPriceOrNull()
+            ?.costOf(usage.promptTokens.toLong(), usage.completionTokens.toLong(), usage.cachedTokens.toLong())
     }
     val tooltipState = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
@@ -124,6 +133,12 @@ fun ChatMessageNerdLine(
                             }
                         }
                     )
+                    if (settings.displaySetting.showTokenCost && cost != null && cost > 0) {
+                        StatsItem(
+                            icon = { StatsIcon(HugeIcons.Dollar01, stringResource(R.string.chat_message_usage_cost)) },
+                            content = { Text(text = formatTokenCost(cost)) }
+                        )
+                    }
                 }
             }
         }

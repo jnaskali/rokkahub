@@ -24,9 +24,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.MemoryConsolidationScheduler
+import me.rerere.rikkahub.data.ai.dailyTokenCosts
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
+import me.rerere.rikkahub.data.db.dao.TokenCostDAO
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.Folder
 import me.rerere.rikkahub.data.repository.ConversationRepository
@@ -46,6 +48,7 @@ class ChatDrawerVM(
     private val chatService: ChatService,
     private val memoryConsolidationScheduler: MemoryConsolidationScheduler,
     private val savedStateHandle: SavedStateHandle,
+    private val tokenCostDAO: TokenCostDAO,
 ) : ViewModel() {
 
     private val assistantIdFlow = settingsStore.settingsFlow
@@ -115,6 +118,19 @@ class ChatDrawerVM(
                 }
             }
             .cachedIn(viewModelScope)
+
+    // 每个本地日期的花费，给会话列表的日期分组标题用；没开显示或没有模型设置价格时为空
+    // 只算当前助手的请求，和列表里的会话对得上
+    val dailyTokenCosts: StateFlow<Map<LocalDate, Double>> = combine(
+        settingsStore.settingsFlow
+            .map { it.displaySetting.showTokenCost to it.providers }
+            .distinctUntilChanged(),
+        assistantIdFlow,
+    ) { (show, providers), assistantId -> Triple(show, providers, assistantId) }
+        .flatMapLatest { (show, providers, assistantId) ->
+            if (show) tokenCostDAO.dailyTokenCosts(providers, assistantId) else flowOf(emptyMap())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     val scrollIndex: Int get() = savedStateHandle["scrollIndex"] ?: 0
     val scrollOffset: Int get() = savedStateHandle["scrollOffset"] ?: 0

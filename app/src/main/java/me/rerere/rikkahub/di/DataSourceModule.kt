@@ -34,6 +34,7 @@ import me.rerere.rikkahub.data.remote.RemoteFileStore
 import me.rerere.rikkahub.data.remote.SettingsProxyAuthenticator
 import me.rerere.rikkahub.data.remote.SettingsProxySelector
 import me.rerere.rikkahub.data.remote.SettingsSocks5Authenticator
+import me.rerere.rikkahub.data.remote.TokenPriceFetcher
 import me.rerere.rikkahub.data.sync.BackupManager
 import me.rerere.rikkahub.data.sync.S3Sync
 import me.rerere.rikkahub.data.sync.webdav.WebDavSync
@@ -122,6 +123,14 @@ val dataSourceModule = module {
 
     single {
         get<AppDatabase>().usageRecordDao()
+    }
+
+    single {
+        get<AppDatabase>().tokenCostDao()
+    }
+
+    single {
+        TokenPriceFetcher(client = get())
     }
 
     single {

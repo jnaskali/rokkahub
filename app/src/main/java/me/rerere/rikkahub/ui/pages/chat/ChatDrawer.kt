@@ -286,6 +286,7 @@ fun ChatDrawerContent(
             }
 
             ConversationList(
+                dailyCosts = drawerVm.dailyTokenCosts.collectAsStateWithLifecycle().value,
                 current = current,
                 conversations = conversations,
                 conversationJobs = conversationJobs.keys,

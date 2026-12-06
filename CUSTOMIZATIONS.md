@@ -69,3 +69,20 @@ Keep this list up to date whenever the fork diverges from upstream.
   `TavernCardFields.kt` (same package) also folds the card's example dialogue and post-history/depth
   instructions into the system prompt, and `AssistantImporter.kt` accepts V1 cards (flat JSON without
   a `spec`, detected by shape) and uses the card image as the assistant's avatar.
+- **Token cost** (downstream feature): `Model.inputPrice` / `cachedInputPrice` / `outputPrice` are an
+  optional price in USD per 1M tokens, edited under the model's context length by
+  `ModelTokenPriceEditor` (`ui/pages/setting/`). `data/ai/TokenCost.kt` turns a `TokenUsage` into a
+  cost (cached tokens use the input price unless a cached price is set) and formats it. With
+  `DisplaySetting.showTokenCost` (Settings → UI, "Show Token Cost") on, `ChatMessageNerdLine`
+  shows the cost of the whole response after the context stats, and the date headers of the chat
+  drawer (`ChatDrawerVM.dailyTokenCosts`, backed by the read-only `TokenCostDAO` on
+  `usage_record`) show the day's total for the current assistant's requests (chat replies, context
+  compression and title generation, i.e. the usage records carrying the assistant ID). Nothing is
+  shown for models without both an input and an output price.
+- **Automatic token prices** (downstream feature): `data/remote/TokenPriceFetcher.kt` reads prices
+  from the model list of providers whose base URL is on `openrouter.ai`, `nano-gpt.com` or
+  `tensorx.ai` (per-token on OpenRouter, per-1M elsewhere, cached price included).
+  `AutoTokenPriceUpdate` (`ui/pages/setting/`) runs on the provider page: models without a price
+  are filled in silently, and models whose saved price differs from the provider's are listed in a
+  dialog ("Overwrite all" / "Keep current"). "Keep current" sets `Model.pricesPinned`, after which
+  the model is neither updated nor asked about again.

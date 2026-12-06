@@ -52,6 +52,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
+import me.rerere.rikkahub.data.ai.formatTokenCost
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.ui.theme.extendColors
 import me.rerere.rikkahub.utils.mirrorForRtl
@@ -88,7 +89,8 @@ fun ColumnScope.ConversationList(
     onRegenerateTitle: (Conversation) -> Unit = {},
     onPin: (Conversation) -> Unit = {},
     onMoveToAssistant: (Conversation) -> Unit = {},
-    onMoveToFolder: (Conversation) -> Unit = {}
+    onMoveToFolder: (Conversation) -> Unit = {},
+    dailyCosts: Map<LocalDate, Double> = emptyMap(),
 ) {
     var hasScrolledToCurrent by remember(current.id) { mutableStateOf(false) }
     // 列表顶部若放了 header，会话项在 LazyColumn 中的位置要往后挪一位
@@ -154,6 +156,7 @@ fun ColumnScope.ConversationList(
                 is ConversationListItem.DateHeader -> {
                     DateHeaderItem(
                         label = item.label,
+                        cost = dailyCosts[item.date],
                         modifier = Modifier.animateItem()
                     )
                 }
@@ -190,7 +193,8 @@ fun ColumnScope.ConversationList(
 @Composable
 private fun DateHeaderItem(
     label: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cost: Double? = null,
 ) {
     Row(
         modifier = modifier
@@ -205,6 +209,14 @@ private fun DateHeaderItem(
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
+        if (cost != null && cost > 0) {
+            Text(
+                text = formatTokenCost(cost),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
     }
 }
 

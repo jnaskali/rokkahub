@@ -198,6 +198,12 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_display_page_show_token_usage_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_display_page_show_token_usage_title)) },
                     )
+                    switchItem(
+                        checked = displaySetting.showTokenCost,
+                        onCheckedChange = { updateDisplaySetting(displaySetting.copy(showTokenCost = it)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_show_token_cost_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_show_token_cost_title)) },
+                    )
                 }
             }
 

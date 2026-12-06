@@ -205,6 +205,8 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         navController.popBackStack()
     }
 
+    AutoTokenPriceUpdate(provider = provider, onEdit = onEdit)
+
     Scaffold(
         containerColor = CustomColors.topBarColors.containerColor,
         topBar = {
@@ -681,6 +683,8 @@ private fun ModelSettingsForm(
                                 }
                             )
                         }
+
+                        ModelTokenPriceEditor(model = model, onModelChange = onModelChange)
                     }
                 }
 

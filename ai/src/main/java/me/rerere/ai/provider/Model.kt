@@ -19,6 +19,12 @@ data class Model(
     val providerOverwrite: ProviderSetting? = null,
     // 上下文窗口大小(token)
     val contextLength: Int = 1_000_000,
+    // 下游：每百万 token 的价格（美元），null 表示未设置
+    val inputPrice: Double? = null,
+    val cachedInputPrice: Double? = null,
+    val outputPrice: Double? = null,
+    // 下游：用户选择保留自己的价格后为 true，不再自动更新
+    val pricesPinned: Boolean = false,
 )
 
 /**

@@ -29,6 +29,9 @@ removals are listed below.
 - 💌 **SillyTavern Multiple Greetings** — importing a SillyTavern character card picks up every
   greeting (`first_mes` plus `alternate_greetings`), so a new conversation starts with any of the
   card's opening messages and you can switch between them like regenerated replies. The greetings can be edited, reordered and added on the assistant's prompt page. The import also folds the card's example dialogue and extra instructions into the system prompt, uses a PNG card as the assistant's avatar, and accepts V1 cards (flat JSON without a `spec`).
+- 💵 **Token cost** — shows per-message costs and daily totals in the chat list for pay-as-you-go
+  AI providers (default off, enable in UI Preferences). Fetches prices automatically for OpenRouter,
+  NanoGPT and TensorX.
 - 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
 
 ### Included Features
