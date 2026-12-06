@@ -177,6 +177,8 @@ class SettingsStore internal constructor(
         val MODE_INJECTIONS = stringPreferencesKey("mode_injections")
         val LOREBOOKS = stringPreferencesKey("lorebooks")
         val QUICK_MESSAGES = stringPreferencesKey("quick_messages")
+        val LOREBOOK_UPDATE_PROMPT = stringPreferencesKey("lorebook_update_prompt")
+        val LOREBOOK_UPDATE_MODEL = stringPreferencesKey("lorebook_update_model")
 
         // 备份提醒
         val BACKUP_REMINDER_CONFIG = stringPreferencesKey("backup_reminder_config")

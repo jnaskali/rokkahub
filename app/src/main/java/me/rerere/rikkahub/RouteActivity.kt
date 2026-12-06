@@ -93,6 +93,7 @@ import me.rerere.rikkahub.ui.pages.backup.BackupPage
 import me.rerere.rikkahub.ui.pages.chat.ChatPage
 import me.rerere.rikkahub.ui.pages.debug.DebugPage
 import me.rerere.rikkahub.ui.pages.extensions.ExtensionsPage
+import me.rerere.rikkahub.ui.pages.extensions.LorebookUpdatePage
 import me.rerere.rikkahub.ui.pages.extensions.PromptPage
 import me.rerere.rikkahub.ui.pages.extensions.QuickMessagesPage
 import me.rerere.rikkahub.ui.pages.extensions.skills.SkillDetailPage
@@ -553,8 +554,12 @@ class RouteActivity : ComponentActivity() {
                                 QuickMessagesPage()
                             }
 
-                            entry<Screen.Prompts> {
-                                PromptPage()
+                            entry<Screen.Prompts> { key ->
+                                PromptPage(openLorebooks = key.lorebooks)
+                            }
+
+                            entry<Screen.LorebookUpdate> { key ->
+                                LorebookUpdatePage(key.id)
                             }
 
                             entry<Screen.Skills> {
@@ -795,8 +800,13 @@ sealed interface Screen : NavKey {
     @Serializable
     data object QuickMessages : Screen
 
+    // lorebooks 为 true 时直接打开世界书标签页（从聊天里的扩展面板进来时用）
     @Serializable
-    data object Prompts : Screen
+    data class Prompts(val lorebooks: Boolean = false) : Screen
+
+    // 从世界书编辑页的魔棒进入：用对话历史更新这本世界书
+    @Serializable
+    data class LorebookUpdate(val id: String) : Screen
 
     @Serializable
     data object Skills : Screen

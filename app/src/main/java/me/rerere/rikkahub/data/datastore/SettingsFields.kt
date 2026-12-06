@@ -116,6 +116,17 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
         uuid(OCR_MODEL, Settings::ocrModelId) { copy(ocrModelId = it) },
         plain(OCR_PROMPT, Settings::ocrPrompt) { copy(ocrPrompt = it) },
 
+        // Lorebook AutoSuggest
+        plain(LOREBOOK_UPDATE_PROMPT, Settings::lorebookUpdatePrompt) { copy(lorebookUpdatePrompt = it) },
+        SettingsField(
+            LOREBOOK_UPDATE_MODEL,
+            Settings::lorebookUpdateModelId,
+            { copy(lorebookUpdateModelId = it) },
+            // 没设置时不存这个 key
+            encode = { it?.toString() },
+            decode = { Uuid.parse(it) },
+        ),
+
         // 自动压缩
         plain(ENABLE_AUTO_COMPRESS, Settings::enableAutoCompress) { copy(enableAutoCompress = it) },
         plain(AUTO_COMPRESS_THRESHOLD, Settings::autoCompressThreshold) { copy(autoCompressThreshold = it) },

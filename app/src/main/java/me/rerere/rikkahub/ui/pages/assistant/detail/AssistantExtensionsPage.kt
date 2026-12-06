@@ -110,7 +110,7 @@ fun AssistantExtensionsPage(id: String) {
                             ExtensionEmptyState(
                                 message = stringResource(R.string.assistant_extensions_page_empty_mode_injections),
                                 buttonText = stringResource(R.string.assistant_extensions_page_goto_prompts),
-                                onAction = { navController.navigate(Screen.Prompts) },
+                                onAction = { navController.navigate(Screen.Prompts()) },
                                 icon = ExtensionTab.MODE_INJECTIONS.icon,
                             )
                         } else {
@@ -124,7 +124,7 @@ fun AssistantExtensionsPage(id: String) {
                                     else assistant.modeInjectionIds - injId
                                     vm.update(assistant.copy(modeInjectionIds = newIds))
                                 },
-                                onManage = { navController.navigate(Screen.Prompts) },
+                                onManage = { navController.navigate(Screen.Prompts()) },
                             )
                         }
                     }
@@ -134,7 +134,7 @@ fun AssistantExtensionsPage(id: String) {
                             ExtensionEmptyState(
                                 message = stringResource(R.string.assistant_extensions_page_empty_lorebooks),
                                 buttonText = stringResource(R.string.assistant_extensions_page_goto_prompts),
-                                onAction = { navController.navigate(Screen.Prompts) },
+                                onAction = { navController.navigate(Screen.Prompts(lorebooks = true)) },
                                 icon = ExtensionTab.LOREBOOKS.icon,
                             )
                         } else {
@@ -148,7 +148,7 @@ fun AssistantExtensionsPage(id: String) {
                                     else assistant.lorebookIds - injId
                                     vm.update(assistant.copy(lorebookIds = newIds))
                                 },
-                                onManage = { navController.navigate(Screen.Prompts) },
+                                onManage = { navController.navigate(Screen.Prompts(lorebooks = true)) },
                             )
                         }
                     }

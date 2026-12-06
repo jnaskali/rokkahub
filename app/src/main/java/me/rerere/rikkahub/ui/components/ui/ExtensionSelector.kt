@@ -54,7 +54,8 @@ fun ExtensionSelector(
     settings: Settings,
     onUpdate: (Assistant) -> Unit,
     onNavigateToQuickMessages: () -> Unit = {},
-    onNavigateToPrompts: () -> Unit = {},
+    // 参数为 true 表示要管理世界书，打开提示词页面的世界书标签页
+    onNavigateToPrompts: (lorebooks: Boolean) -> Unit = {},
     onNavigateToSkills: () -> Unit = {},
 ) {
     val skillManager: SkillManager = koinInject()
@@ -123,13 +124,13 @@ fun ExtensionSelector(
                                 }
                                 onUpdate(assistant.copy(modeInjectionIds = newIds))
                             },
-                            onManage = onNavigateToPrompts,
+                            onManage = { onNavigateToPrompts(false) },
                         )
                     } else {
                         ExtensionEmptyState(
                             message = stringResource(R.string.extension_selector_mode_injections_empty),
                             buttonText = stringResource(R.string.extension_selector_go_to_extensions),
-                            onAction = onNavigateToPrompts,
+                            onAction = { onNavigateToPrompts(false) },
                             icon = tab.icon,
                         )
                     }
@@ -148,13 +149,13 @@ fun ExtensionSelector(
                                 }
                                 onUpdate(assistant.copy(lorebookIds = newIds))
                             },
-                            onManage = onNavigateToPrompts,
+                            onManage = { onNavigateToPrompts(true) },
                         )
                     } else {
                         ExtensionEmptyState(
                             message = stringResource(R.string.extension_selector_lorebooks_empty),
                             buttonText = stringResource(R.string.extension_selector_go_to_extensions),
-                            onAction = onNavigateToPrompts,
+                            onAction = { onNavigateToPrompts(true) },
                             icon = tab.icon,
                         )
                     }

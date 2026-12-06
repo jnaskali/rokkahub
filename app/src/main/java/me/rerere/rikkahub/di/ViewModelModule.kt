@@ -6,6 +6,7 @@ import me.rerere.rikkahub.ui.pages.backup.BackupVM
 import me.rerere.rikkahub.ui.pages.chat.ChatDrawerVM
 import me.rerere.rikkahub.ui.pages.chat.ChatVM
 import me.rerere.rikkahub.ui.pages.debug.DebugVM
+import me.rerere.rikkahub.ui.pages.extensions.LorebookUpdateVM
 import me.rerere.rikkahub.ui.pages.extensions.PromptVM
 import me.rerere.rikkahub.ui.pages.extensions.QuickMessagesVM
 import me.rerere.rikkahub.ui.pages.extensions.skills.SkillDetailVM
@@ -89,6 +90,15 @@ val viewModelModule = module {
         )
     }
     viewModelOf(::PromptVM)
+    viewModel<LorebookUpdateVM> { params ->
+        LorebookUpdateVM(
+            lorebookId = params.get(),
+            context = get(),
+            settingsStore = get(),
+            updater = get(),
+            handoff = get(),
+        )
+    }
     viewModelOf(::QuickMessagesVM)
     viewModelOf(::SkillsVM)
     viewModelOf(::SkillDetailVM)

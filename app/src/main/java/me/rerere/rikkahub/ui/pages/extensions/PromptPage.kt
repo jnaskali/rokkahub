@@ -52,6 +52,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,8 @@ import me.rerere.hugeicons.stroke.FileImport
 import me.rerere.hugeicons.stroke.MagicWand01
 import me.rerere.hugeicons.stroke.Share03
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.Screen
+import me.rerere.rikkahub.data.ai.applyLorebookEntryDrafts
 import me.rerere.rikkahub.data.export.LorebookSerializer
 import me.rerere.rikkahub.data.export.ModeInjectionSerializer
 import me.rerere.rikkahub.ui.hooks.rememberExporter
@@ -106,6 +109,7 @@ import me.rerere.rikkahub.ui.components.ui.Tag
 import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.components.ui.cardGroupItemShape
 import me.rerere.rikkahub.ui.components.ui.longPressReorder
+import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.hooks.useEditState
 import me.rerere.rikkahub.ui.theme.CustomColors
@@ -114,6 +118,7 @@ import me.rerere.ui.components.FormItem
 import me.rerere.ui.components.RikkaConfirmDialog
 import me.rerere.ui.components.Select
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableColumn
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -130,9 +135,13 @@ private enum class PromptTab(
 }
 
 @Composable
-fun PromptPage(vm: PromptVM = koinViewModel()) {
+fun PromptPage(vm: PromptVM = koinViewModel(), openLorebooks: Boolean = false) {
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val pagerState = rememberPagerState { PromptTab.entries.size }
+    val handoff = koinInject<LorebookUpdateHandoff>()
+    // 从聊天里的世界书列表点“管理”进来时直接开到世界书标签页
+    val pagerState = rememberPagerState(initialPage = if (openLorebooks) PromptTab.LOREBOOKS.ordinal else 0) {
+        PromptTab.entries.size
+    }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
@@ -173,6 +182,7 @@ fun PromptPage(vm: PromptVM = koinViewModel()) {
 
                     PromptTab.LOREBOOKS -> LorebookTab(
                         lorebooks = settings.lorebooks,
+                        handoff = handoff,
                         onUpdate = { vm.updateSettings { latest -> latest.copy(lorebooks = it) } }
                     )
                 }
@@ -589,12 +599,14 @@ private fun getRoleLabel(role: MessageRole): String = when (role) {
 @Composable
 private fun LorebookTab(
     lorebooks: List<Lorebook>,
+    handoff: LorebookUpdateHandoff,
     onUpdate: (List<Lorebook>) -> Unit
 ) {
     var expanded by rememberSaveable { mutableStateOf(true) }
     val lazyListState = rememberLazyListState()
     val toaster = LocalToaster.current
     val currentLorebooks by rememberUpdatedState(lorebooks)
+    val navController = LocalNavController.current
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
         val newList = lorebooks.toMutableList()
         val item = newList.removeAt(from.index)
@@ -608,6 +620,16 @@ private fun LorebookTab(
         } else {
             onUpdate(lorebooks + edited)
         }
+    }
+    // Lorebook AutoSuggest 导入的条目：回到这里时打开对应世界书的编辑页，并进去作为未保存的草稿
+    val pending by handoff.pending.collectAsStateWithLifecycle()
+    val importedMessage = stringResource(R.string.lorebook_update_page_imported)
+    LaunchedEffect(pending, lorebooks) {
+        val (bookId, drafts) = pending.entries.firstOrNull() ?: return@LaunchedEffect
+        val book = lorebooks.find { it.id == bookId } ?: return@LaunchedEffect
+        editState.open(book.copy(entries = applyLorebookEntryDrafts(book.entries, drafts)))
+        handoff.take(bookId)
+        toaster.show(importedMessage)
     }
     val importSuccessMsg = stringResource(R.string.export_import_success)
     val importFailedMsg = stringResource(R.string.export_import_failed)
@@ -691,7 +713,10 @@ private fun LorebookTab(
                 book = state,
                 onDismiss = { editState.dismiss() },
                 onConfirm = { editState.confirm() },
-                onEdit = { editState.currentState = it }
+                onEdit = { editState.currentState = it },
+                onAutoSuggest = {
+                    navController.navigate(Screen.LorebookUpdate(state.id.toString()))
+                }
             )
         }
     }
@@ -819,7 +844,9 @@ private fun LorebookEditSheet(
     book: Lorebook,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    onEdit: (Lorebook) -> Unit
+    onEdit: (Lorebook) -> Unit,
+    // 打开 Lorebook AutoSuggest；调用前先 [onConfirm]，让 AutoSuggest 从已保存的世界书开始
+    onAutoSuggest: () -> Unit = {},
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
@@ -900,10 +927,19 @@ private fun LorebookEditSheet(
                         stringResource(R.string.prompt_page_entries_format, book.entries.size),
                         style = MaterialTheme.typography.titleSmall
                     )
-                    FilledTonalIconButton(onClick = {
-                        entryEditState.open(PromptInjection.RegexInjection())
-                    }) {
-                        Icon(HugeIcons.Add01, stringResource(R.string.prompt_page_add_entry))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // 用对话历史更新条目
+                        FilledTonalIconButton(onClick = {
+                            onConfirm()
+                            onAutoSuggest()
+                        }) {
+                            Icon(HugeIcons.MagicWand01, stringResource(R.string.lorebook_update_page_wand))
+                        }
+                        FilledTonalIconButton(onClick = {
+                            entryEditState.open(PromptInjection.RegexInjection())
+                        }) {
+                            Icon(HugeIcons.Add01, stringResource(R.string.prompt_page_add_entry))
+                        }
                     }
                 }
 

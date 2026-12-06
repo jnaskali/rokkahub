@@ -86,3 +86,21 @@ Keep this list up to date whenever the fork diverges from upstream.
   are filled in silently, and models whose saved price differs from the provider's are listed in a
   dialog ("Overwrite all" / "Keep current"). "Keep current" sets `Model.pricesPinned`, after which
   the model is neither updated nor asked about again.
+- **Lorebook AutoSuggest** (downstream feature): the wand button in the Edit Lorebook sheet
+  (`ui/pages/extensions/PromptPage.kt`, left of the add-entry button) saves the sheet and opens
+  `LorebookUpdatePage` (`ui/pages/extensions/LorebookUpdatePage.kt`) for that lorebook. The page picks a chat
+  (all chats, latest updated first) and a model (remembered in `Settings.lorebookUpdateModelId`, defaulting to the
+  chat's model) and sends the chat history plus the current entries to the model through `LorebookUpdater`
+  (`data/ai/LorebookUpdater.kt`); usage is recorded under the new `UsageSource.LOREBOOK`. Both directions use the
+  same XML shape (`<entry>` with `<title>`, `<keys>`, `<content>`). Updates are listed before new entries and have a word-level diff view
+  (`LorebookEntryDiff.kt`: additions in green, removals struck through). The system prompt is edited in a sheet with
+  a Save button and stored in `Settings.lorebookUpdatePrompt` (default in `data/ai/prompts/LorebookUpdatePrompt.kt`); a fixed
+  format contract is always appended. Suggestions are matched to existing entries by normalized title: an update
+  replaces the content and takes the merged keyword list, a new title is appended, and the AI never deletes or
+  renames entries. Importing hands the drafts to the edit sheet through `LorebookUpdateHandoff`, where they open
+  as an unsaved draft ("Import all" also closes the page); nothing is saved until Confirm. The toast asking to confirm or
+  cancel is shown when the edit sheet reopens, not on each import.
+- **"Manage" lorebooks opens the Lorebooks tab** (downstream fix): `Screen.Prompts` carries a `lorebooks` flag
+  (`RouteActivity.kt`, `PromptPage(openLorebooks)`). The Manage button and the empty-state button of the lorebook
+  list in the chat's extension sheet (`ExtensionSelector.kt`) and on the assistant's Extensions page
+  (`AssistantExtensionsPage.kt`) set it; every other entry point still opens the first tab.

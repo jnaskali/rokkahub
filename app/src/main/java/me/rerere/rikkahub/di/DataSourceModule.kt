@@ -15,6 +15,7 @@ import me.rerere.rikkahub.AppScope
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.data.ai.AIRequestInterceptor
 import me.rerere.rikkahub.data.ai.ConversationMetaGenerator
+import me.rerere.rikkahub.data.ai.LorebookUpdater
 import me.rerere.rikkahub.data.ai.MemoryConsolidationScheduler
 import me.rerere.rikkahub.data.ai.MemoryConsolidator
 import me.rerere.rikkahub.data.ai.RequestLoggingInterceptor
@@ -39,6 +40,7 @@ import me.rerere.rikkahub.data.sync.BackupManager
 import me.rerere.rikkahub.data.sync.S3Sync
 import me.rerere.rikkahub.data.sync.webdav.WebDavSync
 import me.rerere.rikkahub.service.memoryDreamKeepAlive
+import me.rerere.rikkahub.ui.pages.extensions.LorebookUpdateHandoff
 import me.rerere.search.SearchService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -170,6 +172,18 @@ val dataSourceModule = module {
     single {
         ConversationMetaGenerator(context = get(), providerManager = get(), usageRecorder = get())
     }
+
+    single {
+        LorebookUpdater(
+            context = get(),
+            providerManager = get(),
+            usageRecorder = get(),
+            chatService = get(),
+            conversationRepository = get(),
+        )
+    }
+
+    single { LorebookUpdateHandoff() }
 
     single<OkHttpClient> {
         val settingsStore: SettingsStore = get()

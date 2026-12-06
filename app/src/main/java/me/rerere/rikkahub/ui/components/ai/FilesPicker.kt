@@ -495,9 +495,9 @@ private fun ExtensionPickerPage(
                 onDismissAll()
                 navController.navigate(Screen.QuickMessages)
             },
-            onNavigateToPrompts = {
+            onNavigateToPrompts = { lorebooks ->
                 onDismissAll()
-                navController.navigate(Screen.Prompts)
+                navController.navigate(Screen.Prompts(lorebooks = lorebooks))
             },
             onNavigateToSkills = {
                 onDismissAll()

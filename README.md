@@ -32,6 +32,10 @@ removals are listed below.
 - 💵 **Token cost** — shows per-message costs and daily totals in the chat list for pay-as-you-go
   AI providers (default off, enable in UI Preferences). Fetches prices automatically for OpenRouter,
   NanoGPT and TensorX.
+- 📖 **Lorebook AutoSuggest** — a wand button in the Edit Lorebook screen sends a chat's history and the lorebook's
+  current entries to a model of your choice and lists the entries it suggests adding or updating. Review, edit and
+  import them individually or all at once; they open in the lorebook editor as a draft. The system prompt is
+  editable and works for stories and non-fiction chats alike.
 - 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
 
 ### Included Features
