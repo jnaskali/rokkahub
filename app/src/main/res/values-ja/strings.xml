@@ -1910,4 +1910,6 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="assistant_page_alternate_greetings_desc">開始メッセージの代替バージョン。再生成された返信のようにチャット内で切り替えられます</string>
   <string name="assistant_page_alternate_greeting_move_up">グリーティングを上へ移動</string>
   <string name="assistant_page_alternate_greeting_move_down">グリーティングを下へ移動</string>
+  <string name="assistant_page_memory_reset_title">削除してリセット</string>
+  <string name="assistant_page_memory_reset_confirm">記憶を %d 件すべて削除しますか？その後の夢はチャットの最初から読み直すため、チャット履歴全体が記憶モデルに送信されます。この操作は取り消せません。</string>
 </resources>

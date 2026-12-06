@@ -126,6 +126,15 @@ class MemoryConsolidator(
         }
     }
 
+    override suspend fun reset(memoryId: String) = withContext(Dispatchers.IO) {
+        memoryRepository.deleteFilesOfAssistant(memoryId)
+        // 用过这个记忆库的助手都算，包括后来关了记忆的：它们的对话也退回开头
+        val assistantIds = settingsStore.awaitLoaded().assistants
+            .filter { it.memoryId == memoryId }
+            .map { it.id.toString() }
+        consolidationDao.rewindOfAssistants(assistantIds)
+    }
+
     override suspend fun markConsolidated(conversation: Conversation) {
         withContext(Dispatchers.IO) {
             advance(conversation.id, maxOf(System.currentTimeMillis(), conversation.updateAt.toEpochMilli()))

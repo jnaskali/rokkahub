@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -147,6 +148,7 @@ fun AssistantMemoryPage(id: String) {
                         onOrganizeMemory = { vm.organizeMemory() },
                         onOpenMemory = { path -> navController.navigate(Screen.MemoryFile(vm.memoryId, path)) },
                         onDeleteMemory = { vm.deleteMemory(it) },
+                        onResetMemory = { vm.resetMemory() },
                         onOpenSettings = {
                             scope.launch { pagerState.animateScrollToPage(MemoryTab.SETTINGS.ordinal) }
                         },
@@ -312,10 +314,13 @@ private fun MemoryFilesTab(
     onOrganizeMemory: () -> Unit,
     onOpenMemory: (path: String) -> Unit,
     onDeleteMemory: (MemoryFile) -> Unit,
+    onResetMemory: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     var pendingDeleteMemory by remember { mutableStateOf<MemoryFile?>(null) }
+    var pendingReset by remember { mutableStateOf(false) }
     val memoryGroups = remember(memories) { memories.groupByDirectory() }
+    val resetEnabled = consolidation?.running != true
 
     // 空列表不滚动，占位才能在剩余空间里居中
     if (memoryGroups.isEmpty()) {
@@ -346,7 +351,12 @@ private fun MemoryFilesTab(
                     icon = HugeIcons.Brain02,
                 )
             }
+            MemoryResetItem(enabled = resetEnabled, onClick = { pendingReset = true })
         }
+        ResetDialog(memories.size, show = pendingReset, onConfirm = {
+            onResetMemory()
+            pendingReset = false
+        }, onDismiss = { pendingReset = false })
         return
     }
 
@@ -413,7 +423,14 @@ private fun MemoryFilesTab(
                 }
             }
         }
+
+        MemoryResetItem(enabled = resetEnabled, onClick = { pendingReset = true })
     }
+
+    ResetDialog(memories.size, show = pendingReset, onConfirm = {
+        onResetMemory()
+        pendingReset = false
+    }, onDismiss = { pendingReset = false })
 
     RikkaConfirmDialog(
         show = pendingDeleteMemory != null,
@@ -432,6 +449,42 @@ private fun MemoryFilesTab(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    )
+}
+
+/** 删除全部记忆并让之后的整理从对话开头读起；要不要重新整理由用户决定 */
+@Composable
+private fun MemoryResetItem(enabled: Boolean, onClick: () -> Unit) {
+    // 整理进行中清空的话，这次整理的结果会写进已经清空的记忆库
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        TextButton(onClick = onClick, enabled = enabled) {
+            Text(
+                text = stringResource(R.string.assistant_page_memory_reset_title),
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResetDialog(count: Int, show: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    RikkaConfirmDialog(
+        show = show,
+        title = stringResource(R.string.assistant_page_memory_reset_title),
+        confirmText = stringResource(R.string.delete),
+        dismissText = stringResource(R.string.cancel),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        text = { Text(stringResource(R.string.assistant_page_memory_reset_confirm, count)) },
     )
 }
 

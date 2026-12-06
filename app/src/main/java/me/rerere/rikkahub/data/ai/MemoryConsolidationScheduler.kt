@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import me.rerere.rikkahub.data.model.Conversation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -87,6 +89,9 @@ interface MemoryConsolidationWorker {
 
     /** 把 [conversation] 现有的内容都算作整理过，只有之后新增的轮次才会被整理 */
     suspend fun markConsolidated(conversation: Conversation)
+
+    /** 清空记忆库 [memoryId]，并让之后的整理从头读起它的对话；不启动整理 */
+    suspend fun reset(memoryId: String)
 
     /**
      * 整理 [conversationIds] 里新增的轮次，[fullReview] 时再把整个记忆库清理一遍。
@@ -201,6 +206,17 @@ class MemoryConsolidationScheduler(
                 if (!started) updateStatus(memoryId) { it.copy(running = false) }
             }
         }
+    }
+
+    /** 用户清空了记忆库：记着的待整理状态作废，要不要重新整理由用户决定 */
+    suspend fun reset(memoryId: String) = withContext(NonCancellable) {
+        cancelTimer(memoryId)
+        worker.reset(memoryId)
+        synchronized(lock) {
+            failed -= memoryId
+            pending -= memoryId
+        }
+        updateStatus(memoryId) { it.copy(pendingTurns = 0) }
     }
 
     private fun launchRun(memoryId: String) {

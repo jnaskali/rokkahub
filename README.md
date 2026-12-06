@@ -36,7 +36,9 @@ removals are listed below.
   current entries to a model of your choice and lists the entries it suggests adding or updating. Review, edit and
   import them individually or all at once; they open in the lorebook editor as a draft. The system prompt is
   editable and works for stories and non-fiction chats alike.
+- 🧠 **Delete and reset memory** — a button at the bottom of Manage Memory allows for reseting memory to re-dream everything.
 - 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
+- **Fixes** — Added translations, Manage Lorebooks button opens to the right tab, titles, memories and suggestions use chat language instead of the locale
 
 ### Included Features
 
@@ -112,6 +114,23 @@ new releases yourself.
 > The **Nightly build** pre-release on the same page is rebuilt automatically from the latest
 > upstream changes and also carries `x86_64` and universal APKs. It is a development build that may
 > be unstable and is meant for testing only.
+
+## How to Use
+
+* **Download** & Install the app (instructions above)
+
+* **Register** with an online AI Provider, such as NanoGPT (5% discount with referral: https://nano-gpt.com/r/4FzfNdDy ) or TensorX.
+
+* **Add funds** for Pay-As-You-Go or a Subscription (e.g. 11€/m for NanoGPT) with your chosen provider.
+  Alternatively, use a free provider with OpenRouter (be aware that your chat contents will be utilized with free models).
+
+* **Configure** a new OpenAI Provider in RokkaHub and enter the Base Url (e.g. https://nano-gpt.com/api/v1) and your personal apikey from the AI provider.
+
+* **Optional: Set privacy settings like <abbr title="Zero Data Retention - no logging of chat content">ZDR</a> in the AI provider website settings**
+
+* Select the models you wish to use (e.g. Qwen4)  
+
+* Chat away!
 
 ## License
 

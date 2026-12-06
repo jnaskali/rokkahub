@@ -48,6 +48,8 @@ class MemoryConsolidationSchedulerTest {
         // 进度写不进去：整理完对话还是待整理
         var stuck = false
 
+        val resets = mutableListOf<String>()
+
         private fun item(id: Uuid, turns: Int) =
             PendingMemoryConversation(id, memoryIdOf[id] ?: memoryId, turns, automatic = id !in manual)
 
@@ -65,6 +67,10 @@ class MemoryConsolidationSchedulerTest {
 
         override suspend fun markConsolidated(conversation: Conversation) {
             pending.remove(conversation.id)
+        }
+
+        override suspend fun reset(memoryId: String) {
+            resets += memoryId
         }
 
         override suspend fun consolidate(
@@ -114,6 +120,32 @@ class MemoryConsolidationSchedulerTest {
     private fun MemoryConsolidationScheduler.finishTurn(conversation: Conversation, pendingTurns: Int) {
         worker.pending[conversation.id] = pendingTurns
         onTurnFinished(conversation)
+    }
+
+    @Test
+    fun `resetting a memory store never starts a run by itself`() = runTest {
+        val scheduler = scheduler()
+        // 攒够轮数会自动整理；这里让它失败，待整理的轮数留在调度器里
+        worker.failure = IllegalStateException("boom")
+        scheduler.finishTurn(chat, pendingTurns = 4)
+        runCurrent()
+        assertEquals(1, worker.calls.size)
+        assertEquals(4, scheduler.statusOf(memoryId).first().pendingTurns)
+
+        scheduler.reset(memoryId)
+
+        assertEquals(listOf(memoryId), worker.resets)
+        assertEquals(0, scheduler.statusOf(memoryId).first().pendingTurns)
+        advanceTimeBy(10.minutes)
+        runCurrent()
+        assertEquals(1, worker.calls.size)
+
+        // 重新整理由用户决定：之后手动整理照常进行
+        worker.failure = null
+        scheduler.organize(memoryId)
+        runCurrent()
+        assertEquals(2, worker.calls.size)
+        assertTrue(worker.calls.last().fullReview)
     }
 
     @Test

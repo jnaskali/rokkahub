@@ -1910,4 +1910,6 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="assistant_page_alternate_greetings_desc">시작 메시지의 대체 버전으로, 채팅에서 재생성된 답변처럼 전환할 수 있습니다</string>
   <string name="assistant_page_alternate_greeting_move_up">인사말 위로 이동</string>
   <string name="assistant_page_alternate_greeting_move_down">인사말 아래로 이동</string>
+  <string name="assistant_page_memory_reset_title">삭제 및 초기화</string>
+  <string name="assistant_page_memory_reset_confirm">기억 %d개를 모두 삭제할까요? 이후 꿈꾸기는 채팅 처음부터 다시 시작하므로 전체 채팅 기록이 기억 모델로 전송됩니다. 이 작업은 되돌릴 수 없습니다.</string>
 </resources>

@@ -29,7 +29,7 @@ internal val DEFAULT_ASSISTANTS = listOf(
             - User Nickname: {{user}}
 
             ## Hint
-            - If the user does not specify a language, reply in the user's primary language.
+            - If the user does not specify a language, reply in the language the user uses.
             - Remember to use Markdown syntax for formatting, and use latex for mathematical expressions.
         """.trimIndent()
     ),

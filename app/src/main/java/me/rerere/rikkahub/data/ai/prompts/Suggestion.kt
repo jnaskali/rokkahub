@@ -6,7 +6,7 @@ internal val DEFAULT_SUGGESTION_PROMPT = """
 
     Rules:
     1. Reply directly with suggestions, do not add any formatting, and separate suggestions with newlines, no need to add markdown list formats.
-    2. Use {locale} language.
+    2. Use the language used in the conversation.
     3. Ensure each suggestion is valid.
     4. Each suggestion should not exceed 10 characters.
     5. Imitate the user's previous conversational style.

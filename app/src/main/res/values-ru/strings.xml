@@ -1910,4 +1910,6 @@
   <string name="assistant_page_alternate_greetings_desc">Альтернативные варианты первого сообщения; переключайте их в чате как сгенерированные заново ответы</string>
   <string name="assistant_page_alternate_greeting_move_up">Поднять приветствие</string>
   <string name="assistant_page_alternate_greeting_move_down">Опустить приветствие</string>
+  <string name="assistant_page_memory_reset_title">Удалить и сбросить</string>
+  <string name="assistant_page_memory_reset_confirm">Удалить все воспоминания (%d)? Сновидение начнётся заново с начала чатов, поэтому вся история чатов будет отправлена модели памяти. Это нельзя отменить.</string>
 </resources>

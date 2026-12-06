@@ -104,3 +104,17 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`RouteActivity.kt`, `PromptPage(openLorebooks)`). The Manage button and the empty-state button of the lorebook
   list in the chat's extension sheet (`ExtensionSelector.kt`) and on the assistant's Extensions page
   (`AssistantExtensionsPage.kt`) set it; every other entry point still opens the first tab.
+- **Titles and suggestions follow the conversation's language** (downstream fix): the default title prompt
+  (`prompts/TitleSummary.kt`), the default suggestion prompt (`prompts/Suggestion.kt`) and the default assistant
+  system prompt (`DefaultSettings.kt`) no longer tell the model to answer in a fixed language, which was the
+  device locale filled into `{locale}`. A chat in English on a Finnish phone used to get Finnish titles, and
+  memory consolidation, which reads those titles, followed along. `{locale}` itself is unchanged and still
+  expands to the device locale wherever a prompt uses it; these three defaults simply stopped using it.
+- **Delete and reset memory** (downstream feature): a destructive row at the bottom of Manage Memory
+  (`AssistantMemoryPage.kt`, `AssistantDetailVM.resetMemory()`) deletes every file of the memory store and rewinds
+  the per-conversation progress kept in `memory_consolidation`, so the next manual Dream reads every chat of the
+  store's assistants from its first turn. It never starts a run: `MemoryConsolidationScheduler.reset()` only
+  cancels the idle timer and forgets the pending list. The two pending lookups in `MemoryConsolidationDAO` no
+  longer apply the seven-day window to conversations whose progress was rewound, so the backlog keeps draining
+  across runs and app restarts. Forked conversations, normally skipped so their copied history is not counted
+  twice, are read again after a reset.

@@ -1908,4 +1908,6 @@
   <string name="assistant_page_alternate_greetings_desc">開場訊息的備選版本，在聊天中像重新產生的回覆一樣切換</string>
   <string name="assistant_page_alternate_greeting_move_up">上移開場白</string>
   <string name="assistant_page_alternate_greeting_move_down">下移開場白</string>
+  <string name="assistant_page_memory_reset_title">刪除並重設</string>
+  <string name="assistant_page_memory_reset_confirm">要刪除全部 %d 條記憶嗎？之後做夢會從聊天開頭重新讀起，整段聊天記錄都會傳送給記憶模型。此操作無法復原。</string>
 </resources>

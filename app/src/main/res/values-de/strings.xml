@@ -1908,4 +1908,6 @@
   <string name="assistant_page_alternate_greetings_desc">Alternative Eröffnungsnachrichten; im Chat wie regenerierte Antworten umschaltbar</string>
   <string name="assistant_page_alternate_greeting_move_up">Begrüßung nach oben verschieben</string>
   <string name="assistant_page_alternate_greeting_move_down">Begrüßung nach unten verschieben</string>
+  <string name="assistant_page_memory_reset_title">Löschen und zurücksetzen</string>
+  <string name="assistant_page_memory_reset_confirm">Alle %d Erinnerungen löschen? Träumen beginnt danach wieder am Anfang deiner Chats, der gesamte Chatverlauf wird also an das Gedächtnismodell gesendet. Das lässt sich nicht rückgängig machen.</string>
 </resources>

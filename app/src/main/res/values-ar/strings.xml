@@ -1908,4 +1908,6 @@
   <string name="assistant_page_alternate_greetings_desc">رسائل افتتاحية بديلة، بدّل بينها في الدردشة مثل الردود المعاد توليدها</string>
   <string name="assistant_page_alternate_greeting_move_up">نقل التحية لأعلى</string>
   <string name="assistant_page_alternate_greeting_move_down">نقل التحية لأسفل</string>
+  <string name="assistant_page_memory_reset_title">حذف وإعادة تعيين</string>
+  <string name="assistant_page_memory_reset_confirm">هل تريد حذف كل الذكريات (%d)؟ سيبدأ الحلم بعدها من بداية محادثاتك، لذا سيُرسل سجل محادثاتك كاملًا إلى نموذج الذاكرة. لا يمكن التراجع عن هذا.</string>
 </resources>
