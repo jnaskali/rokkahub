@@ -12,6 +12,8 @@ import java.io.File
 import java.time.Instant
 
 private const val TAG = "S3Sync"
+private const val BACKUP_PREFIX = "rokkahub_backups/"
+private const val LEGACY_BACKUP_PREFIX = "rikkahub_backups/"
 
 class S3Sync(
     private val backupManager: BackupManager,
@@ -32,7 +34,7 @@ class S3Sync(
     suspend fun backupToS3(config: S3Config) = withContext(Dispatchers.IO) {
         val file = prepareBackupFile(config)
         val client = getS3Client(config)
-        val key = "rikkahub_backups/${file.name}"
+        val key = "$BACKUP_PREFIX${file.name}"
 
         client.putObject(
             key = key,
@@ -48,13 +50,13 @@ class S3Sync(
 
     suspend fun listBackupFiles(config: S3Config): List<S3BackupItem> = withContext(Dispatchers.IO) {
         val client = getS3Client(config)
-        val result = client.listObjects(
-            prefix = "rikkahub_backups/",
-            maxKeys = 1000
-        ).getOrThrow()
+        // Backups written before the fork rename live under the old prefix; keep listing them
+        val objects = listOf(BACKUP_PREFIX, LEGACY_BACKUP_PREFIX).flatMap { prefix ->
+            client.listObjects(prefix = prefix, maxKeys = 1000).getOrThrow().objects
+        }
 
-        result.objects
-            .filter { it.key.startsWith("rikkahub_backups/backup_") && it.key.endsWith(".zip") }
+        objects
+            .filter { it.key.substringAfterLast('/').startsWith("backup_") && it.key.endsWith(".zip") }
             .map { obj ->
                 S3BackupItem(
                     key = obj.key,
@@ -104,7 +106,6 @@ class S3Sync(
         includeDatabase = S3Config.BackupItem.DATABASE in config.items,
         includeFiles = S3Config.BackupItem.FILES in config.items,
     )
-
 }
 
 data class S3BackupItem(

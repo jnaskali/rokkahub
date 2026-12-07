@@ -183,12 +183,12 @@ fun WorkspaceDetailPage(id: String) {
     ) { uri ->
         val entry = exportTarget.also { exportTarget = null } ?: return@rememberLauncherForActivityResult
         if (uri == null) return@rememberLauncherForActivityResult
-        vm.exportFile(entry, uri, context.contentResolver)
+        vm.exportFile(entry, uri, context)
     }
     val directoryExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
-        vm.exportFilesToDirectory(uri, context.contentResolver)
+        vm.exportFilesToDirectory(uri, context)
     }
 
     val onFilesTab = pagerState.currentPage == WorkspaceDetailTab.FILES.ordinal
@@ -340,7 +340,7 @@ fun WorkspaceDetailPage(id: String) {
     state.exportResult?.let { result ->
         AlertDialog(
             onDismissRequest = vm::dismissExportResult,
-            title = { Text("导出结果") },
+            title = { Text(stringResource(R.string.workspace_detail_export_result)) },
             text = { Text(result, modifier = Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(onClick = vm::dismissExportResult) { Text(stringResource(R.string.common_confirm)) }
@@ -862,7 +862,7 @@ private fun WorkspaceFilesPage(
                 colors = CustomColors.floatingToolbarColors,
                 leadingContent = {
                     IconButton(onClick = { exitSelection() }) {
-                        Icon(HugeIcons.Cancel01, contentDescription = "取消多选")
+                        Icon(HugeIcons.Cancel01, contentDescription = stringResource(R.string.workspace_detail_cancel_selection))
                     }
                 },
                 trailingContent = {
@@ -871,7 +871,7 @@ private fun WorkspaceFilesPage(
                             selectedPaths = if (allSelected) emptySet() else files.map { it.path }.toSet()
                         },
                     ) {
-                        Icon(HugeIcons.CheckList, contentDescription = if (allSelected) "取消全选" else "全选")
+                        Icon(HugeIcons.CheckList, contentDescription = if (allSelected) stringResource(R.string.workspace_detail_deselect_all) else stringResource(R.string.workspace_detail_select_all))
                     }
                 },
             ) {
@@ -885,7 +885,7 @@ private fun WorkspaceFilesPage(
                         modifier = Modifier.size(ButtonDefaults.IconSize),
                     )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text("导出 (${selectedFiles.size})")
+                    Text(stringResource(R.string.workspace_detail_export_count, selectedFiles.size))
                 }
             }
         }
@@ -973,7 +973,7 @@ private fun ExportProgressCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "正在导出 $completed/$total",
+                text = stringResource(R.string.workspace_detail_exporting_progress, completed, total),
                 style = MaterialTheme.typography.bodyMedium,
             )
             LinearWavyProgressIndicator(
@@ -1034,7 +1034,7 @@ private fun WorkspaceFileItem(
             .combinedClickable(
                 onClick = onOpen,
                 onLongClick = if (entry.isDirectory) null else onLongClick,
-                onLongClickLabel = if (entry.isDirectory) null else "选择文件",
+                onLongClickLabel = if (entry.isDirectory) null else stringResource(R.string.workspace_detail_select_file),
             ),
         shape = shape,
         color = containerColor,

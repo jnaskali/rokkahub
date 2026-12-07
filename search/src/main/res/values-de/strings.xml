@@ -5,4 +5,6 @@
   <string name="searxng_desc_1">settings.yml muss die Unterstützung des JSON-Formats aktivieren:</string>
   <string name="searxng_desc_2">search:\n  formats:\n    - html\n    - json</string>
   <string name="custom_js_desc">Benutzerdefinierter Suchanbieter auf Basis von QuickJS. Implementiere die Funktionen search(query, resultSize) und optional scrape(urls). Verwende fetch(url, options?) für HTTP-Anfragen.</string>
+  <string name="doubao_api_key">Doubao-Such-API-Schlüssel</string>
+  <string name="metaso_search_prefix">Metaso-Suche:</string>
 </resources>

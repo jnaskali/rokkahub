@@ -11,6 +11,16 @@ Keep this list up to date whenever the fork diverges from upstream.
   stay `me.rerere.rikkahub` so merges with upstream are unaffected. Launcher, themed
   (monochrome) and notification icons, as well as `docs/icon.png`, are generated from
   `docs/rokkahub-icon.webp`.
+  The fork name is also used everywhere upstream shows "RikkaHub" to the user or to third parties:
+  the Phone Use accessibility service (`phone_use_accessibility_label`, the Phone Use hints in every
+  locale, and the messages `PhoneUseTool` gives the model, which quote the service name), the web
+  server (mDNS service name `rokkahub`, so the address is `rokkahub.local`, plus its notification and
+  setting strings), the quick start page, the Step ASR timestamp hint, the MCP OAuth client name,
+  and the names of new backup, screenshot and media files. Storage keys use the new prefix too:
+  `rokkahub_backups/` for S3 backups (the listing still includes the old `rikkahub_backups/` so
+  earlier backups stay visible; WebDAV configs keep the path they were saved with) and
+  `rokkahub_uploads/` for `RemoteFileStore`, whose old objects are simply no longer swept.
+  When a merge brings in a new upstream string that names the app, rebrand it the same way.
 - **No tracking or telemetry**: Firebase Analytics and Crashlytics are gone (Gradle plugins, BOM,
   the event logging in `ChatVM`, and the `GOOGLE_SERVICES_JSON` step in both workflows), so the
   app builds without `google-services.json`. The on-device `CrashHandler` and the in-app Request
@@ -171,6 +181,19 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`sh -c`, `xargs`, `env`, `sudo`, `find -exec`) are approved whole by a prefix rule for them; matching is by literal
   text, so different inner spacing asks again; a command that is itself a compound one can only be whitelisted as an
   exact rule. Strings are English only.
+- **Hard-coded Chinese UI strings moved to resources** (downstream fix, 2026-12): about 90 strings that were written as
+  Chinese literals are now string resources with English as the source: the TTS and ASR provider forms (StepFun voice and
+  model labels, Volcengine, DeepSeek, Fish Audio), the workspace file editor and export errors, the MCP OAuth banners,
+  chat drawer statistics, the Markdown table header, the share sheet, OCR status and the backup-restore failure toast,
+  plus the search module's Doubao/Metaso descriptions. Chinese brand names (`火山引擎`, `智谱`, `豆包`, `秘塔`, `博查`)
+  are English literals (`Volcengine`, `Zhipu`, `Doubao`, `Metaso`, `Bocha`). Every locale was missing translations for
+  recent fork features (Workflows, Places, Lorebook AutoSuggest, token prices, OpenRouter identity, shell whitelist);
+  all are filled in, and three truncated zh entries (`workflow_editor_place_hint`,
+  `workspace_detail_shell_whitelist_desc`, `chat_message_tool_always_allow_hint`) were rewritten. Not converted: the
+  debug page, `@Preview` samples, MiMo voice IDs such as `冰糖` (API identifiers), and fallback error texts in
+  `WorkspaceDetailVM` / `WorkspaceRepository` and the MCP OAuth classes, which have no `Context` and now use English
+  literals. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
+  configured translation API, otherwise new keys stay English-only in every other locale.
 
 ## Database changes
 

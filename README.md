@@ -121,16 +121,16 @@ new releases yourself.
 
 * **Download** & Install the app (instructions above)
 
-* **Register** with an online AI Provider, such as NanoGPT (5% discount with referral: https://nano-gpt.com/r/4FzfNdDy ) or TensorX.
+* **Register** with an online AI Provider, such as NanoGPT (5% discount with referral: https://nano-gpt.com/r/4FzfNdDy if you want to support me) or TensorX.
 
 * **Add funds** for Pay-As-You-Go or a Subscription (e.g. 11€/m for NanoGPT) with your chosen provider.
   Alternatively, use a free provider with OpenRouter (be aware that your chat contents will be utilized with free models).
 
 * **Configure** a new OpenAI Provider in RokkaHub and enter the Base Url (e.g. https://nano-gpt.com/api/v1) and your personal apikey from the AI provider.
+  
+  * Optional: Set additional privacy settings like <abbr title="Zero Data Retention - no logging of chat content">ZDR</a> in the AI provider website settings.
 
-* **Optional: Set privacy settings like <abbr title="Zero Data Retention - no logging of chat content">ZDR</a> in the AI provider website settings**
-
-* Select the models you wish to use (e.g. Qwen4)  
+* Select the models you wish to use (e.g. [TEE/qwen4-35b-a3b-uncensored ](https://nano-gpt.com/models/text/TEE/qwen4-35b-a3b-uncensored)for a cheap, capable and unrestricted model with <abbr title="Zero Data Retention - no logging of chat content">ZDR</a> privacy)  
 
 * Chat away!
 

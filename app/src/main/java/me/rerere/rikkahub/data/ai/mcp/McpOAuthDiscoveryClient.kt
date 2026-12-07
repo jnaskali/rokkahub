@@ -64,7 +64,7 @@ internal class McpOAuthDiscoveryClient(
                     return@withContext metadata
                 }
             }
-            error("无法发现受保护资源元数据 (protected resource metadata)")
+            error("Protected resource metadata could not be discovered")
         }
 
     /** 依次尝试 RFC 8414 与 OIDC Discovery 的 well-known 路径。 */
@@ -77,7 +77,7 @@ internal class McpOAuthDiscoveryClient(
                     return@withContext metadata
                 }
             }
-            error("无法发现授权服务器元数据 (authorization server metadata): $issuer")
+            error("Authorization server metadata could not be discovered: $issuer")
         }
 
     private suspend fun probeResourceMetadataUrl(serverUrl: String): String? {

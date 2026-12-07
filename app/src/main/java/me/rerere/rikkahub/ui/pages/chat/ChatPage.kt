@@ -371,6 +371,7 @@ private fun ChatPageContent(
                         onDismiss = { showBackgroundTasks = false },
                     )
                 }
+                val selectModelFirst = stringResource(R.string.lorebook_update_page_error_no_model)
                 ChatInput(
                     onStartVoiceMode = onStartVoiceMode,
                     voiceState = voiceState,
@@ -394,7 +395,7 @@ private fun ChatPageContent(
                     },
                     onSendClick = {
                         if (currentChatModel == null) {
-                            toaster.show("请先选择模型", type = ToastType.Error)
+                            toaster.show(selectModelFirst, type = ToastType.Error)
                             return@ChatInput
                         }
                         if (inputState.isEditing()) {

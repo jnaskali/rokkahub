@@ -66,17 +66,17 @@ class AwsSignatureV4Test {
     fun `withHttpsByDefault makes a scheme-less endpoint presign as https`() {
         fun url(endpoint: String) = AwsSignatureV4.presignGetUrl(
             config = awsExample.copy(endpoint = endpoint, bucket = "rikka-hub").withHttpsByDefault(),
-            path = "/rikkahub_uploads/a.png",
+            path = "/rokkahub_uploads/a.png",
             expires = 1.hours,
             now = awsExampleTime,
         ).substringBefore('?')
 
         assertEquals(
-            "https://rikka-hub.oss-cn-beijing.aliyuncs.com/rikkahub_uploads/a.png",
+            "https://rikka-hub.oss-cn-beijing.aliyuncs.com/rokkahub_uploads/a.png",
             url("oss-cn-beijing.aliyuncs.com"),
         )
         // 显式写了 http:// 的（内网自建服务）保持不变
-        assertEquals("http://rikka-hub.minio.lan:9000/rikkahub_uploads/a.png", url("http://minio.lan:9000"))
+        assertEquals("http://rikka-hub.minio.lan:9000/rokkahub_uploads/a.png", url("http://minio.lan:9000"))
         assertEquals(S3Config(), S3Config().withHttpsByDefault())
     }
 
