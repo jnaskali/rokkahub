@@ -12,6 +12,10 @@ import me.rerere.rikkahub.service.ChatFloatingTracker
 import me.rerere.rikkahub.service.ChatNotificationManager
 import me.rerere.rikkahub.service.ChatService
 import me.rerere.rikkahub.service.MediaCreationService
+import me.rerere.rikkahub.service.workflow.GeofenceRegistrar
+import me.rerere.rikkahub.service.workflow.WorkflowManager
+import me.rerere.rikkahub.service.workflow.WorkflowScheduler
+import me.rerere.rikkahub.service.workflow.WorkflowWorker
 import me.rerere.rikkahub.ui.floating.ChatFloatingWindows
 import me.rerere.rikkahub.ui.pages.extensions.workspace.WorkspaceTerminalSessionManager
 import me.rerere.rikkahub.utils.EmojiData
@@ -20,6 +24,7 @@ import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.rikkahub.utils.SoundEffectPlayer
 import me.rerere.rikkahub.web.WebServerManager
 import me.rerere.tts.provider.TTSManager
+import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.dsl.module
 
 val appModule = module {
@@ -162,4 +167,19 @@ val appModule = module {
             filesManager = get()
         )
     }
+
+    // Rokka: Workflows. ChatService stays lazy so starting this doesn't build it.
+    single { WorkflowScheduler(context = get()) }
+    single { GeofenceRegistrar(context = get()) }
+    single(createdAtStart = true) {
+        WorkflowManager(
+            settingsStore = get(),
+            chatService = lazy { get() },
+            scheduler = get(),
+            geofenceRegistrar = get(),
+            appScope = get(),
+            soundEffectPlayer = lazy { get() },
+        )
+    }
+    workerOf(::WorkflowWorker)
 }

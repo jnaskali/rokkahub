@@ -40,6 +40,7 @@ removals are listed below.
   import them individually or all at once; they open in the lorebook editor as a draft. The system prompt is
   editable and works for stories and non-fiction chats alike.
 - 🧠 **Delete and reset memory** — a button at the bottom of Manage Memory allows for reseting memory to re-dream everything.
+- 🔁 **Workflows** (in testing) — Run automated workflow prompts at set times or when entering/leaving a location. Receive the results with audible notifications.
 - 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
 - **Fixes** — Added translations, Manage Lorebooks button opens to the right tab, titles, memories and suggestions use chat language instead of the locale
 

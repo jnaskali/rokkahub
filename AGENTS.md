@@ -30,6 +30,9 @@ philosophy is to stay as close to upstream as possible while adding new features
   in the "Additional features" list of [README.md](README.md) and as a card under "Fork
   Highlights" in [docs/index.html](docs/index.html). Say what it does and where to find it, and
   note when it is off by default.
+- **Keep those user-facing descriptions short**: two to four lines, written from a user's point of view
+  (what they can do and where to find it). Leave out implementation details, caveats and permission
+  explanations; those belong in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
 
 ## Design Language
 

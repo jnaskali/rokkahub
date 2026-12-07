@@ -128,3 +128,27 @@ Keep this list up to date whenever the fork diverges from upstream.
   longer apply the seven-day window to conversations whose progress was rewound, so the backlog keeps draining
   across runs and app restarts. Forked conversations, normally skipped so their copied history is not counted
   twice, are read again after a reset.
+- **Workflows** (downstream feature): a workflow runs a prompt for an assistant when its trigger fires, in a new
+  conversation of that assistant. Model in `data/model/Workflow.kt`: `Workflow` (name, prompt, optional `chatModelId`
+  that overrides the assistant's model for this workflow, trigger, `enabled`,
+  `skipIfLate`, `lastRunAt`) is stored in `Assistant.workflows` (no new DataStore key); `WorkflowTrigger` is a sealed
+  class with `Scheduled` (time plus ISO weekdays, none selected means daily), `Interval` (minutes, 15 minimum),
+  `Monthly` (clamped to the last day of short months), `Once` (disabled after it ran) and `Geofence` (a `Place` id
+  plus enter or exit). `Place` (name, coordinates, radius) lives in `Settings.places`, a new key in
+  `PreferencesStore`/`SettingsFields`. Schedule math is `service/workflow/WorkflowSchedule.kt` (unit tested).
+  Scheduling uses WorkManager, which is a declared dependency that upstream doesn't use: one non-expedited
+  one-time job per time-based workflow, delayed to its next occurrence and replaced whenever the settings change
+  (`WorkflowScheduler.kt`); jobs survive reboots on their own. Geofences use `LocationManager.addProximityAlert`,
+  one alert per referenced place, registered by `GeofenceRegistrar.kt` and re-registered after a reboot by
+  `WorkflowBootReceiver` (new `RECEIVE_BOOT_COMPLETED`, fine/coarse and background location permissions; the
+  background grant is asked for on the Places page). `GeofenceReceiver` queues a job per matching workflow, and
+  `WorkflowManager` runs them with a 10-minute cooldown per workflow and the optional skip-if-more-than-an-hour-late
+  rule and plays the app's `bingbingbing` sound effect when a triggered run finishes (not for "Run now").
+  `WorkflowWorker` holds a dataSync foreground notification while it runs; the manifest merges
+  `SystemForegroundService` with that type. The only change in upstream logic is `ChatService.runWorkflow()`, which
+  starts a conversation bound to an explicit assistant without switching the selected one. UI: "Workflows" under
+  Settings → Models & Services (`SettingWorkflowsPage.kt`, assistants without workflows are hidden, "Places" entry
+  on top), a "Workflows" row on the assistant page (`AssistantWorkflowsPage.kt`), the editor
+  (`AssistantWorkflowDetailPage.kt`) and the place pages; routes `Screen.SettingWorkflows`, `SettingPlaces`,
+  `SettingPlaceDetail`, `AssistantWorkflows` and `AssistantWorkflowDetail` in `RouteActivity.kt`. Tools that need
+  approval can't be answered during a run. Runs are approximate by design; strings are English only.

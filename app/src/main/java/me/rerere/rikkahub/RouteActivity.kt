@@ -84,6 +84,8 @@ import me.rerere.rikkahub.ui.pages.assistant.AssistantPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantBasicPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantDetailPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantExtensionsPage
+import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantWorkflowDetailPage
+import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantWorkflowsPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantLocalToolPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantMcpPage
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantMemoryPage
@@ -133,6 +135,9 @@ import me.rerere.rikkahub.ui.pages.setting.SettingMediaPage
 import me.rerere.rikkahub.ui.pages.setting.SettingMediaProviderDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSpeechPage
 import me.rerere.rikkahub.ui.pages.setting.SettingWebPage
+import me.rerere.rikkahub.ui.pages.setting.SettingPlaceDetailPage
+import me.rerere.rikkahub.ui.pages.setting.SettingPlacesPage
+import me.rerere.rikkahub.ui.pages.setting.SettingWorkflowsPage
 import me.rerere.rikkahub.ui.pages.quickstart.QuickStartPage
 import me.rerere.rikkahub.ui.pages.share.handler.ShareHandlerPage
 import me.rerere.rikkahub.ui.pages.stats.StatsPage
@@ -538,6 +543,27 @@ class RouteActivity : ComponentActivity() {
                                 SettingWebPage()
                             }
 
+                            // Rokka: Workflows
+                            entry<Screen.SettingWorkflows> {
+                                SettingWorkflowsPage()
+                            }
+
+                            entry<Screen.SettingPlaces> {
+                                SettingPlacesPage()
+                            }
+
+                            entry<Screen.SettingPlaceDetail> { key ->
+                                SettingPlaceDetailPage(key.id)
+                            }
+
+                            entry<Screen.AssistantWorkflows> { key ->
+                                AssistantWorkflowsPage(key.id)
+                            }
+
+                            entry<Screen.AssistantWorkflowDetail> { key ->
+                                AssistantWorkflowDetailPage(key.assistantId, key.workflowId)
+                            }
+
                             entry<Screen.Debug> {
                                 DebugPage()
                             }
@@ -703,6 +729,22 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data class AssistantInjections(val id: String) : Screen
+
+    // Rokka: Workflows
+    @Serializable
+    data class AssistantWorkflows(val id: String) : Screen
+
+    @Serializable
+    data class AssistantWorkflowDetail(val assistantId: String, val workflowId: String) : Screen
+
+    @Serializable
+    data object SettingWorkflows : Screen
+
+    @Serializable
+    data object SettingPlaces : Screen
+
+    @Serializable
+    data class SettingPlaceDetail(val id: String) : Screen
 
     @Serializable
     data object Translator : Screen

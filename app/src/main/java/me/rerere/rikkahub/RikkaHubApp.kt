@@ -42,6 +42,7 @@ import me.rerere.rikkahub.di.repositoryModule
 import me.rerere.rikkahub.di.viewModelModule
 import me.rerere.rikkahub.service.MediaCreationService
 import me.rerere.rikkahub.service.WebServerService
+import me.rerere.rikkahub.service.workflow.WorkflowManager
 import me.rerere.rikkahub.utils.CrashHandler
 import me.rerere.rikkahub.utils.DatabaseUtil
 import me.rerere.rikkahub.utils.JsonInstant
@@ -120,6 +121,9 @@ class RikkaHubApp : Application() {
         // Resume media generations interrupted by the last process death
         resumeMediaCreations()
         resumeMemoryConsolidation()
+
+        // Rokka: keep workflows scheduled and geofences registered
+        get<WorkflowManager>().start()
 
         // Increment launch count
         incrementLaunchCount()

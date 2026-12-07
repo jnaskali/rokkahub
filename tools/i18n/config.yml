@@ -139,7 +139,7 @@ translation:
   temperature: 1.0
   # 服务端支持 json_schema 时开启，否则使用 json_object 模式
   structured_outputs: false
-  model: "deepseek-flash"
+  model: "glm-5.4"
   prompt_template: |
     You are a professional translator specializing in mobile app localization.
 

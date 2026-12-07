@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import me.rerere.ai.agent.AgentEvent
 import me.rerere.ai.agent.AgentFinishReason
 import me.rerere.ai.agent.RetryAttempt
@@ -52,6 +53,8 @@ import me.rerere.rikkahub.data.ai.prompts.buildCompressPrompt
 import me.rerere.rikkahub.data.ai.tools.InvalidMcpServerNamesException
 import me.rerere.rikkahub.data.ai.tools.shouldUseExternalWebSearch
 import me.rerere.rikkahub.data.datastore.SettingsStore
+import me.rerere.rikkahub.data.datastore.findModelById
+import me.rerere.rikkahub.data.datastore.getAssistantById
 import me.rerere.rikkahub.data.datastore.getCurrentAssistant
 import me.rerere.rikkahub.data.event.AppEvent
 import me.rerere.rikkahub.data.event.AppEventBus
@@ -97,6 +100,9 @@ import kotlin.time.TimeSource
 import kotlin.uuid.Uuid
 
 private const val TAG = "ChatService"
+
+// Rokka: a workflow reply that hasn't arrived by then will never start
+private const val WORKFLOW_REPLY_TIMEOUT_MS = 10 * 60 * 1000L
 
 // 一轮回复里连续调用工具可以跑很久，每隔这么久把已经执行完的步骤落一次库
 private val TurnCheckpointInterval = 30.seconds
@@ -187,7 +193,9 @@ class ChatService(
         scope = appScope,
         store = conversationStore,
         createInitialConversation = { id ->
-            Conversation.ofId(id, assistantId = settingsStore.settingsFlow.value.getCurrentAssistant().id)
+            // Rokka: workflows seed the conversation before the first send so it binds to their assistant
+            presetInitialConversations.remove(id)
+                ?: Conversation.ofId(id, assistantId = settingsStore.settingsFlow.value.getCurrentAssistant().id)
         },
         onGenerationFinished = ::onSessionGenerationFinished,
         onSessionRemoved = memoryConsolidationScheduler::onConversationLeft,
@@ -476,6 +484,50 @@ class ChatService(
             dispatchInbox(conversationId)
         }
         return reply
+    }
+
+    // Rokka: Workflows
+    private val presetInitialConversations = java.util.concurrent.ConcurrentHashMap<Uuid, Conversation>()
+
+    /**
+     * Start a new conversation bound to [assistantId] without changing the selected assistant, send [text] and
+     * return the conversation id once the reply finished. Returns null when the assistant is gone or the text is empty.
+     */
+    suspend fun runWorkflow(assistantId: Uuid, text: String, chatModelId: Uuid? = null): Uuid? {
+        val parts = listOf(UIMessagePart.Text(text))
+        if (parts.isEmptyInputMessage()) return null
+        val settings = settingsStore.awaitLoaded()
+        val assistant = settings.getAssistantById(assistantId) ?: return null
+
+        val conversationId = Uuid.random()
+        val initial = Conversation.ofId(
+            id = conversationId,
+            assistantId = assistant.id,
+            newConversation = true,
+        ).copy(messageNodes = assistant.presetMessageNodes()).bindConfig(settings)
+        // A workflow model is fixed on the conversation, like a model picked on the chat page
+        val model = chatModelId?.let { settings.findModelById(it) }
+        presetInitialConversations[conversationId] = if (model != null && initial.config != null) {
+            initial.copy(config = initial.config.copy(chatModelId = model.id, builtInSearch =
+                BuiltInTools.Search in model.tools))
+        } else {
+            initial
+        }
+
+        val session = sessionManager.getOrCreate(conversationId)
+        val reply = CompletableDeferred<String?>()
+        synchronized(session) {
+            if (session.inbox.state.value.messages.isEmpty()) session.inbox.resume()
+            session.inbox.enqueue(parts, answer = true, reply = reply)
+            dispatchInbox(conversationId)
+        }
+        try {
+            // A reply is withdrawn on failure too; the timeout only guards against a turn that never starts
+            withTimeoutOrNull(WORKFLOW_REPLY_TIMEOUT_MS) { reply.await() }
+        } finally {
+            presetInitialConversations.remove(conversationId)
+        }
+        return conversationId
     }
 
     /**
