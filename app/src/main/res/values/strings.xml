@@ -2048,4 +2048,14 @@
   <string name="workflow_editor_model">Model</string>
   <string name="workflow_editor_model_desc">Leave empty to use the assistant\'s model</string>
   <string name="workflow_editor_model_assistant">Assistant\'s model</string>
+  <string name="workspace_detail_shell_whitelist">Commands Without Confirmation</string>
+  <string name="workspace_detail_shell_whitelist_desc">Commands listed here run without asking when Execute Command needs approval</string>
+  <string name="workspace_detail_shell_whitelist_add">Add command</string>
+  <string name="workspace_detail_shell_whitelist_command">Command</string>
+  <string name="workspace_detail_shell_whitelist_rule_exact">Runs only this exact command without asking</string>
+  <string name="workspace_detail_shell_whitelist_rule_prefix">Runs this command with any arguments without asking</string>
+  <string name="workspace_detail_shell_whitelist_hint">End the command with * to allow any arguments. Prefix rules are skipped for commands that chain, pipe or redirect to other commands.</string>
+  <string name="chat_message_tool_always_allow">Always allow this command</string>
+  <string name="chat_message_tool_always_allow_message">Allow this command in this workspace from now on without asking? It runs now and every time the AI calls it again.</string>
+  <string name="chat_message_tool_always_allow_hint">You can remove it later under Tool Approval in the workspace settings.</string>
 </resources>

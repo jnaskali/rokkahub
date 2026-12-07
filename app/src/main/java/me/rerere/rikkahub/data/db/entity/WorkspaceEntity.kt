@@ -41,6 +41,9 @@ data class WorkspaceEntity(
     // 工具审批的用户覆盖项 (toolName -> needsApproval)，未覆盖的工具沿用默认值
     @ColumnInfo("tool_approvals", defaultValue = "{}")
     val toolApprovals: String = "{}",
+    // Rokka: Execute Command 免审批的命令白名单 (ShellCommandWhitelist 规则的 JSON 列表)
+    @ColumnInfo("shell_command_whitelist", defaultValue = "[]")
+    val shellCommandWhitelist: String = "[]",
     @ColumnInfo("shell_compatibility_mode", defaultValue = "0")
     val shellCompatibilityMode: Boolean = false,
     @ColumnInfo("type", defaultValue = "LOCAL")
@@ -89,6 +92,10 @@ data class WorkspaceEntity(
     fun toolApprovalOverrides(): Map<String, Boolean> = runCatching {
         JsonInstant.decodeFromString<Map<String, Boolean>>(toolApprovals)
     }.getOrDefault(emptyMap())
+
+    fun shellCommandWhitelist(): List<String> = runCatching {
+        JsonInstant.decodeFromString<List<String>>(shellCommandWhitelist)
+    }.getOrDefault(emptyList())
 
     fun toWorkspace(): Workspace = Workspace(
         id = id,

@@ -37,6 +37,9 @@ val WorkspaceToolDefaultApprovals: Map<String, Boolean> = mapOf(
 /** 直接写文件的工具, 只在支持 [WorkspaceCapabilities.fileWriteTools] 的工作区提供 */
 val WorkspaceFileWriteToolNames: Set<String> = setOf("workspace_write_file", "workspace_edit_file")
 
+// Rokka: 界面按名字认出 Execute Command 的工具调用
+const val WORKSPACE_SHELL_TOOL_NAME = "workspace_shell"
+
 fun resolveWorkspaceToolApproval(name: String, overrides: Map<String, Boolean>): Boolean =
     overrides[name] ?: WorkspaceToolDefaultApprovals[name] ?: false
 
@@ -52,6 +55,8 @@ suspend fun createWorkspaceTools(
     val workspace = workspaceRepository.getById(workspaceId) ?: return emptyList()
     val approvalOverrides = workspace.toolApprovalOverrides()
     fun needsApproval(name: String) = resolveWorkspaceToolApproval(name, approvalOverrides)
+    // Rokka: 免审批的命令白名单, 见 ShellCommandWhitelist.kt
+    val shellCommandWhitelist = workspace.shellCommandWhitelist()
 
     val shellCwd = cwd?.let(layout::relativeToWorkspace)
     // 后台命令按会话归属, 没有会话时不提供
@@ -65,7 +70,7 @@ suspend fun createWorkspaceTools(
             add(createWriteFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
             add(createEditFileTool(workspaceId, layout, ::needsApproval, workspaceRepository))
         }
-        add(createShellTool(workspaceId, layout, ::needsApproval, workspaceRepository, shellCwd, background))
+        add(createShellTool(workspaceId, layout, ::needsApproval, workspaceRepository, shellCwd, background, shellCommandWhitelist))
         if (background != null) {
             add(createShellOutputTool(background))
             add(createShellKillTool(background))
@@ -233,6 +238,7 @@ private fun createShellTool(
     workspaceRepository: WorkspaceRepository,
     defaultCwd: String? = null,
     background: BackgroundShell? = null,
+    commandWhitelist: List<String> = emptyList(),
 ) = Tool(
     name = "workspace_shell",
     description = buildString {
@@ -302,7 +308,8 @@ private fun createShellTool(
             required = listOf("command"),
         )
     },
-    needsApproval = { needsApproval("workspace_shell") },
+    // Rokka: 白名单里的命令不再请求审批
+    needsApproval = { needsApproval("workspace_shell") && !isShellCommandWhitelisted(it, commandWhitelist) },
     execute = {
         val params = it.jsonObject
         val command = params.string("command") ?: error("command is required")

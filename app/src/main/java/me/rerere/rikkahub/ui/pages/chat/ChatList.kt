@@ -103,6 +103,7 @@ fun ChatList(
     onJumpToMessage: (Int) -> Unit = {},
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
+    onToolAlwaysAllowCommand: ((toolCallId: String, command: String) -> Unit)? = null, // Rokka
     onToggleFavorite: ((MessageNode) -> Unit)? = null,
     onConversationSystemPromptChange: ((String?) -> Unit)? = null,
 ) {
@@ -163,6 +164,7 @@ fun ChatList(
                 onClearTranslation = onClearTranslation,
                 onToolApproval = onToolApproval,
                 onToolAnswer = onToolAnswer,
+                onToolAlwaysAllowCommand = onToolAlwaysAllowCommand,
                 onToggleFavorite = onToggleFavorite,
                 onConversationSystemPromptChange = onConversationSystemPromptChange,
                 selectionState = selectionState,
@@ -236,6 +238,7 @@ private fun ChatListNormal(
     onClearTranslation: (UIMessage) -> Unit,
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
+    onToolAlwaysAllowCommand: ((toolCallId: String, command: String) -> Unit)? = null, // Rokka
     onToggleFavorite: ((MessageNode) -> Unit)? = null,
     onConversationSystemPromptChange: ((String?) -> Unit)? = null,
     selectionState: ChatSelectionState,
@@ -405,6 +408,7 @@ private fun ChatListNormal(
                             onClearTranslation = onClearTranslation,
                             onToolApproval = onToolApproval,
                             onToolAnswer = onToolAnswer,
+                            onToolAlwaysAllowCommand = onToolAlwaysAllowCommand,
                             lastMessage = index == lastMessageIndex,
                         )
                     }

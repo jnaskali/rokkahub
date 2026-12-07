@@ -152,3 +152,74 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`AssistantWorkflowDetailPage.kt`) and the place pages; routes `Screen.SettingWorkflows`, `SettingPlaces`,
   `SettingPlaceDetail`, `AssistantWorkflows` and `AssistantWorkflowDetail` in `RouteActivity.kt`. Tools that need
   approval can't be answered during a run. Runs are approximate by design; strings are English only.
+- **Workspace commands without confirmation** (downstream feature): a per-workspace whitelist lets the `workspace_shell`
+  ("Execute Command") tool skip approval. It is stored as a JSON list of rules in a new `shell_command_whitelist` column on
+  `WorkspaceEntity` (Room version 34 → 35, AutoMigration, schema `35.json` exported). A rule is matched literally against
+  the trimmed command: `git status` approves only that exact command; `git status*` approves the command with any
+  arguments, as long as the command starts with the prefix and continues with whitespace. Prefix rules apply only to a
+  single simple command: they are skipped when the command contains, outside single quotes, `;`, `|`, `&`, a line break,
+  `<`, `>`, `(`, `)`, a backtick or `$(` (also inside double quotes for the last two), so `ls; rm -rf ~` still asks.
+  Exact rules have no such check. The rules only take effect while the Execute Command switch under Tool Approval is on;
+  with it off nothing asks anyway. Logic is `data/ai/tools/ShellCommandWhitelist.kt` (unit tested); the only change in
+  upstream tool code is the `needsApproval` lambda of the shell tool in `WorkspaceTools.kt`. UI: `WorkspaceShellWhitelistCard`
+  under Tool Approval on the workspace's Basic tab (shown only when the switch is on), and a third button, "Always allow
+  this command", on a pending Execute Command approval in the chat, which asks for confirmation, then saves the command as
+  an exact rule and approves the call. Its callback is threaded through `ChatPage`, `ChatList`, `ChatMessage` and `ChatMessageTools` like
+  `onToolAnswer`; `ChatVM` gets a `WorkspaceRepository` for it. The floating chat window does not offer the button.
+  Caveats: a saved whitelist applies to tools created afterwards, not to the rest of a running turn; a prefix rule covers
+  every argument of that command, so `rm*` approves deletions; commands that run other commands under their own name
+  (`sh -c`, `xargs`, `env`, `sudo`, `find -exec`) are approved whole by a prefix rule for them; matching is by literal
+  text, so different inner spacing asks again; a command that is itself a compound one can only be whitelisted as an
+  exact rule. Strings are English only.
+
+## Database changes
+
+Room stores the app's data in an SQLite database. The `version` in `AppDatabase.kt` tells Room which
+table layout the app expects, and a database file survives app updates, so every change to a table or
+column needs a version bump plus a migration that upgrades existing databases. Fork and upstream
+changes to the same database compete for the same version numbers, which is why the rules below exist.
+
+### Keep fork data out of `AppDatabase` when possible
+
+Each fork change to a table costs a conflict in `AppDatabase.kt` and in `app/schemas/` on every later
+upstream release that bumps the version. In order of preference:
+
+1. **DataStore settings** (`PreferencesStore`/`SettingsFields`): free of database conflicts. Works for
+   per-object settings keyed by ID (for example a map from workspace ID to a list). Used by Workflows
+   and Places.
+2. **JSON inside an existing upstream column**: no schema change, but only clean when that column
+   already holds a JSON blob whose shape can take the extra field.
+3. **A separate fork-owned database**: a new `@Database` class in its own file with its own version
+   counter starting at 1. Upstream merges never touch it. Data can't be joined or linked across the two
+   databases, so this suits standalone data, not anything that extends a conversation or message.
+4. **A table or column in `AppDatabase`**: only when the feature must extend an upstream table
+   relationally. Accept the merge work described below.
+
+### Adding a schema change for a fork feature
+
+1. Add the column or table to the entity and export the schema (the build writes `app/schemas/.../<version>.json`;
+   commit that file).
+2. In `AppDatabase.kt`, raise `version` by one, add `AutoMigration(from = <old>, to = <new>)` (with a
+   `Migration_<old>_<new>` spec only if Room can't derive the change itself), and mark both lines with
+   a `// Rokka` comment so they are easy to spot in a merge.
+3. Add a `// Rokka` comment to the entity change as well, and record the change in this file.
+4. The chain must stay unbroken: every version needs a migration from the version below it.
+
+### Merging an upstream database bump
+
+Upstream and the fork both change `version` and the `autoMigrations` list, so git conflicts in one
+hunk of `AppDatabase.kt`. Let F be the number of fork schema changes made so far (currently 1: the
+`shell_command_whitelist` column). The resolution is mechanical:
+
+1. Set `version` to upstream's new number plus F.
+2. Shift the `from` and `to` of every `AutoMigration` line upstream just added by F. Leave the
+   fork's own `// Rokka` lines as they are.
+3. Upstream's new `N.json` clashes with the fork's `N.json` of the same number. Keep upstream's
+   content under the name `N + F`.json and leave the fork's file untouched.
+4. Build once. Room checks at compile time that each migration can be generated and that its schema
+   file exists, so a mistake there fails the build instead of the user's app. It does not catch a
+   missing migration between two versions, and the app has no destructive fallback, so a gap crashes
+   when the database is opened; count the `autoMigrations` entries against the versions in
+   `app/schemas/` when renumbering. Consider a migration test next to `Migration_27_28_Test.kt` when
+   the change is not a plain column addition.
+5. Update F in this section if the merge or the release added a fork schema change.

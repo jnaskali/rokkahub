@@ -9,6 +9,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import me.rerere.rikkahub.data.ai.tools.ShellCommandWhitelist
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.db.dao.WorkspaceDAO
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
@@ -202,6 +203,29 @@ class WorkspaceRepository(
             )
         )
         return true
+    }
+
+    /**
+     * Rokka: 保存 Execute Command 的免审批命令白名单; 规则去空白、去重, 空规则丢弃。
+     * 只对之后创建的工具生效, 正在进行的一轮对话仍用旧白名单。
+     */
+    suspend fun setShellCommandWhitelist(id: String, commands: List<String>): Boolean {
+        val workspace = dao.getById(id) ?: return false
+        val normalized = commands.mapNotNull { ShellCommandWhitelist.normalizeEntry(it) }.distinct()
+        dao.upsert(
+            workspace.copy(
+                shellCommandWhitelist = JsonInstant.encodeToString(normalized),
+                updatedAt = System.currentTimeMillis(),
+            )
+        )
+        return true
+    }
+
+    /** Rokka: 把一条命令按完全匹配规则加进白名单, 已有相同规则时不重复添加 */
+    suspend fun addShellCommandToWhitelist(id: String, command: String): Boolean {
+        val workspace = dao.getById(id) ?: return false
+        val entry = ShellCommandWhitelist.normalizeEntry(command) ?: return false
+        return setShellCommandWhitelist(id, workspace.shellCommandWhitelist() + entry)
     }
 
     suspend fun installRootfs(

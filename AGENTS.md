@@ -33,6 +33,11 @@ philosophy is to stay as close to upstream as possible while adding new features
 - **Keep those user-facing descriptions short**: two to four lines, written from a user's point of view
   (what they can do and where to find it). Leave out implementation details, caveats and permission
   explanations; those belong in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
+- **Avoid changing the main database**: a fork feature that adds a table or column to `AppDatabase`
+  bumps its Room version and then conflicts with upstream on every later upstream bump. Store fork
+  data in DataStore settings, in JSON inside an existing column, or in a separate fork-owned database
+  unless it must extend an upstream table. When a schema change is really needed, or a merge from
+  upstream brings one, follow "Database changes" in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
 
 ## Design Language
 

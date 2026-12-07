@@ -492,6 +492,10 @@ private fun ChatPageContent(
                 onToolAnswer = { toolCallId, answer ->
                     vm.handleToolAnswer(toolCallId, answer)
                 },
+                // Rokka
+                onToolAlwaysAllowCommand = { toolCallId, command ->
+                    vm.alwaysAllowShellCommand(toolCallId, command)
+                },
                 onToggleFavorite = { node ->
                     vm.toggleMessageFavorite(node)
                 },

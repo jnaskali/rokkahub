@@ -53,8 +53,10 @@ import me.rerere.hugeicons.stroke.BubbleChatQuestion
 import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Notification01
 import me.rerere.hugeicons.stroke.Tick01
+import me.rerere.hugeicons.stroke.TickDouble01
 import me.rerere.hugeicons.stroke.Tools
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.tools.WORKSPACE_SHELL_TOOL_NAME
 import me.rerere.rikkahub.data.ai.tools.local.ASK_USER_TOOL_NAME
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.ui.components.message.tools.DefaultToolPreview
@@ -137,6 +139,8 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
     assistant: Assistant? = null,
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
+    // Rokka: 把这次 Execute Command 的命令加进工作区白名单并批准
+    onToolAlwaysAllowCommand: ((toolCallId: String, command: String) -> Unit)? = null,
 ) {
     // ask_user 是交互式问答流程, 不走注册式渲染框架
     if (tool.toolName == ASK_USER_TOOL_NAME) {
@@ -170,11 +174,23 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
 
     var showResult by remember { mutableStateOf(false) }
     var showDenyDialog by remember { mutableStateOf(false) }
+    var showAlwaysAllowDialog by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(true) }
     val isPending = tool.isPending
     val isDenied = tool.approvalState is ToolApprovalState.Denied
     val images = tool.output.filterIsInstance<UIMessagePart.Image>()
     val duration = rememberToolDuration(tool, loading)
+
+    // Rokka: Execute Command 待审批时提供的「始终允许」, 把命令原样存成完全匹配规则
+    val alwaysAllowCommand: String? = remember(context, onToolAlwaysAllowCommand) {
+        if (onToolAlwaysAllowCommand == null || tool.toolName != WORKSPACE_SHELL_TOOL_NAME) {
+            null
+        } else {
+            runCatching {
+                (context.arguments as? JsonObject)?.get("command")?.jsonPrimitive?.contentOrNull?.trim()
+            }.getOrNull()?.takeIf { it.isNotEmpty() }
+        }
+    }
 
     // 摘要由注册的渲染器决定; 图片输出与拒绝原因为所有工具通用
     val hasExtraContent = renderer.hasSummary(context) || isDenied || images.isNotEmpty()
@@ -220,6 +236,19 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
                             contentDescription = stringResource(R.string.chat_message_tool_deny),
                             modifier = Modifier.size(14.dp)
                         )
+                    }
+                    // Rokka: 完全相同的命令下次不再询问
+                    if (alwaysAllowCommand != null) {
+                        FilledTonalIconButton(
+                            onClick = { showAlwaysAllowDialog = true },
+                            modifier = Modifier.size(28.dp),
+                        ) {
+                            Icon(
+                                imageVector = HugeIcons.TickDouble01,
+                                contentDescription = stringResource(R.string.chat_message_tool_always_allow),
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                     }
                     FilledTonalIconButton(
                         onClick = { onToolApproval(tool.toolCallId, true, "") },
@@ -288,6 +317,18 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
             onConfirm = { reason ->
                 showDenyDialog = false
                 onToolApproval(tool.toolCallId, false, reason)
+            }
+        )
+    }
+
+    // Rokka: 加进白名单前先确认, 免得点错就一直免审批
+    if (showAlwaysAllowDialog && alwaysAllowCommand != null && onToolAlwaysAllowCommand != null) {
+        ToolAlwaysAllowDialog(
+            command = alwaysAllowCommand,
+            onDismiss = { showAlwaysAllowDialog = false },
+            onConfirm = {
+                showAlwaysAllowDialog = false
+                onToolAlwaysAllowCommand(tool.toolCallId, alwaysAllowCommand)
             }
         )
     }
@@ -524,6 +565,48 @@ private data class AskUserQuestion(
     val options: List<String>,
     val selectionType: String = "text", // "text" | "single" | "multi"
 )
+
+// Rokka: 确认把命令加进工作区的免审批白名单
+@Composable
+private fun ToolAlwaysAllowDialog(
+    command: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(R.string.chat_message_tool_always_allow))
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.chat_message_tool_always_allow_message))
+                Text(
+                    text = command,
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 6,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(R.string.chat_message_tool_always_allow_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.chat_message_tool_always_allow))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
 
 @Composable
 private fun ToolDenyReasonDialog(

@@ -310,6 +310,14 @@ class WorkspaceDetailVM(
         }
     }
 
+    fun setShellCommandWhitelist(commands: List<String>) {
+        viewModelScope.launch {
+            val workspace = state.value.workspace ?: return@launch
+            repository.setShellCommandWhitelist(workspace.id, commands)
+            loadWorkspace()
+        }
+    }
+
     fun installRootfs(url: String) {
         viewModelScope.launch {
             _installError.value = null

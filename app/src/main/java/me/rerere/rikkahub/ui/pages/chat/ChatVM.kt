@@ -47,6 +47,7 @@ import me.rerere.rikkahub.data.model.NodeFavoriteTarget
 import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.data.repository.FavoriteRepository
+import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.service.BackgroundShellManager
 import me.rerere.rikkahub.service.BackgroundShellTask
 import me.rerere.rikkahub.service.ChatError
@@ -73,6 +74,7 @@ class ChatVM(
     private val backgroundShellManager: BackgroundShellManager,
     private val draftStore: ChatDraftStore,
     private val appScope: AppScope,
+    private val workspaceRepository: WorkspaceRepository,
 ) : ViewModel() {
     private val _conversationId: Uuid = Uuid.parse(id)
     val conversation: StateFlow<Conversation> = chatService.getConversationFlow(_conversationId)
@@ -378,6 +380,20 @@ class ChatVM(
         reason: String = ""
     ) {
         chatService.handleToolApproval(_conversationId, toolCallId, approved, reason)
+    }
+
+    /**
+     * Rokka: 把这条命令按完全匹配规则加进工作区的免审批白名单, 并批准当前这次调用。
+     * 保存失败也照常批准, 因为用户点的就是允许; 新规则对之后创建的工具生效。
+     */
+    fun alwaysAllowShellCommand(toolCallId: String, command: String) {
+        viewModelScope.launch {
+            assistant.value.workspaceId?.toString()?.let { workspaceId ->
+                runCatching { workspaceRepository.addShellCommandToWhitelist(workspaceId, command) }
+                    .onFailure { Log.w(TAG, "addShellCommandToWhitelist failed", it) }
+            }
+            chatService.handleToolApproval(_conversationId, toolCallId, approved = true)
+        }
     }
 
     fun handleToolAnswer(

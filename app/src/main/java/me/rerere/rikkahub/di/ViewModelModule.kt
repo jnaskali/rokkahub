@@ -43,6 +43,7 @@ val viewModelModule = module {
             backgroundShellManager = get(),
             draftStore = get(),
             appScope = get(),
+            workspaceRepository = get(), // Rokka
         )
     }
     viewModelOf(::ChatDrawerVM)

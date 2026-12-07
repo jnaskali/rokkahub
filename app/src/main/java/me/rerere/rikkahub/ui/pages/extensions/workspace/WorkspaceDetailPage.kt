@@ -256,6 +256,7 @@ fun WorkspaceDetailPage(id: String) {
                         installProgress = installProgress,
                         onInstallRootfs = { showInstallDialog = true },
                         onToolApprovalChange = vm::setToolApproval,
+                        onShellCommandWhitelistChange = vm::setShellCommandWhitelist,
                         onShellCompatibilityModeChange = vm::setShellCompatibilityMode,
                         onStorageMountsChange = vm::setStorageMounts,
                         onEditSsh = { navController.navigate(Screen.WorkspaceSshEditor(id)) },
@@ -416,6 +417,7 @@ private fun WorkspaceBasicPage(
     installProgress: RootfsInstallProgress?,
     onInstallRootfs: () -> Unit,
     onToolApprovalChange: (String, Boolean) -> Unit,
+    onShellCommandWhitelistChange: (List<String>) -> Unit,
     onShellCompatibilityModeChange: (Boolean) -> Unit,
     onStorageMountsChange: (List<WorkspaceStorageMount>) -> Unit,
     onEditSsh: () -> Unit,
@@ -512,6 +514,20 @@ private fun WorkspaceBasicPage(
                 workspace = workspace,
                 onToolApprovalChange = onToolApprovalChange,
             )
+        }
+
+        // Rokka: 只有 Execute Command 需要审批时, 白名单才有意义
+        val shellNeedsApproval = resolveWorkspaceToolApproval(
+            "workspace_shell",
+            workspace?.toolApprovalOverrides().orEmpty(),
+        )
+        if (shellNeedsApproval) {
+            item {
+                WorkspaceShellWhitelistCard(
+                    workspace = workspace,
+                    onChange = onShellCommandWhitelistChange,
+                )
+            }
         }
     }
 }
