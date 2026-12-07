@@ -32,6 +32,9 @@ removals are listed below.
 - 💵 **Token cost** — shows per-message costs and daily totals in the chat list for pay-as-you-go
   AI providers (default off, enable in UI Preferences). Fetches prices automatically for OpenRouter,
   NanoGPT and TensorX.
+- ✒️ **Italic and strikethrough colors** — "Emphasize Italic Text" and "Red Strikethrough Text" switches under UI
+  Preferences make `*italic*` and `~~strikethrough~~` text stand out in chat messages, reasoning and tool
+  details (default off).
 - 📖 **Lorebook AutoSuggest** — a wand button in the Edit Lorebook screen sends a chat's history and the lorebook's
   current entries to a model of your choice and lists the entries it suggests adding or updating. Review, edit and
   import them individually or all at once; they open in the lorebook editor as a draft. The system prompt is

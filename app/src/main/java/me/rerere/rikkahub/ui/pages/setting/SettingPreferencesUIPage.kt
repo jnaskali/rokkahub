@@ -233,6 +233,19 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                         supportingContent = { Text(stringResource(R.string.setting_display_page_enable_quote_highlight_desc)) },
                         headlineContent = { Text(stringResource(R.string.setting_display_page_enable_quote_highlight_title)) },
                     )
+                    // downstream
+                    switchItem(
+                        checked = displaySetting.emphasizeItalicText,
+                        onCheckedChange = { updateDisplaySetting(displaySetting.copy(emphasizeItalicText = it)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_emphasize_italic_text_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_emphasize_italic_text_title)) },
+                    )
+                    switchItem(
+                        checked = displaySetting.redStrikethroughText,
+                        onCheckedChange = { updateDisplaySetting(displaySetting.copy(redStrikethroughText = it)) },
+                        supportingContent = { Text(stringResource(R.string.setting_display_page_red_strikethrough_text_desc)) },
+                        headlineContent = { Text(stringResource(R.string.setting_display_page_red_strikethrough_text_title)) },
+                    )
                 }
             }
 

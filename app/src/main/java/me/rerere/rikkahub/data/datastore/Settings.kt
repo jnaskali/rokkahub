@@ -189,6 +189,9 @@ data class DisplaySetting(
     val chatScrollMode: ChatScrollMode = ChatScrollMode.FOLLOW_REPLY,
     val enableLatexRendering: Boolean = true,
     val enableQuoteHighlight: Boolean = false,
+    // downstream: hard-coded colors for *italic* and ~strikethrough~
+    val emphasizeItalicText: Boolean = false,
+    val redStrikethroughText: Boolean = false,
     val enableBlurEffect: Boolean = false,
     val backgroundEffectType: BackgroundEffectType = BackgroundEffectType.BLUR,
     val chatFontFamily: ChatFontFamily = ChatFontFamily.DEFAULT,

@@ -145,6 +145,8 @@ fun MarkdownBlock(
 ) {
     val enableLatexRendering = LocalSettings.current.displaySetting.enableLatexRendering
     val enableQuoteHighlight = LocalSettings.current.displaySetting.enableQuoteHighlight
+    // downstream: 斜体和删除线的颜色
+    val inlineTint = LocalSettings.current.displaySetting.inlineTint()
     val fontSize = LocalTextStyle.current.merge(style).fontSize
     val density = LocalDensity.current
     val quoteColor = MaterialTheme.colorScheme.tertiary
@@ -212,6 +214,7 @@ fun MarkdownBlock(
         theme = theme,
         components = components,
         streaming = streaming,
+        inlineTint = inlineTint,
     )
 }
 

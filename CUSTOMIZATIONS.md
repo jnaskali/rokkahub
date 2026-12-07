@@ -86,6 +86,16 @@ Keep this list up to date whenever the fork diverges from upstream.
   are filled in silently, and models whose saved price differs from the provider's are listed in a
   dialog ("Overwrite all" / "Keep current"). "Keep current" sets `Model.pricesPinned`, after which
   the model is neither updated nor asked about again.
+- **Italic and strikethrough colors** (downstream feature): `DisplaySetting.emphasizeItalicText` and
+  `redStrikethroughText` (both default off, under Settings → UI below "Highlight Quoted Text"; the
+  switches read "Emphasize Italic Text" and "Red Strikethrough Text") color
+  `*italic*` and `~~strikethrough~~` text in every `MarkdownBlock` (chat messages, reasoning, tool
+  details and the settings preview). BetterText's `MarkdownTheme` has no style slots for these, so
+  `ui/components/richtext/MarkdownInlineTint.kt` recolors the parsed `MarkdownDocument` by merging a
+  hard-coded color into the parser's `MarkdownInline.Styled` spans: italic is the lighter gray `#6F6F74` on light and
+  the darker gray `#8A8A8E` on dark themes, strikethrough is `#B3261E`. `MaterialMarkdown` gets an `inlineTint`
+  parameter for it; when it is null the string-based rendering path is unchanged. The floating chat
+  window uses the plain `MaterialMarkdown` and is not tinted.
 - **Lorebook AutoSuggest** (downstream feature): the wand button in the Edit Lorebook sheet
   (`ui/pages/extensions/PromptPage.kt`, left of the add-entry button) saves the sheet and opens
   `LorebookUpdatePage` (`ui/pages/extensions/LorebookUpdatePage.kt`) for that lorebook. The page picks a chat

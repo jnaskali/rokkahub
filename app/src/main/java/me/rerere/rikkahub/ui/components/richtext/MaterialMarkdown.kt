@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalUriHandler
@@ -43,10 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import me.rerere.bettertext.markdown.MarkdownBlock
 import me.rerere.bettertext.markdown.MarkdownComponents
+import me.rerere.bettertext.markdown.MarkdownDocument
 import me.rerere.bettertext.markdown.MarkdownInline
 import me.rerere.bettertext.markdown.MarkdownInlineContent
 import me.rerere.bettertext.markdown.MarkdownTheme
 import me.rerere.bettertext.markdown.TableCell
+import me.rerere.bettertext.markdown.rememberMarkdownDocument
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.Image02
@@ -64,6 +67,7 @@ import me.rerere.bettertext.markdown.Markdown as BetterMarkdown
  * @param style 正文样式，合并到 `LocalTextStyle` 上；没有颜色时用 `LocalContentColor`
  * @param streaming 内容还在生成时为 true，末尾没写完的语法（如 `**加粗`、`$\frac{`）会被补全或隐藏
  * @param onLinkClick 链接点击回调，为 null 时交给系统的 UriHandler 打开
+ * @param inlineTint 斜体和删除线的颜色（downstream），为 null 时保持解析器给的样式
  */
 @Composable
 fun MaterialMarkdown(
@@ -75,23 +79,46 @@ fun MaterialMarkdown(
     softBreakAsLineBreak: Boolean = true,
     streaming: Boolean = false,
     onLinkClick: ((url: String) -> Unit)? = null,
+    inlineTint: InlineTint? = null,
 ) {
     val merged = LocalTextStyle.current.merge(style)
     val resolved = merged.copy(color = merged.color.takeOrElse { LocalContentColor.current })
     // 插槽里的组件（代码块、表格工具栏等）用 Material 的 Text，让它们也拿到正文样式
     ProvideTextStyle(resolved) {
-        BetterMarkdown(
-            content = content,
-            modifier = modifier,
-            style = resolved,
-            theme = theme,
-            components = components,
-            softBreakAsLineBreak = softBreakAsLineBreak,
-            streaming = streaming,
-            onLinkClick = onLinkClick,
-        )
+        if (inlineTint == null) {
+            BetterMarkdown(
+                content = content,
+                modifier = modifier,
+                style = resolved,
+                theme = theme,
+                components = components,
+                softBreakAsLineBreak = softBreakAsLineBreak,
+                streaming = streaming,
+                onLinkClick = onLinkClick,
+            )
+        } else {
+            // 解析器写死了斜体和删除线的样式，只能先拿到文档再改颜色
+            val parsed = rememberMarkdownDocument(content, streaming, softBreakAsLineBreak)
+            val document = remember(parsed, inlineTint) {
+                parsed.tintInlineStyles(inlineTint.italic, inlineTint.strikethrough)
+            }
+            BetterMarkdown(
+                document = document,
+                modifier = modifier,
+                style = resolved,
+                theme = theme,
+                components = components,
+                onLinkClick = onLinkClick,
+            )
+        }
     }
 }
+
+/** [MaterialMarkdown] 使用的斜体和删除线颜色 */
+data class InlineTint(
+    val italic: Color? = null,
+    val strikethrough: Color? = null,
+)
 
 object MaterialMarkdownDefaults {
     /** 代码块、图片、表格和折叠块的 Material 3 默认实现；公式没有注册，显示源码 */

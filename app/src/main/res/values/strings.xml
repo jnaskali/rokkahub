@@ -1963,4 +1963,8 @@
   <string name="setting_page_preferences_network_openrouter_title">App name (X-Title)</string>
   <string name="setting_page_preferences_network_openrouter_url">App website (HTTP-Referer)</string>
   <string name="setting_page_preferences_network_openrouter_desc">Sent with requests to OpenRouter so it can tell apps apart. Leave blank to send no header.</string>
+  <string name="setting_display_page_red_strikethrough_text_title">Red Strikethrough Text</string>
+  <string name="setting_display_page_red_strikethrough_text_desc">Show strikethrough text in red so removed or changed text is easier to spot</string>
+  <string name="setting_display_page_emphasize_italic_text_title">Emphasize Italic Text</string>
+  <string name="setting_display_page_emphasize_italic_text_desc">Show italic text in a lighter color so emphasis stands out</string>
 </resources>
