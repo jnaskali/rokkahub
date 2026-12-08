@@ -5,9 +5,9 @@
     --text: #18181b;
     --text-muted: #52525b;
     --border: #e4e4e7;
-    --accent: #18181b;
+    --accent: #2563eb;
     --accent-text: #ffffff;
-    --accent-hover: #27272a;
+    --accent-hover: #1d4ed8;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     color-scheme: light;
   }
@@ -20,9 +20,9 @@
       --text: #f4f4f5;
       --text-muted: #a1a1aa;
       --border: #27272a;
-      --accent: #f4f4f5;
-      --accent-text: #09090b;
-      --accent-hover: #e4e4e7;
+      --accent: #3b82f6;
+      --accent-text: #ffffff;
+      --accent-hover: #2563eb;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       color-scheme: dark;
     }
@@ -35,9 +35,9 @@
     --text: #f4f4f5;
     --text-muted: #a1a1aa;
     --border: #27272a;
-    --accent: #f4f4f5;
-    --accent-text: #09090b;
-    --accent-hover: #e4e4e7;
+    --accent: #3b82f6;
+    --accent-text: #ffffff;
+    --accent-hover: #2563eb;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     color-scheme: dark;
   }
@@ -121,11 +121,18 @@
     padding: 4rem 0 4.5rem;
   }
 
+  /* Only clip once the fanned screenshots would run off the viewport */
+  @media (max-width: 1024px) {
+    .hero {
+      overflow-x: clip;
+    }
+  }
+
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 3rem;
+    gap: 2.5rem;
   }
 
   .hero-icon {
@@ -226,15 +233,58 @@
     border-radius: 21px;
   }
 
+  /* Three screenshots fanned out like cards held in a hand; the middle one sits on top */
+  .hero-fan {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 1.5rem 0 3rem;
+  }
+
   .hero-phone {
-    max-width: 280px;
-    height: 580px;
-    justify-self: center;
+    grid-area: 1 / 1;
+    width: 220px;
+    max-width: 220px;
+    height: 460px;
+    transform-origin: 50% 70%;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.2s ease;
+  }
+
+  .hero-phone-left {
+    transform: translateX(-15%) rotate(-20deg) scale(0.9);
+    z-index: 1;
+  }
+
+  .hero-phone-right {
+    transform: translateX(15%) rotate(20deg) scale(0.9);
+    z-index: 1;
+  }
+
+  .hero-phone-top {
+    z-index: 2;
+  }
+
+  .hero-phone-left:hover,
+  .hero-phone-left:focus-visible {
+    transform: translateX(-15%) rotate(-20deg) scale(0.9) translateY(-10px);
+    z-index: 3;
+  }
+
+  .hero-phone-right:hover,
+  .hero-phone-right:focus-visible {
+    transform: translateX(15%) rotate(20deg) scale(0.9) translateY(-10px);
+    z-index: 3;
+  }
+
+  .hero-phone-top:hover,
+  .hero-phone-top:focus-visible {
+    transform: translateY(-10px);
   }
 
   .shots {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1rem;
     margin-bottom: 1rem;
   }
@@ -242,11 +292,19 @@
   .shot {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
 
   .shot .phone {
-    height: 400px;
+    height: auto;
+    border-radius: 20px;
+    padding: 5px;
+  }
+
+  .shot .phone img {
+    height: auto;
+    object-fit: contain;
+    border-radius: 15px;
   }
 
   button.phone {
@@ -334,6 +392,50 @@
     margin-bottom: 1rem;
   }
 
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: -0.25rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+
+  .filter-pill.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .filter-pill.is-active:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-text);
+  }
+
+  .filter-pill:focus-visible,
+  .card-tag:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -355,6 +457,10 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+  }
+
+  .card[hidden] {
+    display: none;
   }
 
   .card-header {
@@ -385,6 +491,21 @@
     font-size: 0.925rem;
     color: var(--text-muted);
     line-height: 1.6;
+  }
+
+  .card-tag {
+    margin-top: auto;
+    align-self: flex-end;
+    padding-top: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 4px;
+    transition: color 0.15s ease;
+  }
+
+  .card-tag:hover {
+    color: var(--accent);
   }
 
   /* Chips */
@@ -471,17 +592,22 @@
 
     .hero-phone {
       height: 440px;
-      max-width: 220px;
+    }
+
+    .hero-fan {
+      transform: scale(0.72);
+      margin: -2.5rem 0;
     }
   }
 
   @media (max-width: 768px) {
-    .grid, .grid-3, .shots {
+    .grid, .grid-3 {
       grid-template-columns: 1fr;
     }
 
     .shots {
-      max-width: 260px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 360px;
       margin-left: auto;
       margin-right: auto;
     }

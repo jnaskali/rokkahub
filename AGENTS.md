@@ -27,9 +27,9 @@ philosophy is to stay as close to upstream as possible while adding new features
 - **Document the diff**: every difference to upstream must be recorded in
   [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
 - **Document new features for users**: every new fork feature gets a short, user-facing description
-  in the "Additional features" list of [README.md](README.md) and as a card under "Fork
-  Highlights" in [docs/index.html](docs/index.html). Say what it does and where to find it, and
-  note when it is off by default.
+  in the "Fork features" list of [README.md](README.md) and as a card under "Fork Highlights" in
+  [docs/index.html](docs/index.html) (with the matching `#tag` category). Say what it does and where
+  to find it, and note when it is off by default.
 - **Keep those user-facing descriptions short**: two to four lines, written from a user's point of view
   (what they can do and where to find it). Leave out implementation details, caveats and permission
   explanations; those belong in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md).
