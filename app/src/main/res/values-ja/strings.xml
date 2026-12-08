@@ -2148,4 +2148,11 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="setting_asr_configure_deepseek_base_url_desc">リクエスト先は {Base URL}/v1/tools/asr です</string>
   <string name="setting_asr_configure_deepseek_sample_rate_desc">録音のサンプルレート。認識には16000 Hzで十分です</string>
   <string name="setting_asr_configure_deepseek_segment_desc">録音中に指定秒数ごとに音声をアップロードして認識します。0にすると録音停止時にのみアップロードします。1セグメントは最長約110秒で、超えると自動的に分割されます</string>
+  <string name="setting_display_page_chain_of_thought_style_title">思考とツールステップのスタイル</string>
+  <string name="setting_display_page_chain_of_thought_style_card">カード</string>
+  <string name="setting_display_page_chain_of_thought_style_text">テキスト</string>
+  <string name="chain_of_thought_summary_tools">使用したツール: %1$d</string>
+  <string name="chain_of_thought_summary_steps">ステップ: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">左スワイプで会話マップ</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">チャットページを左にスワイプすると、会話マップが開きます。数式やコードのスクロール中に誤って開かないようにするには、オフにしてください</string>
 </resources>

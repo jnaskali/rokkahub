@@ -23,12 +23,15 @@ Keep this list up to date whenever the fork diverges from upstream.
   When a merge brings in a new upstream string that names the app, rebrand it the same way.
 - **No tracking or telemetry**: Firebase Analytics and Crashlytics are gone (Gradle plugins, BOM,
   the event logging in `ChatVM`, and the `GOOGLE_SERVICES_JSON` step in both workflows), so the
-  app builds without `google-services.json`. The on-device `CrashHandler` and the in-app Request
+  app builds without `google-services.json`. The `google-services`, `firebase-bom` and
+  `firebase-crashlytics` entries upstream keeps in `gradle/libs.versions.toml` are dropped on merge.
+  The on-device `CrashHandler` and the in-app Request
   Logs page are untouched.
 - **No phone-home**: the update checker (`updates.rikka-ai.com`) is removed together with the
   drawer's update card and the "pause for N days" reminder setting, as are `SponsorAPI`
   (`sponsors.rikka-ai.com`), the donate page with its reminder dialog, and the unused
-  `api.rikka-ai.com` Retrofit. Only the SemVer comparator survives as `utils/Version.kt`.
+  `api.rikka-ai.com` Retrofit. Only the SemVer comparator survives as `utils/Version.kt`. Upstream later
+  added `DisplaySetting.updateCheckDisabledUntilEpochMillis` for that reminder; it is dropped on merge.
 - **No sponsor or affiliate content**: sponsor/reseller presets are dropped from
   `DEFAULT_PROVIDERS`, `RecommendedProviders.kt` and the "Recommended providers" sheet are deleted,
   and the hard-coded AiHubMix `APP-Code` and OpenRouter `X-Title`/`HTTP-Referer` headers are gone

@@ -2146,4 +2146,11 @@
   <string name="setting_asr_configure_deepseek_base_url_desc">URL ของคำขอคือ {Base URL}/v1/tools/asr</string>
   <string name="setting_asr_configure_deepseek_sample_rate_desc">อัตราตัวอย่างการบันทึกเสียง 16000 Hz ก็เพียงพอสำหรับการรู้จำ</string>
   <string name="setting_asr_configure_deepseek_segment_desc">อัปโหลดเสียงทุกกี่วินาทีเพื่อรู้จำเป็นช่วง ๆ; 0 หมายถึงอัปโหลดเมื่อหยุดบันทึกเท่านั้น แต่ละช่วงยาวไม่เกินประมาณ 110 วินาที หากนานกว่านั้นจะแบ่งอัตโนมัติ</string>
+  <string name="setting_display_page_chain_of_thought_style_title">รูปแบบการคิด &amp; ขั้นตอนเครื่องมือ</string>
+  <string name="setting_display_page_chain_of_thought_style_card">การ์ด</string>
+  <string name="setting_display_page_chain_of_thought_style_text">ข้อความ</string>
+  <string name="chain_of_thought_summary_tools">เครื่องมือที่ใช้: %1$d</string>
+  <string name="chain_of_thought_summary_steps">ขั้นตอน: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">ปัดไปทางซ้ายเพื่อดูแผนผังบทสนทนา</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">ปัดซ้ายบนหน้าแชทเพื่อเปิดแผนผังบทสนทนา ปิดเพื่อหลีกเลี่ยงการเปิดโดยไม่ตั้งใจขณะเลื่อนสูตรหรือโค้ด</string>
 </resources>

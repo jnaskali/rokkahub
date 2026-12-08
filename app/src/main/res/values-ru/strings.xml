@@ -2148,4 +2148,11 @@
   <string name="setting_asr_configure_deepseek_base_url_desc">Адрес запроса: {Base URL}/v1/tools/asr</string>
   <string name="setting_asr_configure_deepseek_sample_rate_desc">Частота дискретизации записи; для распознавания достаточно 16000 Гц</string>
   <string name="setting_asr_configure_deepseek_segment_desc">Отправлять фрагмент на распознавание каждые N секунд записи; 0 — отправлять только после остановки записи. Один фрагмент длится не более ~110 секунд, более длинный звук разбивается автоматически</string>
+  <string name="setting_display_page_chain_of_thought_style_title">Стиль размышлений &amp; шагов инструментов</string>
+  <string name="setting_display_page_chain_of_thought_style_card">Карточка</string>
+  <string name="setting_display_page_chain_of_thought_style_text">Текст</string>
+  <string name="chain_of_thought_summary_tools">Использовано инструментов: %1$d</string>
+  <string name="chain_of_thought_summary_steps">Шаги: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">Смахните влево для карты диалога</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">Смахните влево на странице чата, чтобы открыть карту диалога. Выключите, чтобы избежать случайного открытия при прокрутке формул или кода.</string>
 </resources>

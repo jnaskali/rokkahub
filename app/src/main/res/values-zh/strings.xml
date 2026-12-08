@@ -2148,4 +2148,11 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="setting_asr_configure_deepseek_base_url_desc">请求地址为 {Base URL}/v1/tools/asr</string>
   <string name="setting_asr_configure_deepseek_sample_rate_desc">录音采样率，16000 Hz 即可满足识别</string>
   <string name="setting_asr_configure_deepseek_segment_desc">录音每满多少秒上传识别一段，0 表示停止录音时才上传。单段最长约 110 秒，超出会自动切段</string>
+  <string name="setting_display_page_chain_of_thought_style_title">思考与工具步骤样式</string>
+  <string name="setting_display_page_chain_of_thought_style_card">卡片</string>
+  <string name="setting_display_page_chain_of_thought_style_text">文本</string>
+  <string name="chain_of_thought_summary_tools">调用了 %1$d 个工具</string>
+  <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
 </resources>

@@ -2146,4 +2146,11 @@
   <string name="setting_asr_configure_deepseek_base_url_desc">Die Anfrage-URL lautet {Base URL}/v1/tools/asr</string>
   <string name="setting_asr_configure_deepseek_sample_rate_desc">Abtastrate der Aufnahme; 16000 Hz reichen für die Erkennung aus</string>
   <string name="setting_asr_configure_deepseek_segment_desc">Nach jeweils so vielen Sekunden Aufnahme wird ein Abschnitt zur Erkennung hochgeladen; 0 lädt erst beim Stoppen der Aufnahme hoch. Ein Abschnitt dauert höchstens ca. 110 Sekunden, Längeres wird automatisch geteilt</string>
+  <string name="setting_display_page_chain_of_thought_style_title">Stil für Denken &amp; Tool-Schritte</string>
+  <string name="setting_display_page_chain_of_thought_style_card">Karte</string>
+  <string name="setting_display_page_chain_of_thought_style_text">Text</string>
+  <string name="chain_of_thought_summary_tools">Verwendete Tools: %1$d</string>
+  <string name="chain_of_thought_summary_steps">Schritte: %1$d</string>
+  <string name="setting_display_page_swipe_to_conversation_map_title">Nach links wischen für Konversationskarte</string>
+  <string name="setting_display_page_swipe_to_conversation_map_desc">Wische auf der Chat-Seite nach links, um die Konversationskarte zu öffnen. Deaktiviere dies, um zu vermeiden, dass sie beim Scrollen durch Formeln oder Code versehentlich geöffnet wird</string>
 </resources>
