@@ -8,7 +8,9 @@ import me.rerere.rikkahub.data.files.FilesManager
 import me.rerere.rikkahub.phoneuse.PhoneUseManager
 import me.rerere.rikkahub.phoneuse.isFloatingChatWindowOn
 import me.rerere.rikkahub.phoneuse.isPhoneUseCheckedInSystem
+import me.rerere.rikkahub.service.workflow.WorkflowManager
 import me.rerere.tts.provider.TTSManager
+import kotlin.uuid.Uuid
 
 class LocalTools(
     private val context: Context,
@@ -17,6 +19,7 @@ class LocalTools(
     private val settingsStore: SettingsStore,
     private val phoneUseManager: PhoneUseManager,
     private val filesManager: FilesManager,
+    private val workflowManager: WorkflowManager, // Rokka: workflows
 ) {
     val javascriptTool by lazy { buildJavascriptTool() }
 
@@ -52,7 +55,7 @@ class LocalTools(
         )
     }
 
-    fun getTools(options: List<LocalToolOption>): List<Tool> {
+    fun getTools(options: List<LocalToolOption>, assistantId: Uuid? = null): List<Tool> {
         val tools = mutableListOf<Tool>()
         if (options.contains(LocalToolOption.JavascriptEngine)) {
             tools.add(javascriptTool)
@@ -82,6 +85,10 @@ class LocalTools(
         // 不支持的渠道和系统版本上，之前在别处开过（比如导入的备份）也不提供
         if (options.contains(LocalToolOption.PhoneUse) && PhoneUseManager.isSupported) {
             tools.add(phoneUseTool)
+        }
+        // Rokka: the workflow tool is bound to the assistant it runs for, so it's built per call
+        if (options.contains(LocalToolOption.Workflow) && assistantId != null) {
+            tools.add(buildWorkflowTool(assistantId, { settingsStore.awaitLoaded() }, workflowManager))
         }
         return tools
     }

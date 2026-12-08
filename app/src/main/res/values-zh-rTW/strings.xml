@@ -2153,4 +2153,6 @@
   <string name="chain_of_thought_summary_steps">%1$d 個步驟</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑進入對話地圖</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天頁面向左滑動即可開啟對話地圖。關閉此功能可避免在捲動公式或程式碼時不小心開啟</string>
+  <string name="assistant_page_local_tools_workflow_title">工作流程</string>
+  <string name="assistant_page_local_tools_workflow_desc">讓 AI 列出、建立、編輯、刪除及執行此助理的工作流程</string>
 </resources>

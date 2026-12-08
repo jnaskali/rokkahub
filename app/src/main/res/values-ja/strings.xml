@@ -2155,4 +2155,6 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="chain_of_thought_summary_steps">ステップ: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左スワイプで会話マップ</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">チャットページを左にスワイプすると、会話マップが開きます。数式やコードのスクロール中に誤って開かないようにするには、オフにしてください</string>
+  <string name="assistant_page_local_tools_workflow_title">ワークフロー</string>
+  <string name="assistant_page_local_tools_workflow_desc">AIがこのアシスタントのワークフローを一覧表示・作成・編集・削除・実行できるようにします</string>
 </resources>

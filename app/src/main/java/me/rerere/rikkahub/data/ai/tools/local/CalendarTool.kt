@@ -109,17 +109,21 @@ internal fun buildCalendarQueryTool(context: Context): Tool = Tool(
         try {
             startTime = if (beginRaw != null) {
                 parseCalendarTime(beginRaw, zone)
-            } else when (rangePreset) {
-                "week" -> now.toLocalDate().atStartOfDay(zone).minusDays(now.dayOfWeek.value.toLong() - 1)
-                "month" -> now.toLocalDate().withDayOfMonth(1).atStartOfDay(zone)
-                else -> now.toLocalDate().atStartOfDay(zone)
+            } else {
+                when (rangePreset) {
+                    "week" -> now.toLocalDate().atStartOfDay(zone).minusDays(now.dayOfWeek.value.toLong() - 1)
+                    "month" -> now.toLocalDate().withDayOfMonth(1).atStartOfDay(zone)
+                    else -> now.toLocalDate().atStartOfDay(zone)
+                }
             }
             endTime = if (endRaw != null) {
                 parseCalendarTime(endRaw, zone)
-            } else when (rangePreset) {
-                "week" -> startTime.plusDays(7)
-                "month" -> startTime.plusMonths(1)
-                else -> now.toLocalDate().plusDays(1).atStartOfDay(zone)
+            } else {
+                when (rangePreset) {
+                    "week" -> startTime.plusDays(7)
+                    "month" -> startTime.plusMonths(1)
+                    else -> now.toLocalDate().plusDays(1).atStartOfDay(zone)
+                }
             }
         } catch (e: Exception) {
             val payload = buildJsonObject {
@@ -153,10 +157,14 @@ internal fun buildCalendarQueryTool(context: Context): Tool = Tool(
 
         val selection = if (query != null) {
             "${CalendarContract.Instances.TITLE} LIKE ?"
-        } else null
+        } else {
+            null
+        }
         val selectionArgs = if (query != null) {
             arrayOf("%$query%")
-        } else null
+        } else {
+            null
+        }
 
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
             .appendPath(startMs.toString())
@@ -398,8 +406,12 @@ private fun hasCalendarReadPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
 private fun hasCalendarWritePermission(context: Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED &&
-        ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
+    ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.READ_CALENDAR
+    ) == PackageManager.PERMISSION_GRANTED &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) ==
+        PackageManager.PERMISSION_GRANTED
 
 private fun getDefaultCalendarId(context: Context): Long? {
     val projection = arrayOf(CalendarContract.Calendars._ID)
@@ -427,7 +439,7 @@ private fun getDefaultCalendarId(context: Context): Long? {
     return null
 }
 
-private fun parseCalendarTime(raw: String, zone: ZoneId): ZonedDateTime {
+internal fun parseCalendarTime(raw: String, zone: ZoneId): ZonedDateTime { // Rokka: internal for the workflow tool
     val text = raw.trim()
     text.toLongOrNull()?.let { return Instant.ofEpochMilli(it).atZone(zone) }
     runCatching { return OffsetDateTime.parse(text).atZoneSameInstant(zone) }

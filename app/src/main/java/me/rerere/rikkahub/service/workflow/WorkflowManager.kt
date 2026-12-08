@@ -47,6 +47,14 @@ fun Settings.workflowSnapshot(): WorkflowSnapshot {
     )
 }
 
+/** The workflow writes a chat tool makes; implemented by [WorkflowManager] so tools don't touch the settings themselves. */
+interface WorkflowAccess {
+    suspend fun createWorkflow(assistantId: Uuid, workflow: Workflow): Workflow
+    suspend fun replaceWorkflow(assistantId: Uuid, workflow: Workflow): Workflow
+    suspend fun deleteWorkflow(assistantId: Uuid, workflowId: Uuid)
+    fun runNow(assistantId: Uuid, workflowId: Uuid)
+}
+
 /**
  * Keeps WorkManager jobs and proximity alerts in step with the workflows stored on the assistants, and runs them.
  *
@@ -59,7 +67,7 @@ class WorkflowManager(
     private val geofenceRegistrar: GeofenceRegistrar,
     private val appScope: AppScope,
     private val soundEffectPlayer: Lazy<SoundEffectPlayer>,
-) {
+) : WorkflowAccess {
     private val applyMutex = Mutex()
 
     /** Applies the current schedules once and again whenever workflows or places change. */
@@ -119,7 +127,7 @@ class WorkflowManager(
     }
 
     /** "Run now" from the editor: the same run as a trigger would start, whether or not the workflow is enabled. */
-    fun runNow(assistantId: Uuid, workflowId: Uuid) {
+    override fun runNow(assistantId: Uuid, workflowId: Uuid) {
         appScope.launch {
             findWorkflow(assistantId, workflowId)?.let { workflow ->
                 run(assistantId, workflow, startedAt = System.currentTimeMillis(), notify = false)
@@ -159,16 +167,38 @@ class WorkflowManager(
         }
     }
 
-    private suspend fun updateWorkflow(assistantId: Uuid, workflowId: Uuid, transform: (Workflow) -> Workflow) {
+    private suspend fun updateWorkflow(assistantId: Uuid, workflowId: Uuid, transform: (Workflow) -> Workflow) =
+        updateAssistantWorkflows(assistantId) { workflows ->
+            workflows.map { workflow -> if (workflow.id == workflowId) transform(workflow) else workflow }
+        }
+
+    /** Adds [workflow] to the assistant. The schedules are re-applied by [start] once the settings change. */
+    override suspend fun createWorkflow(assistantId: Uuid, workflow: Workflow): Workflow {
+        updateAssistantWorkflows(assistantId) { it + workflow }
+        return workflow
+    }
+
+    /** Saves an edited [workflow] in place of the one with the same id. */
+    override suspend fun replaceWorkflow(assistantId: Uuid, workflow: Workflow): Workflow {
+        updateAssistantWorkflows(assistantId) { workflows ->
+            workflows.map { if (it.id == workflow.id) workflow else it }
+        }
+        return workflow
+    }
+
+    override suspend fun deleteWorkflow(assistantId: Uuid, workflowId: Uuid) {
+        updateAssistantWorkflows(assistantId) { workflows -> workflows.filterNot { it.id == workflowId } }
+    }
+
+    private suspend fun updateAssistantWorkflows(
+        assistantId: Uuid,
+        transform: (List<Workflow>) -> List<Workflow>,
+    ) {
         settingsStore.update { settings ->
             settings.copy(
                 assistants = settings.assistants.map { assistant ->
                     if (assistant.id != assistantId) return@map assistant
-                    assistant.copy(
-                        workflows = assistant.workflows.map { workflow ->
-                            if (workflow.id == workflowId) transform(workflow) else workflow
-                        }
-                    )
+                    assistant.copy(workflows = transform(assistant.workflows))
                 }
             )
         }

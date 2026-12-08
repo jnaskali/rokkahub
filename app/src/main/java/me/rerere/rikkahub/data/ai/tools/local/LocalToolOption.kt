@@ -40,4 +40,9 @@ sealed class LocalToolOption {
     @Serializable
     @SerialName("phone_use")
     data object PhoneUse : LocalToolOption()
+
+    // Rokka: workflows
+    @Serializable
+    @SerialName("workflow")
+    data object Workflow : LocalToolOption()
 }

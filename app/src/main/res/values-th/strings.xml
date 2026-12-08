@@ -2153,4 +2153,6 @@
   <string name="chain_of_thought_summary_steps">ขั้นตอน: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">ปัดไปทางซ้ายเพื่อดูแผนผังบทสนทนา</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">ปัดซ้ายบนหน้าแชทเพื่อเปิดแผนผังบทสนทนา ปิดเพื่อหลีกเลี่ยงการเปิดโดยไม่ตั้งใจขณะเลื่อนสูตรหรือโค้ด</string>
+  <string name="assistant_page_local_tools_workflow_title">เวิร์กโฟลว์</string>
+  <string name="assistant_page_local_tools_workflow_desc">ให้ AI แสดงรายการ สร้าง แก้ไข ลบ และเรียกใช้งานเวิร์กโฟลว์ของผู้ช่วยนี้</string>
 </resources>

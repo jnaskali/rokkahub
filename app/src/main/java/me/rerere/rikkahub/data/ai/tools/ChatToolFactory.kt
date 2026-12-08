@@ -63,7 +63,8 @@ class ChatToolFactory(
             if (shouldUseExternalWebSearch(assistant, model)) {
                 addAll(createSearchTools(settings))
             }
-            addAll(localTools.getTools(assistant.localTools))
+            // Rokka: the workflow tool is bound to the assistant
+            addAll(localTools.getTools(assistant.localTools, assistant.id))
             if (assistant.enableRecentChatsReference) {
                 addAll(createConversationTools(conversationRepository, assistant.id))
             }

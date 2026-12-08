@@ -39,7 +39,8 @@ val appModule = module {
     }
 
     single {
-        LocalTools(get(), get(), get(), get(), get(), get())
+        // Rokka: + workflowManager for the workflow tool
+        LocalTools(get(), get(), get(), get(), get(), get(), get())
     }
 
     single {

@@ -2153,4 +2153,6 @@
   <string name="chain_of_thought_summary_steps">Schritte: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Nach links wischen für Konversationskarte</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Wische auf der Chat-Seite nach links, um die Konversationskarte zu öffnen. Deaktiviere dies, um zu vermeiden, dass sie beim Scrollen durch Formeln oder Code versehentlich geöffnet wird</string>
+  <string name="assistant_page_local_tools_workflow_title">Workflows</string>
+  <string name="assistant_page_local_tools_workflow_desc">Lass die KI die Workflows dieses Assistenten auflisten, erstellen, bearbeiten, löschen und ausführen</string>
 </resources>

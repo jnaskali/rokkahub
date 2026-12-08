@@ -40,6 +40,7 @@ import me.rerere.hugeicons.stroke.MessageQuestion
 import me.rerere.hugeicons.stroke.SmartPhone01
 import me.rerere.hugeicons.stroke.Tap01
 import me.rerere.hugeicons.stroke.VolumeHigh
+import me.rerere.hugeicons.stroke.Workflow
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.data.datastore.SettingsStore
@@ -306,6 +307,15 @@ private fun AssistantLocalToolContent(
                     },
                 )
             }
+        }
+        // Rokka: fork-specific tools get their own group at the bottom
+        CardGroup {
+            toolItem(
+                option = LocalToolOption.Workflow,
+                icon = HugeIcons.Workflow,
+                title = R.string.assistant_page_local_tools_workflow_title,
+                description = R.string.assistant_page_local_tools_workflow_desc,
+            )
         }
     }
 }

@@ -159,12 +159,24 @@ Keep this list up to date whenever the fork diverges from upstream.
   rule and plays the app's `bingbingbing` sound effect when a triggered run finishes (not for "Run now").
   `WorkflowWorker` holds a dataSync foreground notification while it runs; the manifest merges
   `SystemForegroundService` with that type. The only change in upstream logic is `ChatService.runWorkflow()`, which
-  starts a conversation bound to an explicit assistant without switching the selected one. UI: "Workflows" under
+  starts a conversation bound to an explicit assistant without switching the selected one; the conversation starts with
+  the workflow's prompt and none of the assistant's preset messages. `runWorkflow` puts the prepared conversation in a
+  map, and the new `ChatService.createConversation()` hands it to the session when it is first initialised instead of
+  making a new conversation for the selected assistant (which made "Run now" run on the wrong assistant). UI: "Workflows" under
   Settings → Models & Services (`SettingWorkflowsPage.kt`, assistants without workflows are hidden, "Places" entry
   on top), a "Workflows" row on the assistant page (`AssistantWorkflowsPage.kt`), the editor
   (`AssistantWorkflowDetailPage.kt`) and the place pages; routes `Screen.SettingWorkflows`, `SettingPlaces`,
   `SettingPlaceDetail`, `AssistantWorkflows` and `AssistantWorkflowDetail` in `RouteActivity.kt`. Tools that need
   approval can't be answered during a run. Runs are approximate by design; strings are English only.
+  The assistant can manage its own workflows through the `workflow` local tool (`data/ai/tools/local/WorkflowTool.kt`,
+  new option `LocalToolOption.Workflow`, off by default; the toggle is in a second "Rokka" group at the bottom of the
+  Local Tools page where fork-specific tools go). One tool with `action` `list`/`create`/`update`/`delete`/`run`,
+  limited to the assistant it runs for; flat trigger fields (`trigger_type`, `time`, `days`, `minutes`, `day_of_month`,
+  `at`, `place_id`, `transition`), `update` is partial and edits a same-type trigger in place. Every action but `list`
+  asks for confirmation (`needsApproval`). Writes go through `WorkflowManager`, which implements the new `WorkflowAccess`
+  interface. `ChatToolFactory` passes the assistant id to `LocalTools.getTools`. `parseCalendarTime` in `CalendarTool.kt`
+  became `internal` to parse `at`. Changing the trigger clears `lastRunAt` and re-enables a spent one-shot, which
+  otherwise would never be scheduled again. Unit tested in `WorkflowToolTest`.
 - **Workspace commands without confirmation** (downstream feature): a per-workspace whitelist lets the `workspace_shell`
   ("Execute Command") tool skip approval. It is stored as a JSON list of rules in a new `shell_command_whitelist` column on
   `WorkspaceEntity` (Room version 34 → 35, AutoMigration, schema `35.json` exported). A rule is matched literally against

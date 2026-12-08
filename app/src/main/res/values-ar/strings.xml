@@ -2153,4 +2153,6 @@
   <string name="chain_of_thought_summary_steps">الخطوات: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">اسحب لليسار لعرض خريطة المحادثة</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">اسحب لليسار في صفحة الدردشة لفتح خريطة المحادثة. أوقف التفعيل لتجنب فتحها عن غير قصد أثناء تمرير الصيغ أو التعليمات البرمجية</string>
+  <string name="assistant_page_local_tools_workflow_title">سير العمل</string>
+  <string name="assistant_page_local_tools_workflow_desc">يتيح للذكاء الاصطناعي عرض مسارات عمل هذا المساعد وإنشائها وتحريرها وحذفها وتشغيلها</string>
 </resources>

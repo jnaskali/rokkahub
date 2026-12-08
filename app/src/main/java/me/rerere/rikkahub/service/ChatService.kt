@@ -192,11 +192,8 @@ class ChatService(
     private val sessionManager = ConversationSessionManager(
         scope = appScope,
         store = conversationStore,
-        createInitialConversation = { id ->
-            // Rokka: workflows seed the conversation before the first send so it binds to their assistant
-            presetInitialConversations.remove(id)
-                ?: Conversation.ofId(id, assistantId = settingsStore.settingsFlow.value.getCurrentAssistant().id)
-        },
+        // Rokka: a workflow's prepared conversation is the placeholder until the session is initialised with it
+        createInitialConversation = { id -> presetInitialConversations[id] ?: Conversation.ofId(id) },
         onGenerationFinished = ::onSessionGenerationFinished,
         onSessionRemoved = memoryConsolidationScheduler::onConversationLeft,
     )
@@ -334,9 +331,14 @@ class ChatService(
     private suspend fun ensureInitialized(session: ConversationSession) {
         session.initialize(
             load = { loadConversation(session.id) },
-            create = { newConversation(session.id) },
+            create = { createConversation(session.id) },
         )
     }
+
+    /** A conversation that isn't in the database yet: the one a workflow prepared, or a new one for the selected assistant. */
+    private suspend fun createConversation(conversationId: Uuid): Conversation =
+        // Rokka: workflows seed the conversation before the first send so it binds to their assistant
+        presetInitialConversations.remove(conversationId) ?: newConversation(conversationId)
 
     /** 持有会话引用并确保已加载后执行 [block]；[createIfMissing] 为 false 时数据库里没有就抛 NotFoundException */
     private suspend fun <T> withLoadedSession(
@@ -348,7 +350,7 @@ class ChatService(
             load = { loadConversation(conversationId) },
             create = {
                 if (!createIfMissing) throw NotFoundException("Conversation not found")
-                newConversation(conversationId)
+                createConversation(conversationId)
             },
         )
         block(session)
@@ -500,11 +502,12 @@ class ChatService(
         val assistant = settings.getAssistantById(assistantId) ?: return null
 
         val conversationId = Uuid.random()
+        // Rokka: the conversation starts with the workflow's prompt, without the assistant's preset messages
         val initial = Conversation.ofId(
             id = conversationId,
             assistantId = assistant.id,
             newConversation = true,
-        ).copy(messageNodes = assistant.presetMessageNodes()).bindConfig(settings)
+        ).bindConfig(settings)
         // A workflow model is fixed on the conversation, like a model picked on the chat page
         val model = chatModelId?.let { settings.findModelById(it) }
         presetInitialConversations[conversationId] = if (model != null && initial.config != null) {

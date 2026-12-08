@@ -38,7 +38,7 @@ removals are listed below.
 - 📖 **Lorebook AutoSuggestions** — The wand button in the Edit Lorebook screen sends a chat's history and the lorebook's current entries to an AI model you pick, then lists the entries it suggests adding or updating. Review, edit and import them one by one or all at once.
 - 🧠 **Delete and reset memory** — A button at the bottom of Manage Memory deletes every memory of the store, allowing you to have Dreaming read all your chats again..
 - ⌨️ **Commands whitelist** (in testing) — Allow list for shell commands that can be run without user confirmation.
-- 🔁 **Workflows** (in testing) — Run automated workflow prompts at set times or when entering/leaving a location. Receive the results with audible notifications.
+- 🔁 **Workflows** (in testing) — Run automated workflow prompts at set times or when entering/leaving a location. Receive the results with audible notifications. The AI can manage them too: turn on the Workflows local tool on the assistant and ask it to create, edit, delete or run workflows for you; each change asks for your confirmation.
 - 🔒 **Removed tracking, telemetry and sponsorship features** — Firebase Analytics and Crashlytics are gone—on-device crash handler and the in-app Request Logs are unchanged. Affiliate providers and all phone-home features removed (includes update checker). Watermarks removed from export files. HTTP request headers (which carry API keys) are logged to logcat in debug builds only.
 - **Fixes** — Added translations, Manage Lorebooks button opens to the right tab, titles, memories and suggestions use chat language instead of the locale
 

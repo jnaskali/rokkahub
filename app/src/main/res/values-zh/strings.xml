@@ -2155,4 +2155,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
+  <string name="assistant_page_local_tools_workflow_title">工作流</string>
+  <string name="assistant_page_local_tools_workflow_desc">让 AI 列出、创建、编辑、删除并运行此助手的工作流</string>
 </resources>
