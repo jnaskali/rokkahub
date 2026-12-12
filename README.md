@@ -82,7 +82,7 @@ Additions and changes on top of upstream RikkaHub, grouped by theme.
 ### Agentic
 
 - ⌨️ **Commands whitelist** (in testing) — Allow list for shell commands that can run without confirmation, configured under Tool Approval in workspace settings or via "Always allow this command" on a pending approval.
-- 🔁 **Workflows** (in testing) — Run automated prompts at set times or when entering/leaving a location (configured under Settings → Workflows or on an assistant), with audible notifications for results. Turn on the Workflows local tool on the assistant to let the AI create, edit, delete or run them for you, with confirmation on each change.
+- 🔁 **Workflows** — Run automated prompts at set times or when entering/leaving a location (configured under Settings → Workflows or on an assistant), with audible notifications for results. Turn on the Workflows local tool on the assistant to let the AI create, edit, delete or run them for you, with confirmation on each change.
 - 🧠 **Delete and reset memory** — A button at the bottom of Manage Memory deletes every memory of the store, allowing you to have Dreaming read all your chats again.
 
 ### Storytelling

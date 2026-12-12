@@ -209,6 +209,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   `WorkspaceDetailVM` / `WorkspaceRepository` and the MCP OAuth classes, which have no `Context` and now use English
   literals. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
   configured translation API, otherwise new keys stay English-only in every other locale.
+- **Exported `WebServerService`** (downstream): `WebServerService` in `app/src/main/AndroidManifest.xml` is
+  `android:exported="true"` with an `<intent-filter>` for `me.rerere.rikkahub.action.WEB_SERVER_START` and
+  `me.rerere.rikkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.
 
 ## Database changes
 
