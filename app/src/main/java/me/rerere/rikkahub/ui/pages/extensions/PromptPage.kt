@@ -52,7 +52,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +86,6 @@ import me.rerere.hugeicons.stroke.MagicWand01
 import me.rerere.hugeicons.stroke.Share03
 import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
-import me.rerere.rikkahub.data.ai.applyLorebookEntryDrafts
 import me.rerere.rikkahub.data.export.LorebookSerializer
 import me.rerere.rikkahub.data.export.ModeInjectionSerializer
 import me.rerere.rikkahub.ui.hooks.rememberExporter
@@ -622,13 +620,9 @@ private fun LorebookTab(
         }
     }
     // Lorebook AutoSuggest 导入的条目：回到这里时打开对应世界书的编辑页，并进去作为未保存的草稿
-    val pending by handoff.pending.collectAsStateWithLifecycle()
     val importedMessage = stringResource(R.string.lorebook_update_page_imported)
-    LaunchedEffect(pending, lorebooks) {
-        val (bookId, drafts) = pending.entries.firstOrNull() ?: return@LaunchedEffect
-        val book = lorebooks.find { it.id == bookId } ?: return@LaunchedEffect
-        editState.open(book.copy(entries = applyLorebookEntryDrafts(book.entries, drafts)))
-        handoff.take(bookId)
+    CollectLorebookUpdateHandoff(handoff, lorebooks) { updated ->
+        editState.open(updated)
         toaster.show(importedMessage)
     }
     val importSuccessMsg = stringResource(R.string.export_import_success)
