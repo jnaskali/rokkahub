@@ -24,8 +24,8 @@ android {
         applicationId = "fi.naskali.rokkahub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 201
-        versionName = "3.3.4"
+        versionCode = 202
+        versionName = "3.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -121,7 +121,8 @@ android {
     androidResources {
         generateLocaleConfig = true
         // 只保留 app 自己翻译过的语言，依赖库（AndroidX、GMS 等）带的其他语言资源不打包
-        localeFilters += listOf("en", "ar", "de", "ja", "ko", "ko-rKR", "ru", "th", "zh", "zh-rTW")
+        // 库的简体中文放在 values-zh-rCN，只写 zh 会被滤掉，TalkBack 就会读出英文的 Close sheet、Not selected 等
+        localeFilters += listOf("en", "ar", "de", "ja", "ko", "ko-rKR", "ru", "th", "zh", "zh-rCN", "zh-rTW")
     }
     packaging {
         jniLibs {
@@ -352,6 +353,7 @@ dependencies {
     // tests
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric) // Rokka: RokkaMigrationsTest opens a real database on the JVM
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

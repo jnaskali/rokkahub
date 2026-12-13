@@ -15,6 +15,10 @@ philosophy is to stay as close to upstream as possible while adding new features
 
 - **Track upstream**: merge upstream changes regularly; do not reformat, refactor, or rewrite
   upstream code without a downstream feature requiring it.
+- **Merging upstream**: follow "Merging upstream" in [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md#merging-upstream): where a
+  fork edit goes so that it does not conflict, the conflicts to expect and how to resolve them, and the checks to
+  run afterwards. Put fork edits in new files where possible, first in any list upstream appends to, and never as a
+  copy of an upstream file.
 - **Isolate downstream code**: keep fork-specific logic in new, separate files (e.g. dedicated
   importers, transformers, components) and touch upstream files only for the minimal wiring
   needed to hook them in. This keeps merges with upstream trivial.

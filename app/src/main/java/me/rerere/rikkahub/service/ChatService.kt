@@ -322,8 +322,12 @@ class ChatService(
     fun isConversationPersisted(conversationId: Uuid): Boolean =
         sessionManager.snapshot().firstOrNull { it.id == conversationId }?.existsInDatabase ?: true
 
-    suspend fun initializeConversation(conversationId: Uuid) {
-        withLoadedSession(conversationId) { session ->
+    /**
+     * 加载会话并把当前助手切成会话所属的助手。
+     * 会话还不存在时用 [assistantId] 新建（为空则用当前助手）：显式传入，避免其他会话初始化时并发改了当前助手。
+     */
+    suspend fun initializeConversation(conversationId: Uuid, assistantId: Uuid? = null) {
+        withLoadedSession(conversationId, newConversationAssistantId = assistantId) { session ->
             settingsStore.selectAssistant(session.state.value.assistantId)
         }
     }
@@ -336,29 +340,31 @@ class ChatService(
     }
 
     /** A conversation that isn't in the database yet: the one a workflow prepared, or a new one for the selected assistant. */
-    private suspend fun createConversation(conversationId: Uuid): Conversation =
+    private suspend fun createConversation(conversationId: Uuid, assistantId: Uuid? = null): Conversation =
         // Rokka: workflows seed the conversation before the first send so it binds to their assistant
-        presetInitialConversations.remove(conversationId) ?: newConversation(conversationId)
+        presetInitialConversations.remove(conversationId) ?: newConversation(conversationId, assistantId)
 
     /** 持有会话引用并确保已加载后执行 [block]；[createIfMissing] 为 false 时数据库里没有就抛 NotFoundException */
     private suspend fun <T> withLoadedSession(
         conversationId: Uuid,
         createIfMissing: Boolean = true,
+        newConversationAssistantId: Uuid? = null,
         block: suspend (ConversationSession) -> T,
     ): T = sessionManager.withSession(conversationId) { session ->
         session.initialize(
             load = { loadConversation(conversationId) },
             create = {
                 if (!createIfMissing) throw NotFoundException("Conversation not found")
-                createConversation(conversationId)
+                createConversation(conversationId, newConversationAssistantId)
             },
         )
         block(session)
     }
 
-    // 带上助手的预设消息
-    private suspend fun newConversation(conversationId: Uuid): Conversation {
-        val assistant = settingsStore.awaitLoaded().getCurrentAssistant()
+    // 带上助手的预设消息；[assistantId] 为空或助手已被删除时用当前助手
+    private suspend fun newConversation(conversationId: Uuid, assistantId: Uuid? = null): Conversation {
+        val settings = settingsStore.awaitLoaded()
+        val assistant = assistantId?.let { settings.getAssistantById(it) } ?: settings.getCurrentAssistant()
         // Rokka: the alternative greetings join the opening message as branches
         return Conversation.ofId(
             id = conversationId,

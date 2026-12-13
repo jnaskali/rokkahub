@@ -17,10 +17,15 @@ import java.io.File
 
 /** Shared schema, migrations and extensions for the app and staged backup validation. */
 internal object AppDatabaseFactory {
-    fun create(context: Context, name: String = SQLiteConfiguration.DATABASE_NAME): AppDatabase =
+    // Rokka: `builder` is the chain up to and including the migrations, so that the JVM upgrade test
+    // (RokkaMigrationsTest) registers exactly what the app does. Upstream's entries are verbatim;
+    // Migration_34_35 and every later upstream step run one version later here and live in
+    // RokkaMigrations: never add them below under their own numbers.
+    internal fun builder(context: Context, name: String = SQLiteConfiguration.DATABASE_NAME) =
         Room.databaseBuilder(context, AppDatabase::class.java, name)
             .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .addMigrations(
+                *RokkaMigrations.ALL,
                 Migration_6_7,
                 Migration_11_12,
                 Migration_13_14,
@@ -30,6 +35,9 @@ internal object AppDatabaseFactory {
                 Migration_30_31,
                 Migration_32_33,
             )
+
+    fun create(context: Context, name: String = SQLiteConfiguration.DATABASE_NAME): AppDatabase =
+        builder(context, name)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     // 旧版本搜索用 jieba 分词，会把词典解压到这里（约 14MB），现在不再需要

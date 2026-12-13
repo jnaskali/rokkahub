@@ -56,8 +56,11 @@ import me.rerere.rikkahub.utils.JsonInstant
         TranslationHistoryEntity::class,
         UsageRecordEntity::class,
     ],
-    version = 35,
+    // Rokka: upstream's version plus 1, the fork's own 34 -> 35 step. See CUSTOMIZATIONS.md, "Merging an upstream database bump".
+    version = 36,
     autoMigrations = [
+        // Rokka: fork steps are listed first so upstream can keep appending; Room matches them by from and to.
+        AutoMigration(from = 34, to = 35), // workspaces.shell_command_whitelist
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
@@ -83,8 +86,6 @@ import me.rerere.rikkahub.utils.JsonInstant
         AutoMigration(from = 29, to = 30),
         AutoMigration(from = 31, to = 32),
         AutoMigration(from = 33, to = 34),
-        // Rokka: workspaces.shell_command_whitelist
-        AutoMigration(from = 34, to = 35),
     ]
 )
 @TypeConverters(TokenUsageConverter::class)

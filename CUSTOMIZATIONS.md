@@ -32,6 +32,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`sponsors.rikka-ai.com`), the donate page with its reminder dialog, and the unused
   `api.rikka-ai.com` Retrofit. Only the SemVer comparator survives as `utils/Version.kt`. Upstream later
   added `DisplaySetting.updateCheckDisabledUntilEpochMillis` for that reminder; it is dropped on merge.
+  The IM-mode profile page upstream added in 3.4.0 (`ui/pages/home/ProfilePage.kt`, `ProfileVM.kt`)
+  shows the backup reminder card only: its `UpdateCard` and the VM's `UpdateChecker` parameter are
+  dropped on merge, like the drawer's card.
 - **No sponsor or affiliate content**: sponsor/reseller presets are dropped from
   `DEFAULT_PROVIDERS`, `RecommendedProviders.kt` and the "Recommended providers" sheet are deleted,
   and the hard-coded AiHubMix `APP-Code` and OpenRouter `X-Title`/`HTTP-Referer` headers are gone
@@ -91,7 +94,10 @@ Keep this list up to date whenever the fork diverges from upstream.
   drawer (`ChatDrawerVM.dailyTokenCosts`, backed by the read-only `TokenCostDAO` on
   `usage_record`) show the day's total for the current assistant's requests (chat replies, context
   compression and title generation, i.e. the usage records carrying the assistant ID). Nothing is
-  shown for models without both an input and an output price.
+  shown for models without both an input and an output price. The `java.time.LocalDate` import in
+  `ChatDrawerVM` is marked `// Rokka` because upstream's 3.4.0 moved the date headers out of that
+  file. The IM-mode home list of 3.4.0, which shows the chats of all assistants, has no cost on its
+  date headers; the per-assistant query does not fit it.
 - **Automatic token prices** (downstream feature): `data/remote/TokenPriceFetcher.kt` reads prices
   from the model list of providers whose base URL is on `openrouter.ai`, `nano-gpt.com` or
   `tensorx.ai` (per-token on OpenRouter, per-1M elsewhere, cached price included).
@@ -162,7 +168,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   starts a conversation bound to an explicit assistant without switching the selected one; the conversation starts with
   the workflow's prompt and none of the assistant's preset messages. `runWorkflow` puts the prepared conversation in a
   map, and the new `ChatService.createConversation()` hands it to the session when it is first initialised instead of
-  making a new conversation for the selected assistant (which made "Run now" run on the wrong assistant). UI: "Workflows" under
+  making a new conversation for the selected assistant (which made "Run now" run on the wrong assistant). It also
+  forwards the `assistantId` that upstream's 3.4.0 passes down from `initializeConversation` (IM mode names the
+  assistant to create a new chat for) to `newConversation`; a workflow's prepared conversation still wins. UI: "Workflows" under
   Settings → Models & Services (`SettingWorkflowsPage.kt`, assistants without workflows are hidden, "Places" entry
   on top), a "Workflows" row on the assistant page (`AssistantWorkflowsPage.kt`), the editor
   (`AssistantWorkflowDetailPage.kt`) and the place pages; routes `Screen.SettingWorkflows`, `SettingPlaces`,
@@ -212,6 +220,77 @@ Keep this list up to date whenever the fork diverges from upstream.
 - **Exported `WebServerService`** (downstream): `WebServerService` in `app/src/main/AndroidManifest.xml` is
   `android:exported="true"` with an `<intent-filter>` for `me.rerere.rikkahub.action.WEB_SERVER_START` and
   `me.rerere.rikkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.
+- **Upstream database migrations run one version later** (merge mechanics, 2026-12): the fork's first schema change took
+  34 → 35, the number upstream's next step uses, so upstream's steps from 34 on are shifted by one here ("Database
+  changes" below has the numbering). Upstream's migration files stay byte-identical to upstream:
+  `data/db/RokkaMigrations.kt` re-labels them (upstream's `Migration_34_35` runs as 35 → 36), and
+  `AppDatabaseFactory.builder` registers the wrappers as the first entries of its list. `builder` is the part of
+  `create` up to and including the migrations, so that a test opens a database exactly as the app does; the fork's
+  `AutoMigration` is likewise the first entry of the `autoMigrations` list in `AppDatabase.kt`. Upstream's device test
+  `Migration_34_35_Test.kt` is dropped, as it targets upstream's slot. `RokkaMigrationsTest`
+  (`app/src/test/java/me/rerere/rikkahub/data/db`) takes over: a Robolectric test (`testImplementation(libs.robolectric)`)
+  that creates a database of every exported schema from 33 on, seeds it and opens it with the app's migrations, so a
+  broken chain fails `./gradlew test` instead of a user's app. Robolectric downloads its Android runtime jar from
+  Maven Central on the first run.
+
+## Merging upstream
+
+`git fetch upstream && git merge <tag>`: a merge, never a rebase, since the fork's history is published. Upstream's
+`AGENTS.md` has the build and test commands; this section is what the fork decides on top. The database has a section
+of its own below.
+
+### Where a fork change goes
+
+Git merges line by line, so where a fork edit sits decides whether the next upstream release conflicts with it.
+
+1. **New code in new files.** Fork logic lives in files upstream doesn't have. The hook into upstream code is as few
+   lines as possible and marked `// Rokka`, so a conflict there is resolved by keeping those lines.
+2. **Never copy or renumber an upstream file.** The 3.4.0 merge first copied `Migration_34_35.kt` as
+   `Migration_35_36.kt`; a dry run showed every later upstream fix to that file conflicting in three places. Wrap
+   upstream's file from a fork file instead (`RokkaMigrations.kt`).
+3. **In a list upstream appends to, fork entries go first.** Upstream adds at the end, so a fork entry at the end
+   conflicts on every release, and one at the top does not collide with upstream's appends:
+   `*RokkaMigrations.ALL` in `AppDatabaseFactory.builder` and the fork's `AutoMigration` in `AppDatabase.kt` are
+   there for that reason. Where an edit has to go inside an upstream block, keep it to one line and away from the
+   block's last line.
+4. **Delete rather than disable.** Removed features (`UpdateChecker.kt`, `UpdateCard.kt`, Firebase, donations, update
+   notices) stay deleted, and new upstream code that uses them is stripped on merge.
+
+### Conflicts to expect
+
+From the 3.4.0 merge and from dry runs of a hypothetical upstream 36 against the current tree:
+
+| File | Why | Resolution |
+| --- | --- | --- |
+| `app/schemas/**/N.json` | Both sides add the same number. | Keep the fork's file: `git checkout --ours <file>`, then "Merging an upstream database bump". |
+| `AppDatabase.kt` | Both sides change `version`. | Upstream's number plus F. The fork's `AutoMigration` lines are at the top of the list and merge on their own. |
+| `AppDatabaseFactory.kt`, when upstream added a hand-written migration | Upstream adds an import and a list entry where the fork removed `Migration_34_35`. | Take upstream's two new lines, not the reappearing `Migration_34_35` ones, and wrap the new migration in `RokkaMigrations.kt`. |
+| `res/values-*/strings.xml` | Both sides add keys. | Keep both sides. |
+| Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
+| `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
+| `README.md`, `docs/` | The fork rewrote them. | Take the fork's side; remove promotion that upstream adds back (sponsors, donations, downloads, star history). |
+| Files fork features hook into (`ChatService.kt`, `ChatDrawerVM.kt`, `ChatMessageNerdLine.kt`, `ChatDrawer.kt`) | Upstream reworks the same method. | Keep both behaviours. The fork's unit tests (`WorkflowToolTest`, `ShellCommandWhitelistTest`, `SettingsFieldsTest`) tell whether its part survived. |
+
+A conflict in an import block can leave an import in twice (3.4.0: `Markdown.kt`), which fails the Kotlin compile.
+After resolving, `grep -n '^<<<<<<<\|^>>>>>>>'` over the conflicted files must be empty.
+
+### After resolving
+
+1. `./gradlew spotlessApply`. It formats the Kotlin files that differ from `origin/master`, which after a merge is
+   everything the merge touched; upstream's files are clean under the same rules, so only resolved files change.
+2. `./gradlew :app:testGithubDebugUnitTest assembleGithubDebug`. `RokkaMigrationsTest` is part of the unit tests, so
+   the database upgrade is covered. `./gradlew test` adds the other modules; `mediagen` and `oauth` have failures
+   that predate the fork's merges (checked against the tree before 3.4.0), so only new failures matter.
+3. Check that nothing of the fork was lost:
+   - `git diff <tag> --stat` is the fork's whole delta. It must have grown only by what the merge adds on purpose.
+   - Fork-only string keys: list the keys in `app/src/main/res/values/strings.xml` that the tag lacks
+     (`comm -23` of the two `grep -o 'name="[^"]*"'` lists) before merging, and check after it that every one is
+     still there. 245 keys after the 3.4.0 merge.
+4. Version in `app/build.gradle.kts`: `versionName` is the upstream version, the build appends `-<build>`
+   (`rokkaLocalBuild`, 1 unless the release workflow sets it), and `versionCode` goes up. Tags are
+   `<upstream version>-<build>`, without a `v`.
+5. Update this file: the list of differences, and the chain at the end of "Database changes" if the version moved.
+   Commit with a message that lists every resolution and its reason.
 
 ## Database changes
 
@@ -222,8 +301,9 @@ changes to the same database compete for the same version numbers, which is why 
 
 ### Keep fork data out of `AppDatabase` when possible
 
-Each fork change to a table costs a conflict in `AppDatabase.kt` and in `app/schemas/` on every later
-upstream release that bumps the version. In order of preference:
+Every fork schema change adds one `// Rokka` `AutoMigration` line to `AppDatabase.kt` and one file to
+`app/schemas/`, and that file conflicts once, when upstream reaches the same number. That is cheap but not free, and
+a broken migration costs users their data, so in order of preference:
 
 1. **DataStore settings** (`PreferencesStore`/`SettingsFields`): free of database conflicts. Works for
    per-object settings keyed by ID (for example a map from workspace ID to a list). Used by Workflows
@@ -236,31 +316,63 @@ upstream release that bumps the version. In order of preference:
 4. **A table or column in `AppDatabase`**: only when the feature must extend an upstream table
    relationally. Accept the merge work described below.
 
+### Version numbering
+
+The fork's version is upstream's plus F, where F is the number of schema changes the fork has released (currently 1,
+`shell_command_whitelist`). A fork step is always released at the top of the chain, so the fork's steps come first and
+upstream's follow with their numbers shifted by the F of the moment; upstream's steps below the fork's first one keep
+their numbers (`Migration_6_7` runs at 6 → 7 here too). A wrapper in `RokkaMigrations.kt` keeps the numbers it was
+written with; F only counts for the next upstream step that arrives.
+
+Room only matches `from` and `to`, so the size of the numbers means nothing to it, and the chain is one increasing
+sequence that both sides keep adding to, so whatever the numbers, each new step still has to be placed before or
+after the other side's latest one. The fork's rule is release order. An offset applied from version 1 (1000 and up)
+would renumber every upstream step and every schema file. An offset applied only from the fork's first change
+costs the same as F for every upstream step; its one gain is that upstream's `N.json` never collides with a fork
+schema file, against a jump in the chain and an `app/schemas/` that collects upstream's files, which are not fork
+versions, beside the fork's own. The collision is a `git checkout --ours`, and keeping the wrong file fails
+`RokkaMigrationsTest` (the fork's columns go missing from the upgraded database; checked). Upstream's plus F it is.
+
 ### Adding a schema change for a fork feature
 
-1. Add the column or table to the entity and export the schema (the build writes `app/schemas/.../<version>.json`;
-   commit that file).
-2. In `AppDatabase.kt`, raise `version` by one, add `AutoMigration(from = <old>, to = <new>)` (with a
-   `Migration_<old>_<new>` spec only if Room can't derive the change itself), and mark both lines with
-   a `// Rokka` comment so they are easy to spot in a merge.
-3. Add a `// Rokka` comment to the entity change as well, and record the change in this file.
-4. The chain must stay unbroken: every version needs a migration from the version below it.
+1. Add the column or table to the entity with a `// Rokka` comment and export the schema: the build writes
+   `app/schemas/.../<version>.json`. Commit that file.
+2. In `AppDatabase.kt`, raise `version` by one and add `AutoMigration(from = <old>, to = <new>)` (with a
+   `Migration_<old>_<new>` spec only if Room can't derive the change itself) as the first `// Rokka` line of the
+   `autoMigrations` list, above the previous fork step. Fork lines in that file stay at the top of their list.
+3. The chain must stay unbroken: every version needs a migration from the version below it.
+4. Run `./gradlew :app:testGithubDebugUnitTest`. `RokkaMigrationsTest` upgrades every exported schema, the previous
+   release's included, through the new step. If the migration reads or writes data, give `assertUpgraded` rows that
+   show it, as the preview and whitelist rows do.
+5. Record the change in this file. F goes up by one.
 
 ### Merging an upstream database bump
 
-Upstream and the fork both change `version` and the `autoMigrations` list, so git conflicts in one
-hunk of `AppDatabase.kt`. Let F be the number of fork schema changes made so far (currently 1: the
-`shell_command_whitelist` column). The resolution is mechanical:
+Let F be the number of fork schema changes released so far (currently 1) and N upstream's new version. Upstream's
+`version`, migrations and schema file all conflict; the resolutions are these:
 
-1. Set `version` to upstream's new number plus F.
-2. Shift the `from` and `to` of every `AutoMigration` line upstream just added by F. Leave the
-   fork's own `// Rokka` lines as they are.
-3. Upstream's new `N.json` clashes with the fork's `N.json` of the same number. Keep upstream's
-   content under the name `N + F`.json and leave the fork's file untouched.
-4. Build once. Room checks at compile time that each migration can be generated and that its schema
-   file exists, so a mistake there fails the build instead of the user's app. It does not catch a
-   missing migration between two versions, and the app has no destructive fallback, so a gap crashes
-   when the database is opened; count the `autoMigrations` entries against the versions in
-   `app/schemas/` when renumbering. Consider a migration test next to `Migration_27_28_Test.kt` when
-   the change is not a plain column addition.
-5. Update F in this section if the merge or the release added a fork schema change.
+1. `AppDatabase.kt`: set `version` to N + F, keeping the `// Rokka` comment. Shift the `from` and `to` of every
+   `AutoMigration` upstream added by F; they arrive at the end of the list, below the fork's lines.
+2. A hand-written migration upstream added, `data/db/migrations/Migration_<a>_<b>.kt`: take the file as it is, it
+   merges untouched, and never edit it. In `RokkaMigrations.kt`, add to `ALL` an entry that delegates to it:
+   `object : Migration(a + F, b + F) { override fun migrate(db: SupportSQLiteDatabase) = Migration_<a>_<b>.migrate(db) }`.
+   Never register upstream's object in `AppDatabaseFactory`: its slot is the fork's own step, and Room only logs
+   "Overriding migration" when two migrations claim a slot, so the fork's step would silently not run. Upstream's
+   device test for it, `Migration_<a>_<b>_Test.kt`, targets upstream's slot; drop it.
+3. `app/schemas/`: upstream's `N.json` conflicts with the fork's `N.json`. Keep the fork's
+   (`git checkout --ours`), build once, and commit the `N + F.json` that KSP exports. Diff it against upstream's
+   (`git show <tag>:app/schemas/me.rerere.rikkahub.data.db.AppDatabase/N.json`): apart from `version` and
+   `identityHash`, only the fork's columns may differ. Never copy upstream's file under the new name; only the build
+   gets the merged schema right.
+4. Run `./gradlew :app:testGithubDebugUnitTest`. `RokkaMigrationsTest` creates a database of every schema from 33
+   on, with rows in the tables the migrations touch, and opens it through `AppDatabaseFactory.builder`. Room runs
+   the chain and checks the result against the entities, and the test then compares the identity hash with the
+   exported current schema. That fails on a missing or misnumbered step, on upstream's object registered in place of
+   the fork's, and on an upstream migration that recreates a table the fork extended and drops a fork column with
+   it; in the last case write a fork-owned migration for that step instead of a wrapper. To exercise the new step
+   with other data, extend the rows in `assertUpgraded`.
+5. Update F in this section and the chain below.
+
+The chain after the 3.4.0 merge ends in `AutoMigration` 33 → 34 (upstream), `AutoMigration`
+34 → 35 (`// Rokka`, `shell_command_whitelist`) and 35 → 36 (`RokkaMigrations`, upstream's `Migration_34_35` with the
+`preview` column and its backfill), with schema files 1 to 36 in `app/schemas/`.
