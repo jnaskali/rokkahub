@@ -1945,7 +1945,7 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="lorebook_update_page_error_no_provider">このモデルのプロバイダーが見つかりませんでした</string>
   <string name="lorebook_update_page_error_unreadable">応答に読み取り可能なエントリ一覧が含まれていませんでした</string>
   <string name="lorebook_update_page_error_failed">リクエストが失敗しました: %1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">料金が設定されたモデルについて、各応答のコストとこのアシスタントのチャットの日別合計を、チャットリストの日付の横に表示します</string>
+  <string name="setting_display_page_show_token_cost_desc">料金が設定されているモデルについて、各応答のコストとチャットの1日合計を、チャット一覧の日付の横に表示します</string>
   <string name="setting_display_page_show_token_cost_title">Tokenコストを表示</string>
   <string name="setting_provider_page_token_price">価格</string>
   <string name="setting_provider_page_token_price_desc">100万TokenあたりのUSD。各応答のコストと日別合計の表示に使用されます。コストがない場合は空欄にしてください。キャッシュ済み入力は、設定しない限り入力の価格が使用されます。</string>
@@ -2182,4 +2182,15 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="media_creation_page_add_reference_image">参照画像を追加</string>
   <string name="setting_provider_page_remove_provider_override">プロバイダーのオーバーライドを削除</string>
   <string name="error_card_copy_message">エラーメッセージをコピー</string>
+  <string name="stats_page_cost_title">コスト</string>
+  <string name="stats_page_total_cost">合計コスト</string>
+  <string name="stats_page_input_cost">入力コスト</string>
+  <string name="stats_page_cached_cost">キャッシュコスト</string>
+  <string name="stats_page_output_cost">出力コスト</string>
+  <string name="stats_page_cost_daily">1日の費用</string>
+  <string name="stats_page_cost_monthly">月間コスト</string>
+  <string name="stats_page_by_provider">プロバイダ別</string>
+  <string name="stats_page_unknown_provider">不明なプロバイダー</string>
+  <string name="stats_page_unpriced_tokens">この期間のトークンの%1$d%%は、価格が設定されていないモデルのものであるため、集計に含まれません</string>
+  <string name="stats_page_no_cost">この期間のコストはありません</string>
 </resources>

@@ -1942,7 +1942,7 @@
   <string name="lorebook_update_page_error_no_provider">لم يُعثر على مزوّد هذا النموذج</string>
   <string name="lorebook_update_page_error_unreadable">لم يحتوي الرد على قائمة مدخلات قابلة للقراءة</string>
   <string name="lorebook_update_page_error_failed">فشل الطلب: %1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">إظهار تكلفة كل رد والمجموع اليومي لدردشات هذا المساعد بجانب التاريخ في قائمة الدردشات، للنماذج ذات السعر</string>
+  <string name="setting_display_page_show_token_cost_desc">عرض تكلفة كل رد والمجموع اليومي لمحادثاتك بجانب التاريخ في قائمة المحادثات، للنماذج ذات السعر</string>
   <string name="setting_display_page_show_token_cost_title">إظهار تكلفة الرموز</string>
   <string name="setting_provider_page_token_price">السعر</string>
   <string name="setting_provider_page_token_price_desc">بالدولار لكل مليون رمز. تُستخدم لإظهار تكلفة كل رد والمجموع اليومي. اتركه فارغًا إذا لم توجد تكلفة؛ يُستخدم سعر الإدخال للإدخال المخزّن مؤقتًا ما لم يُحدَّد سعر له.</string>
@@ -2180,4 +2180,15 @@
   <string name="media_creation_page_add_reference_image">إضافة صورة مرجعية</string>
   <string name="setting_provider_page_remove_provider_override">إزالة تجاوز المزوّد</string>
   <string name="error_card_copy_message">نسخ رسالة الخطأ</string>
+  <string name="stats_page_cost_title">التكلفة</string>
+  <string name="stats_page_total_cost">التكلفة الإجمالية</string>
+  <string name="stats_page_input_cost">تكلفة الإدخال</string>
+  <string name="stats_page_cached_cost">تكلفة التخزين المؤقت</string>
+  <string name="stats_page_output_cost">تكلفة الإخراج</string>
+  <string name="stats_page_cost_daily">التكلفة اليومية</string>
+  <string name="stats_page_cost_monthly">التكلفة الشهرية</string>
+  <string name="stats_page_by_provider">حسب المزوّد</string>
+  <string name="stats_page_unknown_provider">مزوّد غير معروف</string>
+  <string name="stats_page_unpriced_tokens">%1$d%% من الـ Tokens في هذه الفترة تعود إلى نماذج بلا سعر ولا يتم احتسابها</string>
+  <string name="stats_page_no_cost">لا توجد تكلفة في هذه الفترة</string>
 </resources>

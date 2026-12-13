@@ -96,8 +96,17 @@ Keep this list up to date whenever the fork diverges from upstream.
   compression and title generation, i.e. the usage records carrying the assistant ID). Nothing is
   shown for models without both an input and an output price. The `java.time.LocalDate` import in
   `ChatDrawerVM` is marked `// Rokka` because upstream's 3.4.0 moved the date headers out of that
-  file. The IM-mode home list of 3.4.0, which shows the chats of all assistants, has no cost on its
-  date headers; the per-assistant query does not fit it.
+  file. In IM mode, which has no drawer, the same total is on the date headers of the home
+  conversation list (`HomeVM.dailyTokenCosts`, `TokenCostDAO.allDailyTokenCosts`), summed over
+  all assistants; translation, OCR and memory records, which carry no assistant, are left out
+  there and in the drawer. The Statistics page gets a "Cost" section that follows the token
+  usage range (`data/ai/CostStats.kt`, `ui/pages/stats/StatsCostSection.kt`, state in
+  `StatsVM.costs`): total cost with an input/cached/output split, a daily (monthly for "All")
+  bar chart, rankings by model, provider and source, and a note when some tokens of the period
+  belong to models without a price. It counts every usage record, assistant or not. The token
+  usage section gets a "By provider" ranking in the same file. Amounts are always plain
+  decimals: a cent and up has two decimals, smaller ones four significant digits
+  (`$0.00002412`, never `2.412e-05`).
 - **Automatic token prices** (downstream feature): `data/remote/TokenPriceFetcher.kt` reads prices
   from the model list of providers whose base URL is on `openrouter.ai`, `nano-gpt.com` or
   `tensorx.ai` (per-token on OpenRouter, per-1M elsewhere, cached price included).
@@ -128,7 +137,8 @@ Keep this list up to date whenever the fork diverges from upstream.
   replaces the content and takes the merged keyword list, a new title is appended, and the AI never deletes or
   renames entries. Importing hands the drafts to the edit sheet through `LorebookUpdateHandoff`, where they open
   as an unsaved draft ("Import all" also closes the page); nothing is saved until Confirm. The toast asking to confirm or
-  cancel is shown when the edit sheet reopens, not on each import.
+  cancel is shown when the edit sheet reopens, not on each import. The chat picker sheet and the selected-chat row show the
+  assistant's avatar in the per-assistant shape the IM-mode home list uses.
 - **"Manage" lorebooks opens the Lorebooks tab** (downstream fix): `Screen.Prompts` carries a `lorebooks` flag
   (`RouteActivity.kt`, `PromptPage(openLorebooks)`). The Manage button and the empty-state button of the lorebook
   list in the chat's extension sheet (`ExtensionSelector.kt`) and on the assistant's Extensions page

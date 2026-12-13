@@ -1944,7 +1944,7 @@
   <string name="lorebook_update_page_error_no_provider">ไม่พบผู้ให้บริการของโมเดลนี้</string>
   <string name="lorebook_update_page_error_unreadable">คำตอบไม่มีรายการที่อ่านได้</string>
   <string name="lorebook_update_page_error_failed">คำขอล้มเหลว: %1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">แสดงต้นทุนของแต่ละคำตอบและยอดรวมรายวันของแชทของผู้ช่วยนี้ข้างวันที่ในรายการแชท สำหรับโมเดลที่มีราคา</string>
+  <string name="setting_display_page_show_token_cost_desc">แสดงค่าใช้จ่ายของแต่ละคำตอบ และยอดรวมประจำวันของแชทของคุณถัดจากวันที่ในรายการแชท สำหรับโมเดลที่มีราคา</string>
   <string name="setting_display_page_show_token_cost_title">แสดงต้นทุนโทเคน</string>
   <string name="setting_provider_page_token_price">ราคา</string>
   <string name="setting_provider_page_token_price_desc">USD ต่อ 1M โทเคน ใช้เพื่อแสดงต้นทุนของแต่ละคำตอบและยอดรวมรายวัน เว้นว่างไว้หากไม่มีต้นทุน อินพุตที่แคชไว้จะใช้ราคาอินพุตเว้นแต่จะตั้งไว้</string>
@@ -2180,4 +2180,15 @@
   <string name="media_creation_page_add_reference_image">เพิ่มรูปภาพอ้างอิง</string>
   <string name="setting_provider_page_remove_provider_override">ลบการแทนที่ของผู้ให้บริการ</string>
   <string name="error_card_copy_message">คัดลอกข้อความข้อผิดพลาด</string>
+  <string name="stats_page_cost_title">ค่าใช้จ่าย</string>
+  <string name="stats_page_total_cost">ค่าใช้จ่ายรวม</string>
+  <string name="stats_page_input_cost">ต้นทุนอินพุต</string>
+  <string name="stats_page_cached_cost">ต้นทุนแคช</string>
+  <string name="stats_page_output_cost">ค่าใช้จ่ายเอาต์พุต</string>
+  <string name="stats_page_cost_daily">ค่าใช้จ่ายรายวัน</string>
+  <string name="stats_page_cost_monthly">ค่าใช้จ่ายรายเดือน</string>
+  <string name="stats_page_by_provider">ตามผู้ให้บริการ</string>
+  <string name="stats_page_unknown_provider">ผู้ให้บริการที่ไม่รู้จัก</string>
+  <string name="stats_page_unpriced_tokens">%1$d%% ของ Token ในช่วงเวลานี้เป็นของโมเดลที่ไม่มีราคา และไม่ถูกนับ</string>
+  <string name="stats_page_no_cost">ไม่มีค่าใช้จ่ายในช่วงเวลานี้</string>
 </resources>

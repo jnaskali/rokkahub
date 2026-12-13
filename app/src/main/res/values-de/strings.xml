@@ -1942,7 +1942,7 @@
   <string name="lorebook_update_page_error_no_provider">Der Anbieter dieses Modells wurde nicht gefunden</string>
   <string name="lorebook_update_page_error_unreadable">Die Antwort enthielt keine lesbare Liste von Einträgen</string>
   <string name="lorebook_update_page_error_failed">Die Anfrage ist fehlgeschlagen: %1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">Bei Modellen mit Preis die Kosten jeder Antwort und die Tagesgesamtsumme der Chats dieses Assistenten neben dem Datum in der Chatliste anzeigen</string>
+  <string name="setting_display_page_show_token_cost_desc">Zeigt die Kosten jeder Antwort und die tägliche Gesamtsumme deiner Chats neben dem Datum in der Chatliste, für Modelle mit einem Preis</string>
   <string name="setting_display_page_show_token_cost_title">Tokenkosten anzeigen</string>
   <string name="setting_provider_page_token_price">Preis</string>
   <string name="setting_provider_page_token_price_desc">USD pro 1M Token. Wird verwendet, um die Kosten jeder Antwort und die Tagesgesamtsumme anzuzeigen. Lasse das Feld leer, wenn keine Kosten anfallen; für zwischengespeicherte Eingaben gilt der Eingabepreis, sofern nichts anderes festgelegt ist.</string>
@@ -2180,4 +2180,15 @@
   <string name="media_creation_page_add_reference_image">Referenzbild hinzufügen</string>
   <string name="setting_provider_page_remove_provider_override">Anbieter-Überschreibung entfernen</string>
   <string name="error_card_copy_message">Fehlermeldung kopieren</string>
+  <string name="stats_page_cost_title">Kosten</string>
+  <string name="stats_page_total_cost">Gesamtkosten</string>
+  <string name="stats_page_input_cost">Eingabekosten</string>
+  <string name="stats_page_cached_cost">Cache-Kosten</string>
+  <string name="stats_page_output_cost">Ausgabekosten</string>
+  <string name="stats_page_cost_daily">Tageskosten</string>
+  <string name="stats_page_cost_monthly">Monatliche Kosten</string>
+  <string name="stats_page_by_provider">Nach Anbieter</string>
+  <string name="stats_page_unknown_provider">Unbekannter Anbieter</string>
+  <string name="stats_page_unpriced_tokens">%1$d%% der Tokens in diesem Zeitraum gehören zu Modellen ohne Preis und werden nicht mitgezählt</string>
+  <string name="stats_page_no_cost">Keine Kosten in diesem Zeitraum</string>
 </resources>

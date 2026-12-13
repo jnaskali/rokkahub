@@ -734,7 +734,7 @@
   <string name="setting_display_page_show_thinking_content_title">Show Thinking Content</string>
   <string name="setting_display_page_show_token_usage_desc">Display token usage and message count</string>
   <string name="setting_display_page_show_token_usage_title">Show Token &amp; Context Stats</string>
-  <string name="setting_display_page_show_token_cost_desc">Show the cost of each response and the daily total of this assistant\'s chats next to the date in the chat list, for models with a price</string>
+  <string name="setting_display_page_show_token_cost_desc">Show the cost of each response and the daily total of your chats next to the date in the chat list, for models with a price</string>
   <string name="setting_display_page_show_token_cost_title">Show Token Cost</string>
   <string name="setting_display_page_show_user_avatar_desc">Whether to display user avatar in chat messages</string>
   <string name="setting_display_page_show_user_avatar_title">Show User Avatar</string>
@@ -2182,4 +2182,15 @@
   <string name="media_creation_page_add_reference_image">Add reference image</string>
   <string name="setting_provider_page_remove_provider_override">Remove provider override</string>
   <string name="error_card_copy_message">Copy error message</string>
+  <string name="stats_page_cost_title">Cost</string>
+  <string name="stats_page_total_cost">Total cost</string>
+  <string name="stats_page_input_cost">Input cost</string>
+  <string name="stats_page_cached_cost">Cached cost</string>
+  <string name="stats_page_output_cost">Output cost</string>
+  <string name="stats_page_cost_daily">Daily cost</string>
+  <string name="stats_page_cost_monthly">Monthly cost</string>
+  <string name="stats_page_by_provider">By provider</string>
+  <string name="stats_page_unknown_provider">Unknown provider</string>
+  <string name="stats_page_unpriced_tokens">%1$d%% of the tokens in this period belong to models without a price and are not counted</string>
+  <string name="stats_page_no_cost">No cost in this period</string>
 </resources>

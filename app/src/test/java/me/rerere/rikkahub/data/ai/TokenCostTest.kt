@@ -64,6 +64,12 @@ class TokenCostTest {
         assertEquals("$0.00", formatTokenCost(0.0))
         assertEquals("$0.001234", formatTokenCost(0.001234))
         assertEquals("$0.009999", formatTokenCost(0.009999))
+        // 比 0.0001 还小的金额也写成带前导 0 的小数，不用科学计数法
+        assertEquals("$0.00002412", formatTokenCost(2.412e-05))
+        assertEquals("$0.00002413", formatTokenCost(2.4126e-05))
+        assertEquals("$0.00001", formatTokenCost(1e-05))
+        assertEquals("$0.00", formatTokenCost(Double.NaN))
+        assertEquals("$0.00", formatTokenCost(-1.0))
         assertEquals("$0.12", formatTokenCost(0.1234))
         assertEquals("$12.35", formatTokenCost(12.346))
     }

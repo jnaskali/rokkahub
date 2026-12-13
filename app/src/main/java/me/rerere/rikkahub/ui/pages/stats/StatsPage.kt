@@ -86,6 +86,7 @@ fun StatsPage(vm: StatsVM = koinViewModel()) {
     val stats by vm.stats.collectAsStateWithLifecycle()
     val usage by vm.usage.collectAsStateWithLifecycle()
     val range by vm.range.collectAsStateWithLifecycle()
+    val costs by vm.costs.collectAsStateWithLifecycle() // Rokka
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -135,6 +136,7 @@ fun StatsPage(vm: StatsVM = koinViewModel()) {
                         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp),
                     )
                 }
+                // Rokka: cost section, same range as the token usage
                 usage?.let { usage ->
                     if (usage.totals.promptTokens + usage.totals.completionTokens == 0L) {
                         item {
@@ -156,12 +158,25 @@ fun StatsPage(vm: StatsVM = koinViewModel()) {
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             )
                         }
+                        costs?.let { costs -> // Rokka
+                            item {
+                                UsageByProviderCard(
+                                    costs = costs,
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                )
+                            }
+                        }
                         item {
                             RankingCard(
                                 title = stringResource(R.string.stats_page_by_source),
                                 items = usage.sources.map { source -> sourceLabel(source) to source.totalTokens },
                                 modifier = Modifier.padding(horizontal = 8.dp),
                             )
+                        }
+                        costs?.let { costs -> // Rokka
+                            item {
+                                CostStatsSection(costs = costs)
+                            }
                         }
                     }
                 }
@@ -732,8 +747,9 @@ private fun sourceLabel(source: SourceUsage): String {
 
 private val SourceUsage.totalTokens get() = promptTokens + completionTokens
 
+// Rokka: not private, the fork's cost section (StatsCostSection.kt) reuses it
 @Composable
-private fun StatCard(
+internal fun StatCard(
     modifier: Modifier = Modifier,
     icon: ImageVector,
     label: String,

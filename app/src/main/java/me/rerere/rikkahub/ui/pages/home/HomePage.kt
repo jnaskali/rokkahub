@@ -78,6 +78,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
     var tab by rememberSaveable { mutableStateOf(HomeTab.Conversations) }
     var showAssistantPicker by rememberSaveable { mutableStateOf(false) }
     val generatingIds by vm.generatingIds.collectAsStateWithLifecycle()
+    val dailyCosts by vm.dailyTokenCosts.collectAsStateWithLifecycle() // Rokka
     // 宽屏并排时高亮右侧正在显示的会话
     val selectedId = if (isHomeTwoPane()) navController.currentChat?.id else null
 
@@ -129,6 +130,7 @@ fun HomePage(vm: HomeVM = koinViewModel()) {
                         onTogglePinned = vm::togglePinned,
                         onRegenerateTitle = vm::regenerateTitle,
                         onDelete = vm::deleteConversation,
+                        dailyCosts = dailyCosts, // Rokka
                     )
 
                     HomeTab.Assistants -> AssistantsTab(

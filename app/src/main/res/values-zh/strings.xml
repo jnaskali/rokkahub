@@ -1977,7 +1977,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="lorebook_update_page_error_no_provider">未找到该模型的提供商</string>
   <string name="lorebook_update_page_error_unreadable">回复中未包含可读取的条目列表</string>
   <string name="lorebook_update_page_error_failed">请求失败：%1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">对于有定价的模型，在聊天列表中的日期旁显示每个回复的费用，以及此助手聊天的每日费用总计</string>
+  <string name="setting_display_page_show_token_cost_desc">对于有定价的模型，在聊天列表的日期旁显示每次回复的费用以及聊天的每日费用总计</string>
   <string name="setting_display_page_show_token_cost_title">显示 Token 费用</string>
   <string name="setting_provider_page_token_price">价格</string>
   <string name="setting_provider_page_token_price_desc">每 100 万 Token 的美元价格。用于显示每个回复的费用及每日费用总计。留空表示无费用；若未单独设置，缓存输入按输入价格计算。</string>
@@ -2182,4 +2182,15 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="media_creation_page_add_reference_image">添加参考图片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商重写</string>
   <string name="error_card_copy_message">复制错误消息</string>
+  <string name="stats_page_cost_title">费用</string>
+  <string name="stats_page_total_cost">总费用</string>
+  <string name="stats_page_input_cost">输入成本</string>
+  <string name="stats_page_cached_cost">缓存成本</string>
+  <string name="stats_page_output_cost">输出成本</string>
+  <string name="stats_page_cost_daily">每日费用</string>
+  <string name="stats_page_cost_monthly">月度费用</string>
+  <string name="stats_page_by_provider">按提供商</string>
+  <string name="stats_page_unknown_provider">未知提供商</string>
+  <string name="stats_page_unpriced_tokens">此时间段内 %1$d%% 的 Token 属于未定价的模型，不计入统计</string>
+  <string name="stats_page_no_cost">该时段无费用</string>
 </resources>

@@ -1944,7 +1944,7 @@
   <string name="lorebook_update_page_error_no_provider">Провайдер этой модели не найден</string>
   <string name="lorebook_update_page_error_unreadable">Ответ не содержит читаемого списка записей</string>
   <string name="lorebook_update_page_error_failed">Запрос не выполнен: %1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">Для моделей с ценой показывать рядом с датой в списке чатов стоимость каждого ответа и суммарную стоимость за день по чатам этого ассистента</string>
+  <string name="setting_display_page_show_token_cost_desc">Показывать стоимость каждого ответа и ежедневную сумму ваших чатов рядом с датой в списке чатов для моделей с указанной ценой</string>
   <string name="setting_display_page_show_token_cost_title">Показывать стоимость в токенах</string>
   <string name="setting_provider_page_token_price">Цена</string>
   <string name="setting_provider_page_token_price_desc">USD за 1 млн токенов. Используется для показа стоимости каждого ответа и суммы за день. Оставьте пустым, если цены нет; для кэшированного ввода используется цена ввода, если не задано иное.</string>
@@ -2182,4 +2182,15 @@
   <string name="media_creation_page_add_reference_image">Добавить референсное изображение</string>
   <string name="setting_provider_page_remove_provider_override">Удалить переопределение провайдера</string>
   <string name="error_card_copy_message">Копировать сообщение об ошибке</string>
+  <string name="stats_page_cost_title">Стоимость</string>
+  <string name="stats_page_total_cost">Общая стоимость</string>
+  <string name="stats_page_input_cost">Стоимость ввода</string>
+  <string name="stats_page_cached_cost">Стоимость кэширования</string>
+  <string name="stats_page_output_cost">Стоимость вывода</string>
+  <string name="stats_page_cost_daily">Ежедневная стоимость</string>
+  <string name="stats_page_cost_monthly">Расходы за месяц</string>
+  <string name="stats_page_by_provider">По провайдерам</string>
+  <string name="stats_page_unknown_provider">Неизвестный провайдер</string>
+  <string name="stats_page_unpriced_tokens">%1$d%% токенов за этот период относятся к моделям без указанной цены и не учитываются</string>
+  <string name="stats_page_no_cost">Нет расходов за этот период</string>
 </resources>

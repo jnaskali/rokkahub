@@ -52,6 +52,7 @@ import me.rerere.hugeicons.stroke.Pin
 import me.rerere.hugeicons.stroke.PinOff
 import me.rerere.hugeicons.stroke.Refresh01
 import me.rerere.rikkahub.R
+import me.rerere.rikkahub.data.ai.formatTokenCost // Rokka
 import me.rerere.rikkahub.data.datastore.ConversationSortOrder
 import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.getAssistantById
@@ -81,6 +82,7 @@ fun ConversationsTab(
     onTogglePinned: (Conversation) -> Unit,
     onRegenerateTitle: (Conversation) -> Unit,
     onDelete: (Conversation) -> Unit,
+    dailyCosts: Map<LocalDate, Double> = emptyMap(), // Rokka
 ) {
     // 首次加载完成前不显示空状态，避免一闪而过
     if (conversations.itemCount == 0 && conversations.loadState.refresh is LoadState.NotLoading) {
@@ -115,6 +117,7 @@ fun ConversationsTab(
                 is ConversationListItem.DateHeader -> GroupHeader(
                     label = item.label,
                     first = index == 0,
+                    cost = dailyCosts[item.date], // Rokka
                     modifier = Modifier.animateItem(),
                 )
 
@@ -144,6 +147,7 @@ private fun GroupHeader(
     first: Boolean,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    cost: Double? = null, // Rokka
 ) {
     Row(
         modifier = modifier.padding(start = 16.dp, top = if (first) 4.dp else 16.dp, bottom = 4.dp),
@@ -163,6 +167,15 @@ private fun GroupHeader(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        // Rokka
+        if (cost != null && cost > 0) {
+            Text(
+                text = formatTokenCost(cost),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f),
+                modifier = Modifier.padding(start = 2.dp),
+            )
+        }
     }
 }
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,6 +75,8 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.data.ai.LorebookEntryDraft
 import me.rerere.rikkahub.data.ai.LorebookSuggestion
 import me.rerere.rikkahub.data.datastore.Settings
+import me.rerere.rikkahub.data.model.Assistant
+import me.rerere.rikkahub.data.model.Avatar
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.ui.components.ai.ModelSelector
 import me.rerere.rikkahub.ui.components.nav.BackButton
@@ -80,7 +84,9 @@ import me.rerere.rikkahub.ui.components.ui.CardGroup
 import me.rerere.rikkahub.ui.components.ui.CardGroupIcon
 import me.rerere.rikkahub.ui.components.ui.Tag
 import me.rerere.rikkahub.ui.components.ui.TagType
+import me.rerere.rikkahub.ui.components.ui.UIAvatar
 import me.rerere.rikkahub.ui.context.LocalNavController
+import me.rerere.rikkahub.ui.pages.home.expressiveShape
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.rikkahub.ui.theme.extendColors
 import me.rerere.rikkahub.utils.plus
@@ -102,6 +108,7 @@ fun LorebookUpdatePage(lorebookId: String) {
     val state by vm.state.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val navController = LocalNavController.current
+    val assistantsById = remember(settings.assistants) { settings.assistants.associateBy { it.id } }
     var showConversationPicker by rememberSaveable { mutableStateOf(false) }
     var showPromptEditor by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<LorebookSuggestion?>(null) }
@@ -139,10 +146,22 @@ fun LorebookUpdatePage(lorebookId: String) {
             item(key = "source") {
                 CardGroup(title = { Text(stringResource(R.string.lorebook_update_page_source)) }) {
                     val conversation = state.conversations.find { it.id == state.conversationId }
+                    val selectedAssistant = conversation?.let { assistantsById[it.assistantId] }
                     item(
                         onClick = { showConversationPicker = true },
                         leadingContent = {
-                            CardGroupIcon(HugeIcons.Message02, containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)
+                            if (conversation != null) {
+                                AssistantPickerAvatar(
+                                    assistant = selectedAssistant,
+                                    onClick = { showConversationPicker = true },
+                                )
+                            } else {
+                                CardGroupIcon(
+                                    HugeIcons.Message02,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
                         },
                         headlineContent = {
                             Text(
@@ -150,7 +169,7 @@ fun LorebookUpdatePage(lorebookId: String) {
                                     ?: stringResource(R.string.lorebook_update_page_conversation_pick)
                             )
                         },
-                        supportingContent = { conversation?.let { Text(conversationSubtitle(it, settings.assistants.find { a -> a.id == it.assistantId }?.name)) } },
+                        supportingContent = { conversation?.let { Text(conversationSubtitle(it, selectedAssistant?.name)) } },
                         trailingContent = {
                             Icon(HugeIcons.ArrowRight01, contentDescription = null, modifier = Modifier.size(16.dp))
                         },
@@ -259,7 +278,7 @@ fun LorebookUpdatePage(lorebookId: String) {
         ConversationPickerSheet(
             conversations = state.conversations,
             selectedId = state.conversationId,
-            assistants = settings.assistants.associate { it.id to it.name },
+            assistants = assistantsById,
             onSelect = {
                 showConversationPicker = false
                 vm.selectConversation(it)
@@ -483,10 +502,27 @@ private fun diffAnnotatedString(parts: List<LorebookDiffPart>): AnnotatedString 
 }
 
 @Composable
+private fun AssistantPickerAvatar(
+    assistant: Assistant?,
+    onClick: () -> Unit,
+) {
+    val name = assistant?.name?.ifBlank { null }
+        ?: stringResource(R.string.assistant_page_default_assistant)
+    UIAvatar(
+        name = name,
+        value = assistant?.avatar ?: Avatar.Dummy,
+        shape = assistant?.expressiveShape()?.toShape() ?: CircleShape,
+        // 头像自己会吃掉点击，转发给整行
+        onClick = onClick,
+        modifier = Modifier.size(40.dp),
+    )
+}
+
+@Composable
 private fun ConversationPickerSheet(
     conversations: List<Conversation>,
     selectedId: Uuid?,
-    assistants: Map<Uuid, String>,
+    assistants: Map<Uuid, Assistant>,
     onSelect: (Conversation) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -511,7 +547,14 @@ private fun ConversationPickerSheet(
                 ) {
                     items(conversations, key = { it.id }) { conversation ->
                         val selected = conversation.id == selectedId
+                        val assistant = assistants[conversation.assistantId]
                         ListItem(
+                            leadingContent = {
+                                AssistantPickerAvatar(
+                                    assistant = assistant,
+                                    onClick = { onSelect(conversation) },
+                                )
+                            },
                             headlineContent = {
                                 Text(
                                     conversation.title.ifBlank { stringResource(R.string.lorebook_update_page_untitled_chat) },
@@ -520,7 +563,7 @@ private fun ConversationPickerSheet(
                                 )
                             },
                             supportingContent = {
-                                Text(conversationSubtitle(conversation, assistants[conversation.assistantId]))
+                                Text(conversationSubtitle(conversation, assistant?.name))
                             },
                             trailingContent = {
                                 if (selected) {

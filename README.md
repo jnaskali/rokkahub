@@ -92,7 +92,7 @@ Additions and changes on top of upstream RikkaHub, grouped by theme.
 
 ### General
 
-- 💵 **Token cost** — Shows per-message costs and daily totals in the chat list for pay-as-you-go AI providers (default off, enable in UI Preferences). Fetches prices automatically for OpenRouter, NanoGPT and TensorX.
+- 💵 **Token cost** — Shows per-message costs and daily totals (across all your assistants in IM mode) in the chat list, plus a Cost section on the Statistics page with daily, monthly and per-provider breakdowns, for pay-as-you-go AI providers (default off, enable in UI Preferences). Fetches prices automatically for OpenRouter, NanoGPT and TensorX.
 - ✒️ **Italic and strikethrough colors** — "Emphasize Italic Text" and "Red Strikethrough Text" switches under UI Preferences make `*italic*` and `~~strikethrough~~` text stand out in chat messages, reasoning and tool details (default off).
 - 🔒 **No tracking, telemetry or sponsorship** — Firebase Analytics and Crashlytics are removed, while the on-device crash handler and in-app Request Logs remain. Affiliate providers, update checks and other phone-home features are gone, export watermarks are stripped, and HTTP headers containing API keys are only logged in debug builds.
 - 🛠️ **Fixes** — Added missing translations across locales, fixed Manage Lorebooks opening the wrong tab, and made chat titles, memories and suggestions follow the conversation's language instead of the device locale.

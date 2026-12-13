@@ -1943,7 +1943,7 @@
   <string name="lorebook_update_page_error_no_provider">找不到此模型的供應商</string>
   <string name="lorebook_update_page_error_unreadable">回覆中未包含可讀取的條目清單</string>
   <string name="lorebook_update_page_error_failed">請求失敗：%1$s</string>
-  <string name="setting_display_page_show_token_cost_desc">在聊天清單的日期旁，顯示此助理聊天的每次回應成本與每日總計（適用於有定價的模型）</string>
+  <string name="setting_display_page_show_token_cost_desc">針對有定價的模型，在聊天清單中日期旁顯示每次回覆的成本，以及聊天的每日總額</string>
   <string name="setting_display_page_show_token_cost_title">顯示 Token 成本</string>
   <string name="setting_provider_page_token_price">價格</string>
   <string name="setting_provider_page_token_price_desc">每 100 萬 Token 的美元價格。用於顯示每次回應的成本與每日總計。留空表示無成本；快取輸入若未設定，將沿用輸入價格。</string>
@@ -2180,4 +2180,15 @@
   <string name="media_creation_page_add_reference_image">新增參考圖片</string>
   <string name="setting_provider_page_remove_provider_override">移除提供商覆寫</string>
   <string name="error_card_copy_message">複製錯誤訊息</string>
+  <string name="stats_page_cost_title">費用</string>
+  <string name="stats_page_total_cost">總費用</string>
+  <string name="stats_page_input_cost">輸入成本</string>
+  <string name="stats_page_cached_cost">快取成本</string>
+  <string name="stats_page_output_cost">輸出成本</string>
+  <string name="stats_page_cost_daily">每日費用</string>
+  <string name="stats_page_cost_monthly">每月費用</string>
+  <string name="stats_page_by_provider">依供應商</string>
+  <string name="stats_page_unknown_provider">未知的供應商</string>
+  <string name="stats_page_unpriced_tokens">此期間內有 %1$d%% 的 Token 屬於未設定價格的模型，不列入計算</string>
+  <string name="stats_page_no_cost">此期間無費用</string>
 </resources>

@@ -8,12 +8,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import me.rerere.rikkahub.data.ai.CostStats
 import me.rerere.rikkahub.data.ai.UsageSource
+import me.rerere.rikkahub.data.ai.loadCostStats
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.data.db.dao.ConversationDAO
 import me.rerere.rikkahub.data.db.dao.MessageNodeDAO
 import me.rerere.rikkahub.data.db.dao.SourceUsage
+import me.rerere.rikkahub.data.db.dao.TokenCostDAO
 import me.rerere.rikkahub.data.db.dao.UsageBucket
 import me.rerere.rikkahub.data.db.dao.UsageRecordDAO
 import me.rerere.rikkahub.data.db.dao.UsageTotals
@@ -71,6 +74,7 @@ class StatsVM(
     private val messageNodeDAO: MessageNodeDAO,
     private val usageRecordDAO: UsageRecordDAO,
     private val settingsStore: SettingsStore,
+    private val tokenCostDAO: TokenCostDAO, // Rokka
 ) : ViewModel() {
 
     private val _stats = MutableStateFlow(AppStats())
@@ -80,20 +84,40 @@ class StatsVM(
     private val _usage = MutableStateFlow<UsageStats?>(null)
     val usage = _usage.asStateFlow()
 
+    // Rokka: 花费统计，跟随同一个时间范围
+    private val _costs = MutableStateFlow<CostStats?>(null)
+    val costs = _costs.asStateFlow()
+
     private val _range = MutableStateFlow(UsageRange.MONTH)
     val range = _range.asStateFlow()
 
     private var usageJob: Job? = null
+    private var costJob: Job? = null // Rokka
 
     init {
         viewModelScope.launch { loadStats() }
         loadUsage(_range.value)
+        loadCosts(_range.value) // Rokka
     }
 
     fun setRange(range: UsageRange) {
         if (range == _range.value) return
         _range.value = range
         loadUsage(range)
+        loadCosts(range) // Rokka
+    }
+
+    // Rokka
+    private fun loadCosts(range: UsageRange) {
+        costJob?.cancel()
+        costJob = viewModelScope.launch {
+            val today = LocalDate.now()
+            val since = range.days?.let { today.minusDays(it - 1L) }
+                ?.atStartOfDay(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: 0L
+            val settings = settingsStore.awaitLoaded()
+            _costs.value = runCatching { tokenCostDAO.loadCostStats(settings.providers, range.days, since, today) }
+                .getOrNull()
+        }
     }
 
     private suspend fun loadStats() {
