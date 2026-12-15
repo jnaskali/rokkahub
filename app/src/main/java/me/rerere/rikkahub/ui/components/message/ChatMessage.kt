@@ -82,6 +82,7 @@ import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.AssistantAffectScope
 import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.data.model.replaceRegexes
+import me.rerere.rikkahub.data.model.userNicknameOr // Rokka
 import me.rerere.rikkahub.ui.components.richtext.MarkdownBlock
 import me.rerere.rikkahub.ui.components.richtext.SelectableContent
 import me.rerere.rikkahub.ui.components.richtext.ZoomableAsyncImage
@@ -181,7 +182,7 @@ fun ChatMessage(
                 ChatMessageUserAvatar(
                     message = message,
                     avatar = settings.userAvatar,
-                    nickname = settings.userNickname,
+                    nickname = assistant.userNicknameOr(settings.userNickname), // Rokka
                     modifier = Modifier.weight(1f)
                 )
             }

@@ -89,6 +89,7 @@ Additions and changes on top of upstream RikkaHub, grouped by theme.
 
 - 💌 **SillyTavern cards with multiple greetings** — Importing a SillyTavern character card picks up all of its greetings, so a new chat can switch between them like regenerated replies, and you can edit, reorder or add greetings on the assistant's prompt page. Example dialogue and extra instructions are folded into the system prompt, the card image becomes the avatar, and V1 cards work too.
 - 📖 **Lorebook AutoSuggestions** — The wand button in the Edit Lorebook screen sends a chat's history and the lorebook's current entries to an AI model you pick, then lists the entries it suggests adding or updating. Review, edit and import them one by one or all at once.
+- 🔐 **Per-assistant nicknames** — Tap the open lock next to your name in the chat drawer to use a different nickname with that assistant; other assistants keep your usual one. While locked, the pen edits the locked name.
 
 ### General
 

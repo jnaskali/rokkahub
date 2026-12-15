@@ -166,8 +166,13 @@ Keep this list up to date whenever the fork diverges from upstream.
   plus enter or exit). `Place` (name, coordinates, radius) lives in `Settings.places`, a new key in
   `PreferencesStore`/`SettingsFields`. Schedule math is `service/workflow/WorkflowSchedule.kt` (unit tested).
   Scheduling uses WorkManager, which is a declared dependency that upstream doesn't use: one non-expedited
-  one-time job per time-based workflow, delayed to its next occurrence and replaced whenever the settings change
-  (`WorkflowScheduler.kt`); jobs survive reboots on their own. Geofences use `LocationManager.addProximityAlert`,
+  one-time job per time-based workflow, delayed to its next occurrence (`WorkflowScheduler.kt`); jobs survive
+  reboots on their own. Re-applying the schedules (which happens at every process start, often because WorkManager
+  started the process for a due job) only replaces a pending job whose trigger changed, which each job's
+  `workflow-trigger:` tag tells; an unchanged pending job is kept even when its time has passed, since it is the
+  due run. A job queues its own successor with `APPEND_OR_REPLACE` as its last step
+  (`WorkflowManager.scheduleNextRun`), because a running job can't be replaced and nothing re-applies the
+  schedules once it has ended. Unit tested in `WorkflowSchedulerTest`. Geofences use `LocationManager.addProximityAlert`,
   one alert per referenced place, registered by `GeofenceRegistrar.kt` and re-registered after a reboot by
   `WorkflowBootReceiver` (new `RECEIVE_BOOT_COMPLETED`, fine/coarse and background location permissions; the
   background grant is asked for on the Places page). `GeofenceReceiver` queues a job per matching workflow, and
@@ -227,6 +232,21 @@ Keep this list up to date whenever the fork diverges from upstream.
   `WorkspaceDetailVM` / `WorkspaceRepository` and the MCP OAuth classes, which have no `Context` and now use English
   literals. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
   configured translation API, otherwise new keys stay English-only in every other locale.
+- **Per-assistant nicknames** (downstream feature): `Assistant.lockedUserNickname` (nullable, `null` = not
+  locked; a field on the assistant, so no DataStore key and no schema change, and it is included in backups) holds the
+  user nickname an assistant uses instead of the global `DisplaySetting.userNickname`, which is left untouched and stays
+  the name of every unlocked assistant. The resolver is `Assistant?.userNicknameOr(global)` in
+  `data/model/AssistantNickname.kt` (unit tested in `AssistantNicknameTest`). UI: an open-lock icon
+  (`HugeIcons.LockKeyholeOpen`, default tint) right of the pen next to the user's name in the chat drawer (`ChatDrawer.kt`). Tapping
+  it saves the name currently shown (the default name if the global one is blank) to the assistant of the open
+  conversation (`current.assistantId`, so a chat keeps its own name when it belongs to another assistant than the
+  selected one), toasts "User name X locked on this assistant" and shows the matching closed padlock (`HugeIcons.LockKeyhole`) in green (fixed `NicknameLockedTint`); tapping the closed lock clears
+  the field and toasts that the global name is used again. While locked, the pen and the name open the edit dialog with
+  the locked name and save to the assistant (blank falls back to the default name); while unlocked they edit the global
+  name as before. Readers of the nickname: the drawer header (the open conversation's assistant), the user avatar under
+  each message (`ChatMessage.kt`, the message's assistant) and the `{{user}}` / `{{nickname}}` placeholders
+  (`PlaceholderTransformer.kt`, the request's assistant). The IM-mode home search bar and the profile page have no
+  assistant context and keep showing the global name, without a lock icon. Strings are English only.
 - **Exported `WebServerService`** (downstream): `WebServerService` in `app/src/main/AndroidManifest.xml` is
   `android:exported="true"` with an `<intent-filter>` for `me.rerere.rikkahub.action.WEB_SERVER_START` and
   `me.rerere.rikkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.

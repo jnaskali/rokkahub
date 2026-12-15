@@ -23,6 +23,7 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -64,6 +66,8 @@ import me.rerere.hugeicons.stroke.Image02
 import me.rerere.hugeicons.stroke.ImageToVideo
 import me.rerere.hugeicons.stroke.InLove
 import me.rerere.hugeicons.stroke.LanguageCircle
+import me.rerere.hugeicons.stroke.LockKeyhole
+import me.rerere.hugeicons.stroke.LockKeyholeOpen
 import me.rerere.hugeicons.stroke.LookTop
 import me.rerere.hugeicons.stroke.PencilEdit01
 import me.rerere.hugeicons.stroke.Search01
@@ -79,6 +83,7 @@ import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Conversation
 import me.rerere.rikkahub.data.model.Folder
+import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.repository.ConversationRepository
 import me.rerere.rikkahub.ui.components.ai.AssistantPicker
 import me.rerere.rikkahub.ui.components.ui.BackupReminderCard
@@ -98,6 +103,9 @@ import me.rerere.ui.components.Tooltip
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
+
+// Rokka: 锁定状态的昵称锁图标颜色
+private val NicknameLockedTint = Color(0xFF34A853)
 
 @Composable
 fun ChatDrawerContent(
@@ -138,15 +146,37 @@ fun ChatDrawerContent(
         initialValue = emptyMap(),
     )
 
+    // Rokka: 昵称锁定到当前会话的助手；锁定时编辑的是锁定的名字
+    val defaultNickname = stringResource(R.string.user_default_name)
+    val lockedNickname = settings.getAssistantOf(current).lockedUserNickname
+    var editingLockedNickname by remember { mutableStateOf(false) }
+    val updateLockedNickname: (String?) -> Unit = { value ->
+        val assistantId = current.assistantId
+        vm.updateSettings { s ->
+            s.copy(
+                assistants = s.assistants.map { a ->
+                    if (a.id == assistantId) a.copy(lockedUserNickname = value) else a
+                }
+            )
+        }
+    }
+
     // 昵称编辑状态
     val nicknameEditState = useEditState<String> { newNickname ->
-        vm.updateSettings {
+        if (editingLockedNickname) {
+            updateLockedNickname(newNickname.ifBlank { defaultNickname })
+        } else vm.updateSettings {
             it.copy(
                 displaySetting = it.displaySetting.copy(
                     userNickname = newNickname
                 )
             )
         }
+    }
+
+    val openNicknameEditor = {
+        editingLockedNickname = lockedNickname != null
+        nicknameEditState.open(lockedNickname ?: settings.displaySetting.userNickname)
     }
 
     // 移动对话状态
@@ -181,6 +211,8 @@ fun ChatDrawerContent(
             )
 
             // 用户头像和昵称自定义区域
+            val globalNickname = settings.displaySetting.userNickname.ifBlank { defaultNickname }
+            val nickname = lockedNickname ?: globalNickname // Rokka
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -189,7 +221,7 @@ fun ChatDrawerContent(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 UIAvatar(
-                    name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                    name = nickname,
                     value = settings.displaySetting.userAvatar,
                     onUpdate = { newAvatar ->
                         vm.updateSettings {
@@ -212,12 +244,12 @@ fun ChatDrawerContent(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                            text = nickname,
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.clickable {
-                                nicknameEditState.open(settings.displaySetting.userNickname)
+                                openNicknameEditor()
                             }
                         )
 
@@ -226,10 +258,39 @@ fun ChatDrawerContent(
                             contentDescription = stringResource(R.string.edit),
                             modifier = Modifier
                                 .onClick {
-                                    nicknameEditState.open(settings.displaySetting.userNickname)
+                                    openNicknameEditor()
                                 }
                                 .size(LocalTextStyle.current.fontSize.toDp())
                         )
+
+                        // Rokka: 锁定后助手使用自己的昵称，其余助手用全局昵称。
+                        // 32dp 圆形点击区域推到行尾，和下方搜索入口的图标在同一竖列
+                        val locked = lockedNickname != null
+                        Spacer(Modifier.weight(1f))
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .onClick {
+                                    if (locked) {
+                                        updateLockedNickname(null)
+                                        toaster.show(context.getString(R.string.chat_page_nickname_unlocked, globalNickname))
+                                    } else {
+                                        updateLockedNickname(globalNickname)
+                                        toaster.show(context.getString(R.string.chat_page_nickname_locked, globalNickname))
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (locked) HugeIcons.LockKeyhole else HugeIcons.LockKeyholeOpen,
+                                tint = if (locked) NicknameLockedTint else LocalContentColor.current,
+                                contentDescription = stringResource(
+                                    if (locked) R.string.chat_page_nickname_unlock else R.string.chat_page_nickname_lock
+                                ),
+                                modifier = Modifier.size(LocalTextStyle.current.fontSize.toDp())
+                            )
+                        }
                     }
                     Greeting(
                         style = MaterialTheme.typography.labelMedium,

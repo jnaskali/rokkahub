@@ -56,6 +56,8 @@ data class Assistant(
     val allowConversationSystemPrompt: Boolean = false, // 允许对话单独重写 system prompt
     // Rokka: workflows that run a prompt for this assistant on a trigger
     val workflows: List<Workflow> = emptyList(),
+    // Rokka: nickname that replaces the global one in this assistant's chats; null = not locked
+    val lockedUserNickname: String? = null,
 )
 
 @Serializable

@@ -265,6 +265,11 @@
   <string name="chat_page_dismiss_error">Dismiss error</string>
   <string name="chat_page_edit_nickname">Edit Nickname</string>
   <string name="chat_page_edit_title">Edit title</string>
+  <!-- Rokka: per-assistant nickname lock -->
+  <string name="chat_page_nickname_locked">User name %1$s locked on this assistant</string>
+  <string name="chat_page_nickname_unlocked">User name unlocked, using %1$s again</string>
+  <string name="chat_page_nickname_lock">Lock nickname on this assistant</string>
+  <string name="chat_page_nickname_unlock">Unlock nickname</string>
   <string name="chat_page_edit_title_warning">Please chat first before editing the title</string>
   <string name="chat_page_export_format">Export Format</string>
   <string name="chat_page_export_image">Export as Image</string>
