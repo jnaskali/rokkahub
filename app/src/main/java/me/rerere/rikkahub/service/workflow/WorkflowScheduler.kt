@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.rerere.rikkahub.data.model.Assistant
 import me.rerere.rikkahub.data.model.Workflow
+import me.rerere.rikkahub.data.model.WorkflowTrigger
 import java.time.ZonedDateTime
 import kotlin.uuid.Uuid
 
@@ -25,6 +26,9 @@ import kotlin.uuid.Uuid
  *
  * WorkManager keeps the jobs across reboots, so there is nothing to restore on boot. They run
  * without being expedited to stay cheap; the trade-off is that runs are not exact.
+ *
+ * Each job is tagged with the trigger it was scheduled for. A pending job whose trigger is unchanged is left
+ * alone, even once its time has passed: it is due, and replacing it would drop the run.
  */
 class WorkflowScheduler(private val context: Context) {
     companion object {
@@ -32,6 +36,7 @@ class WorkflowScheduler(private val context: Context) {
         private const val WORK_TAG = "workflow"
         private const val TIME_WORK_NAME_PREFIX = "workflow-time:"
         private const val GEOFENCE_WORK_NAME_PREFIX = "workflow-place:"
+        private const val TRIGGER_TAG_PREFIX = "workflow-trigger:"
         private const val KEY_ASSISTANT_ID = "assistant_id"
         private const val KEY_WORKFLOW_ID = "workflow_id"
         private const val KEY_SCHEDULED_AT = "scheduled_at"
@@ -51,13 +56,30 @@ class WorkflowScheduler(private val context: Context) {
             }
             return Target(assistantId, workflowId, inputData.getLong(KEY_SCHEDULED_AT, 0L))
         }
+
+        /** On every time-based job: the trigger it was scheduled for. */
+        fun triggerTag(trigger: WorkflowTrigger) = "$TRIGGER_TAG_PREFIX$trigger"
+
+        /** Waiting for its time or for the job ahead of it in the chain. */
+        fun isPending(state: WorkInfo.State) =
+            state == WorkInfo.State.ENQUEUED || state == WorkInfo.State.BLOCKED
+
+        /**
+         * Whether the jobs of a workflow are all set for [trigger]: one is running, or a pending one was scheduled
+         * for it. That pending job either waits for the same slot that would be computed now, or its time has
+         * passed and it is about to start; in both cases enqueuing a new job would only cancel it.
+         */
+        fun isScheduled(infos: List<WorkInfo>, trigger: WorkflowTrigger): Boolean = infos.any {
+            it.state == WorkInfo.State.RUNNING || (isPending(it.state) && triggerTag(trigger) in it.tags)
+        }
     }
 
     private val workManager: WorkManager get() = WorkManager.getInstance(context)
 
     /**
-     * Replaces the pending jobs of [workflows] and cancels time-based jobs that no longer belong to an enabled workflow.
-     * A job that is running is left alone: it reschedules itself when it records its last run time.
+     * Brings the jobs of [workflows] in line with their triggers and cancels time-based jobs that no longer belong
+     * to an enabled workflow with an unchanged trigger. A running job is left alone: it queues its own successor
+     * through [scheduleNextRun].
      */
     suspend fun applyTimeBased(workflows: List<Pair<Assistant, Workflow>>, now: ZonedDateTime) {
         val nowMillis = now.toInstant().toEpochMilli()
@@ -67,22 +89,43 @@ class WorkflowScheduler(private val context: Context) {
             val next = WorkflowSchedule.nextRunAt(workflow.trigger, now, workflow.lastRunAt) ?: return@forEach
             val name = timeWorkName(assistant.id, workflow.id)
             wantedNames += name
-            val running = infos(workManager.getWorkInfosForUniqueWork(name))
-                .any { it.state == WorkInfo.State.RUNNING }
-            if (running) return@forEach
+            // This runs at every process start, which WorkManager starting a due job is a common cause of
+            if (isScheduled(infos(workManager.getWorkInfosForUniqueWork(name)), workflow.trigger)) return@forEach
             workManager.enqueueUniqueWork(
                 name,
                 ExistingWorkPolicy.REPLACE,
-                buildRequest(assistant.id, workflow.id, scheduledAt = next, delayMillis = next - nowMillis, tag = name),
+                buildRequest(assistant.id, workflow.id, next, next - nowMillis, name, triggerTag(workflow.trigger)),
             )
         }
 
         // Geofence jobs share the tag but are enqueued by the receiver, so only touch the time-based ones
         val stale = infos(workManager.getWorkInfosByTag(WORK_TAG)).filter { info ->
-            info.state == WorkInfo.State.ENQUEUED &&
+            isPending(info.state) &&
                 info.tags.any { it.startsWith(TIME_WORK_NAME_PREFIX) && it !in wantedNames }
         }
         stale.forEach { workManager.cancelWorkById(it.id) }
+    }
+
+    /**
+     * Queues the next run of [workflow] after the job that calls this, which [WorkflowWorker] does as its last step.
+     * That job is still running, so the new one is appended to it: WorkManager would cancel a replacement, and it
+     * counts the new job's delay from the moment the running one ends.
+     */
+    suspend fun scheduleNextRun(assistantId: Uuid, workflow: Workflow, now: ZonedDateTime) {
+        val next = WorkflowSchedule.nextRunAt(workflow.trigger, now, workflow.lastRunAt) ?: return
+        val name = timeWorkName(assistantId, workflow.id)
+        workManager.enqueueUniqueWork(
+            name,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            buildRequest(
+                assistantId,
+                workflow.id,
+                next,
+                next - now.toInstant().toEpochMilli(),
+                name,
+                triggerTag(workflow.trigger)
+            ),
+        )
     }
 
     /** WorkManager answers through ListenableFuture; block for it off the main thread. */
@@ -99,7 +142,7 @@ class WorkflowScheduler(private val context: Context) {
                 workflowId,
                 scheduledAt = 0L,
                 delayMillis = 0L,
-                tag = geofenceWorkName(assistantId, workflowId)
+                geofenceWorkName(assistantId, workflowId)
             ),
         )
     }
@@ -109,13 +152,13 @@ class WorkflowScheduler(private val context: Context) {
         workflowId: Uuid,
         scheduledAt: Long,
         delayMillis: Long,
-        tag: String,
+        vararg tags: String,
     ) = OneTimeWorkRequestBuilder<WorkflowWorker>()
         .setInputData(inputData(assistantId, workflowId, scheduledAt))
         .setInitialDelay(delayMillis.coerceAtLeast(0L), java.util.concurrent.TimeUnit.MILLISECONDS)
         .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
         .addTag(WORK_TAG)
-        .addTag(tag)
+        .apply { tags.forEach(::addTag) }
         .build()
 
     private fun inputData(assistantId: Uuid, workflowId: Uuid, scheduledAt: Long): Data = workDataOf(

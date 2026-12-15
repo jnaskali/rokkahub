@@ -36,6 +36,8 @@ class WorkflowWorker(
             runCatching { setForeground(foregroundInfo()) }
                 .onFailure { Log.w(TAG, "Running without foreground", it) }
             workflowManager.runFromWorker(target.assistantId, target.workflowId, target.scheduledAt)
+            // Last, while this job is still running: the next one queues up behind it instead of replacing it
+            workflowManager.scheduleNextRun(target.assistantId, target.workflowId)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

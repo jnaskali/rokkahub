@@ -126,6 +126,16 @@ class WorkflowManager(
         run(assistantId, workflow, startedAt = now, notify = true)
     }
 
+    /**
+     * Queues the next run after the job [WorkflowWorker] is finishing, whether it ran or was skipped. Nothing else
+     * does it: [apply] leaves a running job alone, and the job has ended by the time anything would apply again.
+     */
+    suspend fun scheduleNextRun(assistantId: Uuid, workflowId: Uuid) {
+        val workflow = findWorkflow(assistantId, workflowId) ?: return
+        if (!workflow.enabled || !WorkflowSchedule.isTimeBased(workflow.trigger)) return
+        scheduler.scheduleNextRun(assistantId, workflow, ZonedDateTime.now())
+    }
+
     /** "Run now" from the editor: the same run as a trigger would start, whether or not the workflow is enabled. */
     override fun runNow(assistantId: Uuid, workflowId: Uuid) {
         appScope.launch {
