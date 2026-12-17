@@ -2193,4 +2193,7 @@
   <string name="stats_page_unknown_provider">Неизвестный провайдер</string>
   <string name="stats_page_unpriced_tokens">%1$d%% токенов за этот период относятся к моделям без указанной цены и не учитываются</string>
   <string name="stats_page_no_cost">Нет расходов за этот период</string>
+  <string name="assistant_page_export_tavern_card">Экспортировать карточку персонажа</string>
+  <string name="assistant_page_export_tavern_card_desc">Сохраняет %s в виде карточки персонажа SillyTavern: аватар с именем, приветствиями и промптом.</string>
+  <string name="assistant_page_export_tavern_card_failed">Не удалось экспортировать карточку персонажа</string>
 </resources>

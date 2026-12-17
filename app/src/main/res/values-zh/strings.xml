@@ -2193,4 +2193,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="stats_page_unknown_provider">未知提供商</string>
   <string name="stats_page_unpriced_tokens">此时间段内 %1$d%% 的 Token 属于未定价的模型，不计入统计</string>
   <string name="stats_page_no_cost">该时段无费用</string>
+  <string name="assistant_page_export_tavern_card">导出角色卡</string>
+  <string name="assistant_page_export_tavern_card_desc">将 %s 保存为 SillyTavern 角色卡：包含头像、名称、开场白和提示词。</string>
+  <string name="assistant_page_export_tavern_card_failed">导出角色卡失败</string>
 </resources>

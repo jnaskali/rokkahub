@@ -81,13 +81,14 @@ Additions and changes on top of upstream RikkaHub, grouped by theme.
 
 ### Agentic
 
-- ⌨️ **Commands whitelist** (in testing) — Allow list for shell commands that can run without confirmation, configured under Tool Approval in workspace settings or via "Always allow this command" on a pending approval.
+- ⌨️ **Commands whitelist** — Allow list for shell commands that can run without confirmation, configured under Tool Approval in workspace settings or via "Always allow this command" on a pending approval.
 - 🔁 **Workflows** — Run automated prompts at set times or when entering/leaving a location (configured under Settings → Workflows or on an assistant), with audible notifications for results. Turn on the Workflows local tool on the assistant to let the AI create, edit, delete or run them for you, with confirmation on each change. Runs start within about a quarter of an hour of the scheduled time; turn on "Use precise time" in the workflow editor to run at the exact minute instead (off by default, uses more battery).
 - 🧠 **Delete and reset memory** — A button at the bottom of Manage Memory deletes every memory of the store, allowing you to have Dreaming read all your chats again.
 
 ### Storytelling
 
 - 💌 **SillyTavern cards with multiple greetings** — Importing a SillyTavern character card picks up all of its greetings, so a new chat can switch between them like regenerated replies, and you can edit, reorder or add greetings on the assistant's prompt page. Example dialogue and extra instructions are folded into the system prompt, the card image becomes the avatar, and V1 cards work too.
+- 💌 **SillyTavern character card export** — Open an assistant's menu on the assistant page and choose "Export character card" to save or share it as a character card PNG, with its avatar, greetings and prompt. A card you imported keeps its fields; any other assistant is exported with its whole prompt as the description.
 - 📖 **Lorebook AutoSuggestions** — The wand button in the Edit Lorebook screen sends a chat's history and the lorebook's current entries to an AI model you pick, then lists the entries it suggests adding or updating. Review, edit and import them one by one or all at once.
 - 🔐 **Per-assistant nicknames** — Tap the open lock next to your name in the chat drawer to use a different nickname with that assistant; other assistants keep your usual one. While locked, the pen edits the locked name.
 
@@ -118,7 +119,7 @@ Everything upstream RikkaHub offers is included:
 - 🧠 File-based memory
 - 📝 AI Translation
 - 🌐 Custom HTTP request headers and request bodies
-- 💌 SillyTavern character card import (with multiple greetings support)
+- 💌 SillyTavern character card import (with multiple greetings support) and export to PNG
 
 ## 🛠️ Development
 

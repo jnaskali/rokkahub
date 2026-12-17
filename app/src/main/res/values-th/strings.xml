@@ -2191,4 +2191,7 @@
   <string name="stats_page_unknown_provider">ผู้ให้บริการที่ไม่รู้จัก</string>
   <string name="stats_page_unpriced_tokens">%1$d%% ของ Token ในช่วงเวลานี้เป็นของโมเดลที่ไม่มีราคา และไม่ถูกนับ</string>
   <string name="stats_page_no_cost">ไม่มีค่าใช้จ่ายในช่วงเวลานี้</string>
+  <string name="assistant_page_export_tavern_card">ส่งออกการ์ดตัวละคร</string>
+  <string name="assistant_page_export_tavern_card_desc">บันทึก %s เป็นการ์ดตัวละคร SillyTavern: อวตารพร้อมชื่อ คำทักทาย และพรอมต์</string>
+  <string name="assistant_page_export_tavern_card_failed">การส่งออกการ์ดตัวละครล้มเหลว</string>
 </resources>

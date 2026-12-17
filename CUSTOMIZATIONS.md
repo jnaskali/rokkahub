@@ -85,6 +85,22 @@ Keep this list up to date whenever the fork diverges from upstream.
   `TavernCardFields.kt` (same package) also folds the card's example dialogue and post-history/depth
   instructions into the system prompt, and `AssistantImporter.kt` accepts V1 cards (flat JSON without
   a `spec`, detected by shape) and uses the card image as the assistant's avatar.
+- **SillyTavern Character Card Export** (downstream feature): "Export character card", the first entry of
+  an assistant's item menu on the assistant page (`AssistantPage.kt`, one `// Rokka` action and one
+  line each for the handler and the sheet), saves or shares the assistant as a character card PNG.
+  `TavernCardExporter.kt` (`ui/pages/assistant/detail/`) writes a `chara_card_v2` card: `name`,
+  `first_mes` (the first assistant preset message), `alternate_greetings`, and the system prompt. A
+  prompt with the layout the importer writes is split back into `system_prompt`, `description`,
+  `personality`, `scenario`, `mes_example` and `post_history_instructions`
+  (`splitCardPrompt` in `TavernCardFields.kt`), so an imported card exports with its fields intact;
+  any other prompt goes entirely into `description`. `utils/PngCharacterCard.kt` inserts the JSON as
+  base64 into a `tEXt` chunk with the keyword `chara` (no `ccv3` chunk), the chunk
+  `ImageUtils.getTavernCharacterMeta` reads. The image is the assistant's avatar when it is a local
+  `file:`/`content:` image, scaled down to 1024 px; otherwise (`Avatar.Dummy`, an emoji or a remote
+  URL) a 512 px violet square with the assistant's initial is drawn instead. The sheet and the file
+  writing live in `TavernCardExport.kt` (same package). Left out on purpose: lorebooks
+  (`character_book`), preset messages with the user role, and anything else a card has no field for.
+  Tests: `TavernCardExporterTest`, `PngCharacterCardTest`.
 - **Token cost** (downstream feature): `Model.inputPrice` / `cachedInputPrice` / `outputPrice` are an
   optional price in USD per 1M tokens, edited under the model's context length by
   `ModelTokenPriceEditor` (`ui/pages/setting/`). `data/ai/TokenCost.kt` turns a `TokenUsage` into a

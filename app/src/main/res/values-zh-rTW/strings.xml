@@ -2191,4 +2191,7 @@
   <string name="stats_page_unknown_provider">未知的供應商</string>
   <string name="stats_page_unpriced_tokens">此期間內有 %1$d%% 的 Token 屬於未設定價格的模型，不列入計算</string>
   <string name="stats_page_no_cost">此期間無費用</string>
+  <string name="assistant_page_export_tavern_card">匯出角色卡</string>
+  <string name="assistant_page_export_tavern_card_desc">將 %s 儲存為 SillyTavern 角色卡：包含頭像、名稱、問候語和提示詞。</string>
+  <string name="assistant_page_export_tavern_card_failed">匯出角色卡失敗</string>
 </resources>

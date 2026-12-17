@@ -2202,4 +2202,7 @@
   <string name="stats_page_unknown_provider">Unknown provider</string>
   <string name="stats_page_unpriced_tokens">%1$d%% of the tokens in this period belong to models without a price and are not counted</string>
   <string name="stats_page_no_cost">No cost in this period</string>
+  <string name="assistant_page_export_tavern_card">Export character card</string>
+  <string name="assistant_page_export_tavern_card_desc">Saves %s as a SillyTavern character card: the avatar with the name, greetings and prompt.</string>
+  <string name="assistant_page_export_tavern_card_failed">Exporting the character card failed</string>
 </resources>

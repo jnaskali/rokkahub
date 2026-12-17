@@ -2191,4 +2191,7 @@
   <string name="stats_page_unknown_provider">Unbekannter Anbieter</string>
   <string name="stats_page_unpriced_tokens">%1$d%% der Tokens in diesem Zeitraum gehören zu Modellen ohne Preis und werden nicht mitgezählt</string>
   <string name="stats_page_no_cost">Keine Kosten in diesem Zeitraum</string>
+  <string name="assistant_page_export_tavern_card">Charakterkarte exportieren</string>
+  <string name="assistant_page_export_tavern_card_desc">Speichert %s als SillyTavern-Charakterkarte: den Avatar mit Name, Begrüßungen und Prompt.</string>
+  <string name="assistant_page_export_tavern_card_failed">Export der Charakterkarte fehlgeschlagen</string>
 </resources>

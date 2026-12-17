@@ -2191,4 +2191,7 @@
   <string name="stats_page_unknown_provider">مزوّد غير معروف</string>
   <string name="stats_page_unpriced_tokens">%1$d%% من الـ Tokens في هذه الفترة تعود إلى نماذج بلا سعر ولا يتم احتسابها</string>
   <string name="stats_page_no_cost">لا توجد تكلفة في هذه الفترة</string>
+  <string name="assistant_page_export_tavern_card">تصدير بطاقة الشخصية</string>
+  <string name="assistant_page_export_tavern_card_desc">يحفظ %s كبطاقة شخصية في SillyTavern: الصورة الرمزية مع الاسم والتحيات والمطالبة.</string>
+  <string name="assistant_page_export_tavern_card_failed">فشل تصدير بطاقة الشخصية</string>
 </resources>

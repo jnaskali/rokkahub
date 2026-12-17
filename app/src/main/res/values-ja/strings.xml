@@ -2193,4 +2193,7 @@ mDNSアドレス: .localホスト名を使用し、IPを知らなくても同じ
   <string name="stats_page_unknown_provider">不明なプロバイダー</string>
   <string name="stats_page_unpriced_tokens">この期間のトークンの%1$d%%は、価格が設定されていないモデルのものであるため、集計に含まれません</string>
   <string name="stats_page_no_cost">この期間のコストはありません</string>
+  <string name="assistant_page_export_tavern_card">キャラクターカードをエクスポート</string>
+  <string name="assistant_page_export_tavern_card_desc">%s をSillyTavernキャラクターカード（名前・挨拶・プロンプトを含むアバター）として保存します。</string>
+  <string name="assistant_page_export_tavern_card_failed">キャラクターカードのエクスポートに失敗しました</string>
 </resources>

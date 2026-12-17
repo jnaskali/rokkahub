@@ -5,6 +5,7 @@ import me.rerere.hugeicons.stroke.Copy01
 import me.rerere.hugeicons.stroke.Add01
 import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Delete01
+import me.rerere.hugeicons.stroke.ImageDownload // Rokka
 import me.rerere.hugeicons.stroke.Cancel01
 import me.rerere.hugeicons.stroke.Tick01
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +79,7 @@ import me.rerere.rikkahub.ui.hooks.EditStateContent
 import me.rerere.rikkahub.ui.hooks.heroAnimation
 import me.rerere.rikkahub.ui.hooks.useEditState
 import me.rerere.rikkahub.ui.pages.assistant.detail.AssistantImporter
+import me.rerere.rikkahub.ui.pages.assistant.detail.TavernCardExportSheet // Rokka
 import me.rerere.rikkahub.ui.theme.CustomColors
 import me.rerere.ui.components.RikkaConfirmDialog
 import org.koin.androidx.compose.koinViewModel
@@ -103,6 +105,8 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
     // 待复制的助手(仅在有独立记忆时需要询问是否一并复制)
     var cloneTarget by remember { mutableStateOf<Assistant?>(null) }
     var cloneWithMemories by remember { mutableStateOf(false) }
+    // Rokka: the assistant whose character card is being exported
+    var cardExportTarget by remember { mutableStateOf<Assistant?>(null) }
 
     // 根据搜索关键词和选中的标签过滤助手
     val filteredAssistants = remember(settings.assistants, selectedTagIds, searchQuery) {
@@ -231,6 +235,9 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
                             onDelete = {
                                 deleteTarget = assistant
                             },
+                            onExportCard = { // Rokka
+                                cardExportTarget = assistant
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .animateItem()
@@ -243,6 +250,14 @@ fun AssistantPage(vm: AssistantVM = koinViewModel()) {
     }
 
     AssistantCreationSheet(createState)
+
+    // Rokka
+    cardExportTarget?.let { assistant ->
+        TavernCardExportSheet(
+            assistant = assistant,
+            onDismiss = { cardExportTarget = null },
+        )
+    }
 
     RikkaConfirmDialog(
         show = deleteTarget != null,
@@ -420,6 +435,7 @@ private fun AssistantItem(
     onEdit: () -> Unit,
     onCopy: () -> Unit,
     onDelete: () -> Unit,
+    onExportCard: () -> Unit, // Rokka
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -494,6 +510,12 @@ private fun AssistantItem(
 
             ItemActionMenu(
                 actions = listOf(
+                    // Rokka: first, where upstream's appends to the list don't reach
+                    ItemAction(
+                        text = stringResource(R.string.assistant_page_export_tavern_card),
+                        icon = HugeIcons.ImageDownload,
+                        onClick = onExportCard,
+                    ),
                     ItemAction(
                         text = stringResource(R.string.assistant_page_clone),
                         icon = HugeIcons.Copy01,
