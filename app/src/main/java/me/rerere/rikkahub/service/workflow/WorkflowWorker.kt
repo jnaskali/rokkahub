@@ -20,7 +20,8 @@ const val WORKFLOW_NOTIFICATION_CHANNEL_ID = "workflows"
 private const val NOTIFICATION_ID = 2003
 
 /**
- * Runs one workflow. Created by WorkManager, so it is constructed through the Koin worker factory.
+ * Runs one workflow that its alarm handed over. Created by WorkManager, so it is constructed through the Koin worker
+ * factory.
  *
  * It stays in the foreground while the reply is generated, which keeps the process alive and lifts the background
  * restriction on starting a foreground service. When that isn't allowed the run goes ahead without it.
@@ -36,8 +37,6 @@ class WorkflowWorker(
             runCatching { setForeground(foregroundInfo()) }
                 .onFailure { Log.w(TAG, "Running without foreground", it) }
             workflowManager.runFromWorker(target.assistantId, target.workflowId, target.scheduledAt)
-            // Last, while this job is still running: the next one queues up behind it instead of replacing it
-            workflowManager.scheduleNextRun(target.assistantId, target.workflowId)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -46,6 +45,9 @@ class WorkflowWorker(
         }
         return Result.success()
     }
+
+    /** Expedited work shows a notification on its own below Android 12, where it runs as a foreground service. */
+    override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo()
 
     private fun foregroundInfo(): ForegroundInfo {
         val channelId = WORKFLOW_NOTIFICATION_CHANNEL_ID

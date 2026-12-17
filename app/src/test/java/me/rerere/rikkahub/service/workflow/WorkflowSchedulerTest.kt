@@ -1,64 +1,44 @@
 package me.rerere.rikkahub.service.workflow
 
-import androidx.work.WorkInfo
 import me.rerere.rikkahub.data.model.WorkflowTrigger
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.UUID
 
 class WorkflowSchedulerTest {
     private val daily = WorkflowTrigger.Scheduled("08:00")
     private val later = WorkflowTrigger.Scheduled("09:00")
 
-    private fun job(state: WorkInfo.State, vararg tags: String) =
-        WorkInfo(UUID.randomUUID(), state, tags.toSet())
+    private val dueAt = 1_000_000L
+    private fun registered(
+        trigger: WorkflowTrigger = daily,
+        precise: Boolean = false,
+        at: Long = dueAt,
+    ) = WorkflowRegisteredAlarm(WorkflowScheduler.triggerTag(trigger), precise, at)
 
-    private val name = "workflow-time:assistant:workflow"
+    private val grace = WorkflowSchedule.LATE_THRESHOLD_MS
 
     @Test
-    fun `a pending job for the same trigger is kept even once it is due`() {
-        val infos = listOf(
-            job(WorkInfo.State.SUCCEEDED, name),
-            job(WorkInfo.State.ENQUEUED, name, WorkflowScheduler.triggerTag(daily)),
-        )
-
-        assertTrue(WorkflowScheduler.isScheduled(infos, daily))
+    fun `an alarm for the same trigger is kept even once it is due`() {
+        assertTrue(WorkflowScheduler.isKept(registered(), daily, precise = false, nowMillis = dueAt - 1))
+        // Still firing, or batched a little late
+        assertTrue(WorkflowScheduler.isKept(registered(), daily, precise = false, nowMillis = dueAt + 10 * 60_000L))
+        assertTrue(WorkflowScheduler.isKept(registered(), daily, precise = false, nowMillis = dueAt + grace - 1))
     }
 
     @Test
-    fun `a pending job for another trigger, or without one, is replaced`() {
-        assertFalse(
-            WorkflowScheduler.isScheduled(
-                listOf(job(WorkInfo.State.ENQUEUED, name, WorkflowScheduler.triggerTag(later))),
-                daily
-            )
-        )
-        assertFalse(WorkflowScheduler.isScheduled(listOf(job(WorkInfo.State.ENQUEUED, name)), daily))
+    fun `an alarm for another trigger, kind, or nothing at all is replaced`() {
+        assertFalse(WorkflowScheduler.isKept(registered(trigger = later), daily, precise = false, nowMillis = 0L))
+        assertFalse(WorkflowScheduler.isKept(registered(precise = true), daily, precise = false, nowMillis = 0L))
+        assertFalse(WorkflowScheduler.isKept(registered(), daily, precise = true, nowMillis = 0L))
+        assertFalse(WorkflowScheduler.isKept(null, daily, precise = false, nowMillis = 0L))
     }
 
     @Test
-    fun `finished jobs are no schedule`() {
-        assertFalse(
-            WorkflowScheduler.isScheduled(
-                listOf(job(WorkInfo.State.SUCCEEDED, name, WorkflowScheduler.triggerTag(daily))),
-                daily
-            )
-        )
-    }
-
-    @Test
-    fun `a running job is left alone`() {
-        assertTrue(WorkflowScheduler.isScheduled(listOf(job(WorkInfo.State.RUNNING, name)), daily))
-    }
-
-    @Test
-    fun `waiting and blocked jobs are pending, running and finished ones are not`() {
-        assertTrue(WorkflowScheduler.isPending(WorkInfo.State.ENQUEUED))
-        assertTrue(WorkflowScheduler.isPending(WorkInfo.State.BLOCKED))
-        listOf(WorkInfo.State.RUNNING, WorkInfo.State.SUCCEEDED, WorkInfo.State.FAILED, WorkInfo.State.CANCELLED)
-            .forEach { assertFalse(it.name, WorkflowScheduler.isPending(it)) }
+    fun `an alarm that never fired is replaced once the wait for it is over`() {
+        // The app was force-stopped, which clears alarms
+        assertFalse(WorkflowScheduler.isKept(registered(), daily, precise = false, nowMillis = dueAt + grace))
+        assertFalse(WorkflowScheduler.isKept(registered(at = 0L), daily, precise = false, nowMillis = grace))
     }
 
     @Test
@@ -66,6 +46,6 @@ class WorkflowSchedulerTest {
         val tags = listOf(daily, later, WorkflowTrigger.Interval(30), WorkflowTrigger.Interval(60))
             .map { WorkflowScheduler.triggerTag(it) }
 
-        assertEquals(tags.size, tags.toSet().size)
+        assertTrue(tags.size == tags.toSet().size)
     }
 }

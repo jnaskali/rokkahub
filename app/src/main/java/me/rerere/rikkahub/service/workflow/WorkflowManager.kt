@@ -56,7 +56,7 @@ interface WorkflowAccess {
 }
 
 /**
- * Keeps WorkManager jobs and proximity alerts in step with the workflows stored on the assistants, and runs them.
+ * Keeps alarms and proximity alerts in step with the workflows stored on the assistants, and runs them.
  *
  * Every run starts a new conversation for the workflow's assistant, without changing the selected assistant.
  */
@@ -81,7 +81,7 @@ class WorkflowManager(
         }
     }
 
-    /** Re-registers proximity alerts, for example after a reboot or once location permission was granted. */
+    /** Re-registers alarms and proximity alerts, for example after a reboot, a time zone change or a location grant. */
     suspend fun refresh() {
         apply(settingsStore.awaitLoaded().workflowSnapshot())
     }
@@ -99,7 +99,7 @@ class WorkflowManager(
         )
     }
 
-    /** Called by [WorkflowWorker]. [scheduledAt] is 0 for runs that weren't due at a set time. */
+    /** Called by [WorkflowWorker], with what the alarm or proximity alert queued. [scheduledAt] is 0 without a set time. */
     suspend fun runFromWorker(assistantId: Uuid, workflowId: Uuid, scheduledAt: Long) {
         val workflow = findWorkflow(assistantId, workflowId) ?: return
         if (!workflow.enabled) return
@@ -127,13 +127,11 @@ class WorkflowManager(
     }
 
     /**
-     * Queues the next run after the job [WorkflowWorker] is finishing, whether it ran or was skipped. Nothing else
-     * does it: [apply] leaves a running job alone, and the job has ended by the time anything would apply again.
+     * Registers the alarm for the slot after the one that fired. Serialised with [apply], which may be cancelling
+     * the very alarm at that moment; the next apply removes it again if the workflow is gone in the meantime.
      */
-    suspend fun scheduleNextRun(assistantId: Uuid, workflowId: Uuid) {
-        val workflow = findWorkflow(assistantId, workflowId) ?: return
-        if (!workflow.enabled || !WorkflowSchedule.isTimeBased(workflow.trigger)) return
-        scheduler.scheduleNextRun(assistantId, workflow, ZonedDateTime.now())
+    suspend fun scheduleAfterAlarm(fired: WorkflowFiredAlarm) = applyMutex.withLock {
+        scheduler.scheduleAfterAlarm(fired)
     }
 
     /** "Run now" from the editor: the same run as a trigger would start, whether or not the workflow is enabled. */

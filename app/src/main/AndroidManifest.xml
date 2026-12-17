@@ -26,6 +26,8 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Rokka: exact alarms for workflows with "Use precise time"; granted by the user in the system settings -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
   <uses-feature
     android:name="android.hardware.camera"
@@ -168,10 +170,18 @@
       android:name=".service.workflow.GeofenceReceiver"
       android:exported="false" />
     <receiver
+      android:name=".service.workflow.WorkflowAlarmReceiver"
+      android:exported="false" />
+    <!-- Rokka: workflow alarms are registered again after these system changes -->
+    <receiver
       android:name=".service.workflow.WorkflowBootReceiver"
       android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
       </intent-filter>
     </receiver>
 

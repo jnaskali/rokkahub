@@ -23,6 +23,8 @@ data class Workflow(
     val enabled: Boolean = true,
     // Time-based triggers: don't run if the device got round to it more than an hour after the scheduled time
     val skipIfLate: Boolean = false,
+    // Time-based triggers: fire at the scheduled minute with an exact alarm instead of within about a quarter hour
+    val precise: Boolean = false,
     val lastRunAt: Long? = null, // epoch millis
 )
 

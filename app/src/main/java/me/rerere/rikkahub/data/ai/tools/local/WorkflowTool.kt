@@ -149,6 +149,14 @@ internal fun buildWorkflowTool(
                         "Whether the geofence trigger fires on entering or leaving the place. Default enter."
                     )
                 })
+                put("precise", buildJsonObject {
+                    put("type", "boolean")
+                    put(
+                        "description",
+                        "For time-based triggers: run at the exact minute with an exact alarm, which uses more battery." +
+                            " Needs the exact-alarm permission, which the user may have to allow. Default false."
+                    )
+                })
                 put("chat_model_id", buildJsonObject {
                     put("type", "string")
                     put(
@@ -192,6 +200,7 @@ internal fun buildWorkflowTool(
                             chatModelId = readModelId(params, settings),
                             enabled = params.bool("enabled") ?: true,
                             skipIfLate = params.bool("skip_if_late") ?: false,
+                            precise = params.bool("precise") ?: false,
                         ),
                     )
                     buildJsonObject {
@@ -225,6 +234,7 @@ internal fun buildWorkflowTool(
                                 workflow.chatModelId
                             },
                             skipIfLate = params.bool("skip_if_late") ?: workflow.skipIfLate,
+                            precise = params.bool("precise") ?: workflow.precise,
                         ),
                     )
                     buildJsonObject {
@@ -443,6 +453,7 @@ private fun workflowPayload(workflow: Workflow, settings: Settings) = buildJsonO
     put("prompt", workflow.prompt)
     put("enabled", workflow.enabled)
     put("skip_if_late", workflow.skipIfLate)
+    put("precise", workflow.precise)
     put("chat_model_id", workflow.chatModelId?.toString())
     workflow.lastRunAt?.let { put("last_run_at", it) }
     put("spent", workflow.isSpent)

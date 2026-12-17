@@ -2010,6 +2010,10 @@
   <string name="workflow_editor_every">Every</string>
   <string name="workflow_editor_skip_if_late">Skip if late</string>
   <string name="workflow_editor_skip_if_late_desc">Don\'t run when the device only gets to it more than an hour after the scheduled time</string>
+  <string name="workflow_editor_precise">Use precise time</string>
+  <string name="workflow_editor_precise_desc">Costs more battery</string>
+  <string name="workflow_editor_precise_denied">Exact alarms are off for the app, so runs stay approximate</string>
+  <string name="workflow_editor_precise_allow">Allow exact alarms</string>
   <string name="workflow_editor_enabled">Enabled</string>
   <string name="workflow_editor_run_now">Run now</string>
   <string name="workflow_editor_place">Place</string>

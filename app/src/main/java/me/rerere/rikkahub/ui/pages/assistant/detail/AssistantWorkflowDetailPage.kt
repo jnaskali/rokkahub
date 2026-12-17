@@ -1,5 +1,7 @@
 package me.rerere.rikkahub.ui.pages.assistant.detail
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -34,6 +36,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.ai.provider.ModelType
@@ -48,6 +51,7 @@ import me.rerere.rikkahub.data.model.Workflow
 import me.rerere.rikkahub.data.model.WorkflowTrigger
 import me.rerere.rikkahub.service.workflow.WorkflowManager
 import me.rerere.rikkahub.service.workflow.WorkflowSchedule
+import me.rerere.rikkahub.service.workflow.WorkflowScheduler
 import me.rerere.rikkahub.ui.components.ai.ModelField
 import me.rerere.rikkahub.ui.components.ai.ModelListSheet
 import me.rerere.rikkahub.ui.components.ai.rememberModelListState
@@ -72,6 +76,7 @@ import java.util.Locale
 import kotlin.reflect.KClass
 import kotlin.uuid.Uuid
 import me.rerere.rikkahub.utils.plus
+import android.provider.Settings as SystemSettings
 
 // Rokka (downstream feature): Workflows
 
@@ -241,6 +246,13 @@ private fun TriggerGroup(
 ) {
     val trigger = workflow.trigger
     val navController = LocalNavController.current
+    val context = LocalContext.current
+    // Checked again whenever the page comes back, such as from the system's alarm settings
+    var exactAllowed by remember { mutableStateOf(WorkflowScheduler.canUseExactAlarms(context)) }
+    LifecycleResumeEffect(Unit) {
+        exactAllowed = WorkflowScheduler.canUseExactAlarms(context)
+        onPauseOrDispose { }
+    }
 
     CardGroup {
         formItem(headlineContent = { Text(stringResource(R.string.workflow_editor_trigger)) }) {
@@ -378,6 +390,31 @@ private fun TriggerGroup(
                 headlineContent = { Text(stringResource(R.string.workflow_editor_skip_if_late)) },
                 supportingContent = { Text(stringResource(R.string.workflow_editor_skip_if_late_desc)) },
             )
+
+            switchItem(
+                checked = workflow.precise,
+                onCheckedChange = { checked -> onSave { it.copy(precise = checked) } },
+                headlineContent = { Text(stringResource(R.string.workflow_editor_precise)) },
+                supportingContent = { Text(stringResource(R.string.workflow_editor_precise_desc)) },
+            )
+            if (workflow.precise && !exactAllowed) {
+                formItem(
+                    supportingContent = { Text(stringResource(R.string.workflow_editor_precise_denied)) },
+                ) {
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    SystemSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.parse("package:${context.packageName}")
+                                )
+                            )
+                        }
+                    }) {
+                        Text(stringResource(R.string.workflow_editor_precise_allow))
+                    }
+                }
+            }
         }
     }
 }

@@ -160,19 +160,31 @@ Keep this list up to date whenever the fork diverges from upstream.
 - **Workflows** (downstream feature): a workflow runs a prompt for an assistant when its trigger fires, in a new
   conversation of that assistant. Model in `data/model/Workflow.kt`: `Workflow` (name, prompt, optional `chatModelId`
   that overrides the assistant's model for this workflow, trigger, `enabled`,
-  `skipIfLate`, `lastRunAt`) is stored in `Assistant.workflows` (no new DataStore key); `WorkflowTrigger` is a sealed
+  `skipIfLate`, `precise`, `lastRunAt`) is stored in `Assistant.workflows` (no new DataStore key); `WorkflowTrigger` is a sealed
   class with `Scheduled` (time plus ISO weekdays, none selected means daily), `Interval` (minutes, 15 minimum),
   `Monthly` (clamped to the last day of short months), `Once` (disabled after it ran) and `Geofence` (a `Place` id
   plus enter or exit). `Place` (name, coordinates, radius) lives in `Settings.places`, a new key in
   `PreferencesStore`/`SettingsFields`. Schedule math is `service/workflow/WorkflowSchedule.kt` (unit tested).
-  Scheduling uses WorkManager, which is a declared dependency that upstream doesn't use: one non-expedited
-  one-time job per time-based workflow, delayed to its next occurrence (`WorkflowScheduler.kt`); jobs survive
-  reboots on their own. Re-applying the schedules (which happens at every process start, often because WorkManager
-  started the process for a due job) only replaces a pending job whose trigger changed, which each job's
-  `workflow-trigger:` tag tells; an unchanged pending job is kept even when its time has passed, since it is the
-  due run. A job queues its own successor with `APPEND_OR_REPLACE` as its last step
-  (`WorkflowManager.scheduleNextRun`), because a running job can't be replaced and nothing re-applies the
-  schedules once it has ended. Unit tested in `WorkflowSchedulerTest`. Geofences use `LocationManager.addProximityAlert`,
+  Scheduling uses AlarmManager, which needs no new permission for the default kind of alarm, and WorkManager (a declared
+  dependency that upstream doesn't use) only to execute runs. `WorkflowScheduler.kt` registers one alarm per
+  time-based workflow: `setAndAllowWhileIdle()` by default (inexact, wakes the device in Doze, no permission) and
+  `setExactAndAllowWhileIdle()` for a workflow with `precise` set while `canScheduleExactAlarms()` is true (new
+  `SCHEDULE_EXACT_ALARM` permission; on Android 13+ it is refused by default and asked for in system settings, until
+  then the workflow falls back to the inexact alarm). The alarm intent carries the workflow ids, the due time, the
+  trigger and the kind of alarm. `WorkflowAlarmReceiver` first registers the alarm for the next slot, counted from
+  the slot that fired so a crash or failed run can't break the chain, then queues an expedited one-time job
+  (`RUN_AS_NON_EXPEDITED_WORK_REQUEST`, network constraint, unique name `workflow-run:<assistant>:<workflow>` with
+  `KEEP` so a run still going on isn't duplicated). The job holds a dataSync foreground notification while it runs.
+  Alarms can't be read back, so the scheduler remembers each one (trigger tag, kind, time) in its own
+  `rokka_workflow_alarms` preferences. Re-applying (at every process start and whenever workflows change) keeps a
+  remembered alarm whose trigger and kind are unchanged until an hour after its time, since it is about to fire or
+  firing; an older one never fired (a force-stop clears alarms) and is registered again for the next occurrence, which
+  skips that slot. `WorkflowBootReceiver` handles `BOOT_COMPLETED` (forgets the remembered alarms first, because the
+  reboot cleared them), `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED` and
+  `SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED` by re-applying. Jobs of the earlier WorkManager-delayed scheduling
+  (`workflow-time` tag) are cancelled on every apply. Unit tested in `WorkflowSchedulerTest` (keep-or-replace rule) and
+  `WorkflowScheduleTest` (next slot after a fired alarm).
+  Geofences use `LocationManager.addProximityAlert`,
   one alert per referenced place, registered by `GeofenceRegistrar.kt` and re-registered after a reboot by
   `WorkflowBootReceiver` (new `RECEIVE_BOOT_COMPLETED`, fine/coarse and background location permissions; the
   background grant is asked for on the Places page). `GeofenceReceiver` queues a job per matching workflow, and
@@ -190,7 +202,7 @@ Keep this list up to date whenever the fork diverges from upstream.
   on top), a "Workflows" row on the assistant page (`AssistantWorkflowsPage.kt`), the editor
   (`AssistantWorkflowDetailPage.kt`) and the place pages; routes `Screen.SettingWorkflows`, `SettingPlaces`,
   `SettingPlaceDetail`, `AssistantWorkflows` and `AssistantWorkflowDetail` in `RouteActivity.kt`. Tools that need
-  approval can't be answered during a run. Runs are approximate by design; strings are English only.
+  approval can't be answered during a run. Runs are approximate by default; the editor's "Use precise time" switch (off by default) makes a time-based workflow use an exact alarm, with a button to the system screen when the app isn't allowed exact alarms. Strings are English only.
   The assistant can manage its own workflows through the `workflow` local tool (`data/ai/tools/local/WorkflowTool.kt`,
   new option `LocalToolOption.Workflow`, off by default; the toggle is in a second "Rokka" group at the bottom of the
   Local Tools page where fork-specific tools go). One tool with `action` `list`/`create`/`update`/`delete`/`run`,
