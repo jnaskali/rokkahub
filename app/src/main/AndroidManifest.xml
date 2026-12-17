@@ -149,10 +149,10 @@
       android:name=".service.WebServerService"
       android:exported="true"
       android:foregroundServiceType="specialUse">
-      <!-- Rokka: expose start/stop actions to external automation apps such as Tasker. -->
+      <!-- Rokka: expose start/stop actions to external automation apps such as Tasker (RokkaWebServerActions.kt). -->
       <intent-filter>
-        <action android:name="me.rerere.rikkahub.action.WEB_SERVER_START" />
-        <action android:name="me.rerere.rikkahub.action.WEB_SERVER_STOP" />
+        <action android:name="fi.naskali.rokkahub.action.WEB_SERVER_START" />
+        <action android:name="fi.naskali.rokkahub.action.WEB_SERVER_STOP" />
       </intent-filter>
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

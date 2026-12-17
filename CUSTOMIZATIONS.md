@@ -248,8 +248,16 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`PlaceholderTransformer.kt`, the request's assistant). The IM-mode home search bar and the profile page have no
   assistant context and keep showing the global name, without a lock icon. Strings are English only.
 - **Exported `WebServerService`** (downstream): `WebServerService` in `app/src/main/AndroidManifest.xml` is
-  `android:exported="true"` with an `<intent-filter>` for `me.rerere.rikkahub.action.WEB_SERVER_START` and
-  `me.rerere.rikkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.
+  `android:exported="true"` with an `<intent-filter>` for `fi.naskali.rokkahub.action.WEB_SERVER_START` and
+  `fi.naskali.rokkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.
+  The actions are under the fork's application ID so they can't resolve to upstream's app; Tasker users can also
+  target the package `fi.naskali.rokkahub` explicitly. The names and the mapping to the service's own actions are in
+  `service/RokkaWebServerActions.kt`; `WebServerService.onStartCommand` lists them next to its own actions, and a stop that
+  arrives while the server is off ends the service itself, since no state observer exists to do so.
+  `START` without extras uses the port and localhost-only values saved in the web server settings; send no extras from
+  Tasker. The in-app callers still pass `port` and `localhost_only` themselves. Start it with `startForegroundService`.
+  Unlike the settings page, an external `START` does not switch the web server setting on, so the server is not
+  restarted after a reboot until it is started in the app.
 - **Upstream database migrations run one version later** (merge mechanics, 2026-12): the fork's first schema change took
   34 → 35, the number upstream's next step uses, so upstream's steps from 34 on are shifted by one here ("Database
   changes" below has the numbering). Upstream's migration files stay byte-identical to upstream:

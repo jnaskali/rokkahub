@@ -42,10 +42,27 @@ class WebServerService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Rokka: accept the fork's exported action names too (RokkaWebServerActions)
         when (intent?.action) {
-            ACTION_START -> {
+            RokkaWebServerActions.ACTION_START, ACTION_START -> { // Rokka: the fork's exported action name
                 val port = intent.getIntExtra(EXTRA_PORT, 8080)
                 val localhostOnly = intent.getBooleanExtra(EXTRA_LOCALHOST_ONLY, false)
+                // Rokka: without extras (e.g. from Tasker) start with the saved settings, like the settings page does
+                if (!intent.hasExtra(EXTRA_PORT) && !intent.hasExtra(EXTRA_LOCALHOST_ONLY)) {
+                    if (!startForegroundCompat()) {
+                        stopSelf()
+                        return START_NOT_STICKY
+                    }
+                    serviceScope.launch {
+                        val settings = settingsStore.awaitLoaded()
+                        startObservingState()
+                        webServerManager.start(
+                            port = settings.webServerPort,
+                            localhostOnly = settings.webServerLocalhostOnly
+                        )
+                    }
+                    return START_NOT_STICKY
+                }
                 if (!startForegroundCompat()) {
                     stopSelf()
                     return START_NOT_STICKY
@@ -54,12 +71,14 @@ class WebServerService : Service() {
                 webServerManager.start(port = port, localhostOnly = localhostOnly)
             }
 
-            ACTION_STOP -> {
+            RokkaWebServerActions.ACTION_STOP, ACTION_STOP -> {
                 webServerManager.stop()
                 serviceScope.launch {
                     settingsStore.update { it.copy(webServerEnabled = false) }
                 }
                 // 不立即 stopSelf，等状态流检测到停止后再结束
+                // Rokka: without an observer (server never started in this instance) nothing else would end the service
+                if (stateObserverJob == null) stopSelf()
             }
 
             null -> {
