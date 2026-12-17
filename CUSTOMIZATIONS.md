@@ -40,6 +40,11 @@ Keep this list up to date whenever the fork diverges from upstream.
   and the hard-coded AiHubMix `APP-Code` and OpenRouter `X-Title`/`HTTP-Referer` headers are gone
   from `ai` and `mediagen`. The default TTS preset is OpenAI instead of AiHubMix and the SiliconFlow
   preset no longer links to a referral URL. Providers that users already configured are kept.
+  Upstream keeps adding reseller presets (after 3.4.0: the built-in and recommended "砂糖酒馆" preset
+  with its affiliate sign-up link); on merge they are dropped with the rest of the block, so
+  `DefaultProviders.kt` resolves to the fork's side and `RecommendedProviders.kt` stays deleted. The
+  preset's icon (`assets/icons/shatang.png`) and its `AIIconMatcher` pattern are kept like the other
+  sponsors' icons: they only render for a provider the user has configured themselves.
 - **OpenRouter attribution is a setting** (downstream): `NetworkSetting.openRouterAppTitle` /
   `openRouterAppUrl` (defaults `RikkaHub` / `https://rikka-ai.com`) are applied to `openrouter.ai`
   requests only by `data/remote/OpenRouterAttributionInterceptor.kt` and edited under Settings →
