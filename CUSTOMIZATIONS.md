@@ -254,7 +254,7 @@ Keep this list up to date whenever the fork diverges from upstream.
   exact rule. Strings are English only.
 - **Hard-coded Chinese UI strings moved to resources** (downstream fix, 2026-12): about 90 strings that were written as
   Chinese literals are now string resources with English as the source: the TTS and ASR provider forms (StepFun voice and
-  model labels, Volcengine, DeepSeek, Fish Audio), the workspace file editor and export errors, the MCP OAuth banners,
+  model labels, Volcengine, DeepSeek, Fish Audio), the workspace file editor, the MCP OAuth banners,
   chat drawer statistics, the Markdown table header, the share sheet, OCR status and the backup-restore failure toast,
   plus the search module's Doubao/Metaso descriptions. Chinese brand names (`火山引擎`, `智谱`, `豆包`, `秘塔`, `博查`)
   are English literals (`Volcengine`, `Zhipu`, `Doubao`, `Metaso`, `Bocha`). Every locale was missing translations for
@@ -263,7 +263,10 @@ Keep this list up to date whenever the fork diverges from upstream.
   `workspace_detail_shell_whitelist_desc`, `chat_message_tool_always_allow_hint`) were rewritten. Not converted: the
   debug page, `@Preview` samples, MiMo voice IDs such as `冰糖` (API identifiers), and fallback error texts in
   `WorkspaceDetailVM` / `WorkspaceRepository` and the MCP OAuth classes, which have no `Context` and now use English
-  literals. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
+  literals. Upstream later localized the workspace detail page itself (`WorkspaceError` with `workspace_detail_*` keys,
+  2026-12-20 merge); the fork's export-selection keys and its `Context` shim in `WorkspaceDetailVM` /
+  `WorkspaceDetailPage` were dropped for upstream's, and of the VM's literals only the terminal's `"Command failed"`
+  remains. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
   configured translation API, otherwise new keys stay English-only in every other locale.
 - **Per-assistant nicknames** (downstream feature): `Assistant.lockedUserNickname` (nullable, `null` = not
   locked; a field on the assistant, so no DataStore key and no schema change, and it is included in backups) holds the
@@ -329,14 +332,15 @@ Git merges line by line, so where a fork edit sits decides whether the next upst
 
 ### Conflicts to expect
 
-From the 3.4.0 merge and from dry runs of a hypothetical upstream 36 against the current tree:
+From the 3.4.0 merge, the post-3.4.0 merges and from dry runs of a hypothetical upstream 36 against the current tree:
 
 | File | Why | Resolution |
 | --- | --- | --- |
 | `app/schemas/**/N.json` | Both sides add the same number. | Keep the fork's file: `git checkout --ours <file>`, then "Merging an upstream database bump". |
 | `AppDatabase.kt` | Both sides change `version`. | Upstream's number plus F. The fork's `AutoMigration` lines are at the top of the list and merge on their own. |
 | `AppDatabaseFactory.kt`, when upstream added a hand-written migration | Upstream adds an import and a list entry where the fork removed `Migration_34_35`. | Take upstream's two new lines, not the reappearing `Migration_34_35` ones, and wrap the new migration in `RokkaMigrations.kt`. |
-| `res/values-*/strings.xml` | Both sides add keys. | Keep both sides. |
+| `res/values-*/strings.xml` | Both sides add keys. | Keep both sides, then `grep -o 'name="[^"]*"' \| sort \| uniq -d`: a key both sides define fails the resource build, so drop the fork's definition. |
+| Upstream files where the fork replaced hard-coded strings (2026-12: `WorkspaceDetailPage.kt`, `WorkspaceDetailVM.kt`) | Upstream localizes the same literals itself. | Take upstream's side, drop the fork's keys for them, and keep only the fork feature the file carries (there `setShellCommandWhitelist`, `// Rokka`). |
 | Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
 | `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
 | `README.md`, `docs/` | The fork rewrote them. | Take the fork's side; remove promotion that upstream adds back (sponsors, donations, downloads, star history). |
