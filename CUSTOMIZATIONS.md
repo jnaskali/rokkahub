@@ -261,12 +261,14 @@ Keep this list up to date whenever the fork diverges from upstream.
   recent fork features (Workflows, Places, Lorebook AutoSuggest, token prices, OpenRouter identity, shell whitelist);
   all are filled in, and three truncated zh entries (`workflow_editor_place_hint`,
   `workspace_detail_shell_whitelist_desc`, `chat_message_tool_always_allow_hint`) were rewritten. Not converted: the
-  debug page, `@Preview` samples, MiMo voice IDs such as `冰糖` (API identifiers), and fallback error texts in
+  debug page, MiMo voice IDs such as `冰糖` (API identifiers), and fallback error texts in
   `WorkspaceDetailVM` / `WorkspaceRepository` and the MCP OAuth classes, which have no `Context` and now use English
   literals. Upstream later localized the workspace detail page itself (`WorkspaceError` with `workspace_detail_*` keys,
   2026-12-20 merge); the fork's export-selection keys and its `Context` shim in `WorkspaceDetailVM` /
   `WorkspaceDetailPage` were dropped for upstream's, and of the VM's literals only the terminal's `"Command failed"`
-  remains. Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
+  remains. The `@Preview` sample data (`ChartCard`, `Tag`, `CardGroup`, `DataTable`, `AIIcon`) and the Assistant →
+  Prompts template-preview sample messages (`AssistantPromptPage`) are English literals rather than resources
+  (2026-12-20). Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
   configured translation API, otherwise new keys stay English-only in every other locale.
 - **Per-assistant nicknames** (downstream feature): `Assistant.lockedUserNickname` (nullable, `null` = not
   locked; a field on the assistant, so no DataStore key and no schema change, and it is included in backups) holds the
