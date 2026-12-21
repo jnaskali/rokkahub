@@ -20,6 +20,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   `rokkahub_backups/` for S3 backups (the listing still includes the old `rikkahub_backups/` so
   earlier backups stay visible; WebDAV configs keep the path they were saved with) and
   `rokkahub_uploads/` for `RemoteFileStore`, whose old objects are simply no longer swept.
+  Upstream's 3.4.1 made the S3 prefix a setting (`S3Config.path`, edited in the backup page's S3
+  tab); its default and placeholder are `rokkahub_backups` in the fork, and `S3Sync` lists the
+  configured path next to the legacy `rikkahub_backups/`.
   When a merge brings in a new upstream string that names the app, rebrand it the same way.
 - **No tracking or telemetry**: Firebase Analytics and Crashlytics are gone (Gradle plugins, BOM,
   the event logging in `ChatVM`, and the `GOOGLE_SERVICES_JSON` step in both workflows), so the
@@ -334,7 +337,7 @@ Git merges line by line, so where a fork edit sits decides whether the next upst
 
 ### Conflicts to expect
 
-From the 3.4.0 merge, the post-3.4.0 merges and from dry runs of a hypothetical upstream 36 against the current tree:
+From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge and from dry runs of a hypothetical upstream 36 against the current tree:
 
 | File | Why | Resolution |
 | --- | --- | --- |
@@ -345,6 +348,7 @@ From the 3.4.0 merge, the post-3.4.0 merges and from dry runs of a hypothetical 
 | Upstream files where the fork replaced hard-coded strings (2026-12: `WorkspaceDetailPage.kt`, `WorkspaceDetailVM.kt`) | Upstream localizes the same literals itself. | Take upstream's side, drop the fork's keys for them, and keep only the fork feature the file carries (there `setShellCommandWhitelist`, `// Rokka`). |
 | Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
 | `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
+| Files carrying the fork's S3 prefix (3.4.1: `S3Sync.kt`; `S3Config.kt` and `S3Tab.kt` merged on their own) | Upstream made the prefix a setting (`S3Config.path`, `backupPrefix()`). | Take upstream's `backupPrefix()` for writing and filtering, make the fork's `rokkahub_backups` the default and the placeholder, and keep listing the legacy `rikkahub_backups/` next to the configured path. |
 | `README.md`, `docs/` | The fork rewrote them. | Take the fork's side; remove promotion that upstream adds back (sponsors, donations, downloads, star history). |
 | Files fork features hook into (`ChatService.kt`, `ChatDrawerVM.kt`, `ChatMessageNerdLine.kt`, `ChatDrawer.kt`) | Upstream reworks the same method. | Keep both behaviours. The fork's unit tests (`WorkflowToolTest`, `ShellCommandWhitelistTest`, `SettingsFieldsTest`) tell whether its part survived. |
 
@@ -362,7 +366,7 @@ After resolving, `grep -n '^<<<<<<<\|^>>>>>>>'` over the conflicted files must b
    - `git diff <tag> --stat` is the fork's whole delta. It must have grown only by what the merge adds on purpose.
    - Fork-only string keys: list the keys in `app/src/main/res/values/strings.xml` that the tag lacks
      (`comm -23` of the two `grep -o 'name="[^"]*"'` lists) before merging, and check after it that every one is
-     still there. 245 keys after the 3.4.0 merge.
+     still there. 255 keys after the 3.4.1 merge.
 4. Version in `app/build.gradle.kts`: `versionName` is the upstream version, the build appends `-<build>`
    (`rokkaLocalBuild`, 1 unless the release workflow sets it), and `versionCode` goes up. Tags are
    `<upstream version>-<build>`, without a `v`.

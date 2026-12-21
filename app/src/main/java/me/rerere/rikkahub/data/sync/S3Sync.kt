@@ -12,7 +12,8 @@ import java.io.File
 import java.time.Instant
 
 private const val TAG = "S3Sync"
-private const val BACKUP_PREFIX = "rokkahub_backups/"
+
+// Rokka: backups written before the fork rename live under the upstream prefix; keep listing them
 private const val LEGACY_BACKUP_PREFIX = "rikkahub_backups/"
 
 class S3Sync(
@@ -34,7 +35,7 @@ class S3Sync(
     suspend fun backupToS3(config: S3Config) = withContext(Dispatchers.IO) {
         val file = prepareBackupFile(config)
         val client = getS3Client(config)
-        val key = "$BACKUP_PREFIX${file.name}"
+        val key = "${config.backupPrefix()}${file.name}"
 
         client.putObject(
             key = key,
@@ -50,13 +51,16 @@ class S3Sync(
 
     suspend fun listBackupFiles(config: S3Config): List<S3BackupItem> = withContext(Dispatchers.IO) {
         val client = getS3Client(config)
-        // Backups written before the fork rename live under the old prefix; keep listing them
-        val objects = listOf(BACKUP_PREFIX, LEGACY_BACKUP_PREFIX).flatMap { prefix ->
+        // Rokka: the configured path plus the prefix from before the fork rename. An empty path lists the
+        // whole bucket, which already contains the old prefix, so a key can come back twice.
+        val prefixes = listOf(config.backupPrefix(), LEGACY_BACKUP_PREFIX).distinct()
+        val objects = prefixes.flatMap { prefix ->
             client.listObjects(prefix = prefix, maxKeys = 1000).getOrThrow().objects
         }
 
         objects
-            .filter { it.key.substringAfterLast('/').startsWith("backup_") && it.key.endsWith(".zip") }
+            .filter { obj -> prefixes.any { obj.key.startsWith("${it}backup_") } && obj.key.endsWith(".zip") }
+            .distinctBy { it.key }
             .map { obj ->
                 S3BackupItem(
                     key = obj.key,
