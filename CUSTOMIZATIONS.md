@@ -288,6 +288,16 @@ Keep this list up to date whenever the fork diverges from upstream.
   each message (`ChatMessage.kt`, the message's assistant) and the `{{user}}` / `{{nickname}}` placeholders
   (`PlaceholderTransformer.kt`, the request's assistant). The IM-mode home search bar and the profile page have no
   assistant context and keep showing the global name, without a lock icon. Strings are English only.
+- **Floating chat status colors** (downstream feature): while the floating chat bubble generates, a stroke around the
+  morphing logo outline breathes (2–4 dp, alpha 0.4–1, 900 ms, reversed) in the color of
+  `FloatingChatUiState.phase`, and the corner that later shows the result badge shows the phase icon on the
+  same color. Running a tool is yellow, thinking purple, writing blue, waiting for the first output grey, and a
+  `processingStatus` (retry after a network error) is orange and wins over the phase. The panel header's
+  `ContainedLoadingIndicator` uses the same color. The colors are fixed (light and dark variant each), not theme
+  colors, so they don't follow the user's seed. All of it is `ui/floating/FloatingPhaseStyle.kt` (mapping unit
+  tested in `FloatingPhaseKindTest`); `ChatFloatingContent.kt` has three `// Rokka` lines (ring modifier, badge,
+  spinner color). The ring is a plain stroke, no blur, like the logo's shadow. The badges shown when nothing
+  generates (awaiting approval, done, failed) are unchanged. No strings.
 - **Exported `WebServerService`** (downstream): `WebServerService` in `app/src/main/AndroidManifest.xml` is
   `android:exported="true"` with an `<intent-filter>` for `fi.naskali.rokkahub.action.WEB_SERVER_START` and
   `fi.naskali.rokkahub.action.WEB_SERVER_STOP` so automation apps such as Tasker can start and stop the web server.

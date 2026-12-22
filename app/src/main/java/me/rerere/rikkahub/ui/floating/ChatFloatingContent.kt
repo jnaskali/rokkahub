@@ -30,6 +30,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -151,6 +152,9 @@ fun ChatFloatingBubble(state: FloatingChatUiState, onClick: () -> Unit) {
     }
 
     val logoShape = logoMorphShape(shapePosition.value, extraRotation = spin.value)
+    // Rokka: the ring and badge show what the generation is doing
+    val phaseStyle = state.floatingPhaseStyle()
+    val phaseRing = floatingPhaseRingModifier(logoShape, phaseStyle, active = morphing)
 
     // 不用 Surface：它会吃掉触摸事件，拖动交给 FloatingX 处理
     Box(modifier = Modifier.padding(6.dp)) {
@@ -159,12 +163,13 @@ fun ChatFloatingBubble(state: FloatingChatUiState, onClick: () -> Unit) {
                 .size(52.dp)
                 // 不能用 elevation 阴影：轮廓是凹多边形，每帧都要重新三角剖分，变形时会把 RenderThread 卡住几十秒
                 .morphingDropShadow(logoShape, BubbleShadow)
+                .then(phaseRing) // Rokka
                 .clip(logoShape)
                 .clickable(onClick = onClick)
                 .drawAppLogo(logoLayers)
         )
         when {
-            state.generating -> {}
+            state.generating -> phaseStyle?.let { FloatingPhaseBadge(it) } // Rokka
             state.error != null -> StatusBadge(HugeIcons.Alert01, colors.error, colors.onError)
             state.pendingTools.isNotEmpty() -> StatusBadge(HugeIcons.Wrench01, colors.error, colors.onError)
             state.hasReply -> StatusBadge(HugeIcons.Tick01, colors.primary, colors.onPrimary)
@@ -286,7 +291,10 @@ private fun PanelHeader(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (state.generating) {
-            ContainedLoadingIndicator(modifier = Modifier.size(40.dp))
+            ContainedLoadingIndicator(
+                modifier = Modifier.size(40.dp),
+                containerColor = state.floatingPhaseStyle()?.containerColor ?: LoadingIndicatorDefaults.containedContainerColor, // Rokka
+            )
         } else {
             Box(
                 modifier = Modifier

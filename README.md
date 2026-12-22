@@ -99,6 +99,7 @@ Additions and changes on top of upstream RikkaHub, grouped by theme.
 - 🔒 **No tracking, telemetry or sponsorship** — Firebase Analytics and Crashlytics are removed, while the on-device crash handler and in-app Request Logs remain. Affiliate providers, update checks and other phone-home features are gone, export watermarks are stripped, and HTTP headers containing API keys are only logged in debug builds.
 - 🛠️ **Fixes** — Added missing translations across locales, fixed Manage Lorebooks opening the wrong tab, and made chat titles, memories and suggestions follow the conversation's language instead of the device locale.
 - 🤖 **Web server automation** — Start and stop the built-in web server from automation apps such as Tasker with the intents `fi.naskali.rokkahub.action.WEB_SERVER_START` and `fi.naskali.rokkahub.action.WEB_SERVER_STOP`.
+- 🫧 **Floating chat status colors** — While the floating chat icon is over another app, a pulsing ring and badge show what the reply is doing: running a tool (yellow), thinking (purple), writing (blue), waiting (grey) or retrying (orange).
 
 ## 📦 Included Features
 
