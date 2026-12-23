@@ -167,6 +167,11 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`RouteActivity.kt`, `PromptPage(openLorebooks)`). The Manage button and the empty-state button of the lorebook
   list in the chat's extension sheet (`ExtensionSelector.kt`) and on the assistant's Extensions page
   (`AssistantExtensionsPage.kt`) set it; every other entry point still opens the first tab.
+- **Background opacity slider** (downstream fix): `AssistantBasicPage.kt` rounded the slider value through
+  `toFixed(2)` and `toFloatOrNull()`, which formats with the device's default locale. In comma-decimal locales
+  (Finnish, German, …) the parse failed and the `?: 1.0f` fallback always wrote 100%, so the slider appeared
+  stuck. The value is now rounded arithmetically (`(it * 100).roundToInt() / 100f`); `toFixed` itself is left
+  unchanged for display use.
 - **Titles and suggestions follow the conversation's language** (downstream fix): the default title prompt
   (`prompts/TitleSummary.kt`), the default suggestion prompt (`prompts/Suggestion.kt`) and the default assistant
   system prompt (`DefaultSettings.kt`) no longer tell the model to answer in a fixed language, which was the
