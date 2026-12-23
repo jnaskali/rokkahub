@@ -5,6 +5,7 @@ import me.rerere.ai.ui.UIMessage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.uuid.Uuid
 
 class AssistantPresetMessagesTest {
     @Test
@@ -75,7 +76,39 @@ class AssistantPresetMessagesTest {
     }
 
     @Test
+    fun `preset messages get the regexes of their role`() {
+        val assistant = Assistant(
+            presetMessages = listOf(UIMessage.assistant("hi <<user>>"), UIMessage.user("hello <<bot>>")),
+            alternateGreetings = listOf("welcome <<user>>"),
+            regexes = listOf(
+                regex("<<user>>", "you", AssistantAffectScope.ASSISTANT),
+                regex("<<bot>>", "me", AssistantAffectScope.USER),
+                // only shown by the UI, the message itself keeps the text
+                regex("hi", "HEY", AssistantAffectScope.ASSISTANT, visualOnly = true),
+            ),
+        )
+
+        val nodes = assistant.presetMessageNodes()
+
+        assertEquals(listOf("hi you", "welcome you"), nodes[0].messages.map { it.toText() })
+        assertEquals(listOf("hello me"), nodes[1].messages.map { it.toText() })
+    }
+
+    @Test
     fun `an assistant without preset messages or greetings starts empty`() {
         assertTrue(Assistant().presetMessageNodes().isEmpty())
     }
+
+    private fun regex(
+        find: String,
+        replace: String,
+        scope: AssistantAffectScope,
+        visualOnly: Boolean = false,
+    ) = AssistantRegex(
+        id = Uuid.random(),
+        findRegex = find,
+        replaceString = replace,
+        affectingScope = setOf(scope),
+        visualOnly = visualOnly,
+    )
 }

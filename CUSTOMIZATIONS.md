@@ -90,6 +90,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`data/model/AssistantPresetMessages.kt`, wired in `ChatService.newConversation`), so they switch
   like regenerated replies. The greetings are edited, reordered and added on the prompt page by
   `AlternateGreetingsSection` (`ui/pages/assistant/detail/AssistantAlternateGreetings.kt`).
+  `presetMessageNodes()` also applies the assistant's non-visual regexes to the preset messages and
+  greetings by role (upstream copies them into a new conversation untransformed, so they never went
+  through the output transformers or the send path).
   `TavernCardFields.kt` (same package) also folds the card's example dialogue and post-history/depth
   instructions into the system prompt, and `AssistantImporter.kt` accepts V1 cards (flat JSON without
   a `spec`, detected by shape) and uses the card image as the assistant's avatar.
