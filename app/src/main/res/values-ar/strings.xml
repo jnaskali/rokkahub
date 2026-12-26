@@ -136,7 +136,7 @@
   <string name="assistant_page_tab_basic">الإعدادات الأساسية</string>
   <string name="assistant_page_tab_extensions">الإضافات</string>
   <string name="assistant_page_tab_local_tools">الأدوات المحلية</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">الموصلات (MCP)</string>
   <string name="assistant_page_tab_memory">الذاكرة</string>
   <string name="assistant_page_tab_prompt">المطالبات</string>
   <string name="assistant_page_tab_request">طلب مخصص</string>
@@ -494,7 +494,7 @@
   <string name="log_page_record_requests">تسجيل الطلبات</string>
   <string name="log_page_record_requests_desc">التقاط رؤوس الطلبات وأجسامها والبيانات الوصفية للاستجابة</string>
   <string name="mcp_picker_syncing">جارٍ مزامنة خوادم MCP...</string>
-  <string name="mcp_picker_title">خوادم MCP</string>
+  <string name="mcp_picker_title">الموصلات (MCP)</string>
   <string name="menu">القائمة</string>
   <string name="menu_page_afternoon_greeting">مساء الخير\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">مساء الخير👋</string>
@@ -859,7 +859,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">عنوان URL لخادم Streamable HTTP</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">الموصلات (MCP)</string>
   <string name="setting_mcp_page_tools">الأدوات</string>
   <string name="setting_mcp_page_tools_unavailable_message">تعذّر عرض قائمة الأدوات عند إضافة خادم MCP، يرجى التحقق مرة أخرى بعد الإضافة</string>
   <string name="setting_mcp_page_transport_type">نوع النقل</string>
@@ -929,7 +929,7 @@
   <string name="setting_page_extensions_desc">إدارة حقن المطالبات والمهارات والمزيد</string>
   <string name="setting_page_general_settings">الإعدادات العامة</string>
   <string name="setting_page_interaction_notification_settings">التفاعل &amp;amp; الإشعارات</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">الموصلات (MCP)</string>
   <string name="setting_page_mcp_desc">تكوين خوادم MCP</string>
   <string name="setting_page_message_display_settings">عرض الرسائل</string>
   <string name="setting_page_model_and_services">النماذج والخدمات</string>
@@ -1981,7 +1981,6 @@
   <string name="workflow_page_done">تم</string>
   <string name="workflow_page_delete_title">حذف سير العمل</string>
   <string name="workflow_page_started">بدأ سير العمل</string>
-  <string name="workflow_page_no_prompt">لا توجد مطالبة بعد</string>
   <string name="workflow_trigger_scheduled">الأيام والوقت</string>
   <string name="workflow_trigger_interval">الفترة</string>
   <string name="workflow_trigger_monthly">شهريًا</string>
@@ -2005,7 +2004,6 @@
   <string name="workflow_editor_enabled">مفعّل</string>
   <string name="workflow_editor_run_now">التشغيل الآن</string>
   <string name="workflow_editor_place">المكان</string>
-  <string name="workflow_editor_place_none">اختر مكانًا</string>
   <string name="workflow_editor_transition">يعمل عند</string>
   <string name="workflow_editor_place_hint">احفظ الأماكن ضمن الإعدادات &gt; سير العمل &gt; الأماكن. تحتاج مشغّلات الأماكن إلى إذن الموقع، ويجب السماح بالموقع دائمًا لتعمل أثناء وجود التطبيق في الخلفية.</string>
   <string name="workflow_editor_tools_note">يبدأ كل تشغيل محادثة جديدة لهذا المساعد ويستخدم نموذجه وأدواته ومهاراته. لا تحصل الأدوات التي تحتاج إلى موافقة، مثل إنشاء فعاليات التقويم، على رد أثناء التشغيل.</string>
@@ -2029,12 +2027,9 @@
   <string name="place_page_use_current_location">استخدام الموقع الحالي</string>
   <string name="place_page_show_in_maps">إظهار في تطبيق خرائط</string>
   <string name="place_page_delete_title">حذف المكان</string>
-  <string name="place_page_location_permission">الموقع</string>
-  <string name="place_page_location_permission_desc">يلزم لحفظ موقعك الحالي ولمعرفة وقت وصولك إلى مكان ما أو مغادرتك له.</string>
   <string name="place_page_background_location">السماح بالموقع طوال الوقت</string>
   <string name="place_page_background_location_desc">لا يُكتشف وجودك في الأماكن أثناء وجود التطبيق في الخلفية إلا إذا كان الموقع مسموحًا طوال الوقت.</string>
   <string name="place_page_location_unavailable">تعذّر الحصول على موقعك</string>
-  <string name="place_page_invalid_coordinates">أدخل خط عرض وخط طول صالحين</string>
   <string name="permission_location">الموقع</string>
   <string name="permission_location_desc">يلزم لحفظ موقعك الحالي ولمعرفة وقت وصولك إلى مكان ما أو مغادرتك له.</string>
   <string name="permission_background_location">الموقع طوال الوقت</string>
@@ -2203,4 +2198,16 @@
   <string name="workspace_detail_exit_selection">إنهاء التحديد</string>
   <string name="workspace_detail_name_exists">يوجد ملف أو مجلد بهذا الاسم بالفعل</string>
   <string name="chat_generation_provider_busy">المزوّد مشغول مؤقتًا</string>
+  <string name="setting_mcp_page_server_info">معلومات الخادم</string>
+  <string name="setting_mcp_page_reauthorize">إعادة التفويض</string>
+  <string name="setting_mcp_page_logout_message">يؤدي هذا إلى إزالة التفويض المحفوظ على هذا الجهاز. سيتعين عليك التفويض مرة أخرى لاستخدام هذا الخادم.</string>
+  <string name="setting_mcp_page_skills_desc">المهارات هي تعليمات يكتبها الخادم للنموذج. قد يتّبعها النموذج وينفّذ أوامر، لذا أوقف المهارات التي لا تثق بها.</string>
+  <string name="chat_page_nickname_locked">تم قفل الاسم المستعار %1$s على هذا المساعد</string>
+  <string name="chat_page_nickname_unlocked">تم فتح قفل الاسم المستعار، وسيتم استخدام %1$s مرة أخرى</string>
+  <string name="chat_page_nickname_lock">قفل الاسم المستعار على هذا المساعد</string>
+  <string name="chat_page_nickname_unlock">فتح قفل الاسم المستعار</string>
+  <string name="workflow_editor_precise">استخدام توقيت دقيق</string>
+  <string name="workflow_editor_precise_desc">يستهلك المزيد من البطارية</string>
+  <string name="workflow_editor_precise_denied">المنبهات الدقيقة معطّلة لهذا التطبيق، لذا تبقى عمليات التشغيل بتوقيت تقريبي</string>
+  <string name="workflow_editor_precise_allow">السماح بالمنبهات الدقيقة</string>
 </resources>

@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">기본 설정</string>
   <string name="assistant_page_tab_extensions">확장 프로그램</string>
   <string name="assistant_page_tab_local_tools">로컬 도구</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">커넥터 (MCP)</string>
   <string name="assistant_page_tab_memory">기억 기능</string>
   <string name="assistant_page_tab_prompt">프롬프트</string>
   <string name="assistant_page_tab_request">사용자 요청</string>
@@ -395,7 +395,7 @@
   <string name="language_spanish">🇪🇸 스페인어</string>
   <string name="language_traditional_chinese">🇨🇳 중국어(번체)</string>
   <string name="mcp_picker_syncing">MCP 서버 동기화 중...</string>
-  <string name="mcp_picker_title">MCP 서버</string>
+  <string name="mcp_picker_title">커넥터 (MCP)</string>
   <string name="menu">메뉴</string>
   <string name="menu_page_afternoon_greeting">좋은 오후입니다\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">좋은 저녁입니다\uD83D\uDC4B</string>
@@ -706,7 +706,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">스트리밍 HTTP 서버의 URL 주소</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">커넥터 (MCP)</string>
   <string name="setting_mcp_page_tools">도구</string>
   <string name="setting_mcp_page_tools_unavailable_message">MCP 서버 추가 시 도구 목록 확인 불가. 추가 후 다시 확인하세요</string>
   <string name="setting_mcp_page_transport_type">전송 유형</string>
@@ -763,7 +763,7 @@
   <string name="setting_page_extensions_desc">프롬프트 인젝션, 스킬 등을 관리합니다</string>
   <string name="setting_page_general_settings">일반 설정</string>
   <string name="setting_page_interaction_notification_settings">상호작용 &amp;amp; 알림</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">커넥터 (MCP)</string>
   <string name="setting_page_mcp_desc">MCP 서버 구성</string>
   <string name="setting_page_message_display_settings">메시지 표시</string>
   <string name="setting_page_model_and_services">모델 및 서비스</string>
@@ -1983,7 +1983,6 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workflow_page_done">완료</string>
   <string name="workflow_page_delete_title">워크플로 삭제</string>
   <string name="workflow_page_started">워크플로가 시작되었습니다</string>
-  <string name="workflow_page_no_prompt">아직 프롬프트가 없습니다</string>
   <string name="workflow_trigger_scheduled">요일 및 시간</string>
   <string name="workflow_trigger_interval">간격</string>
   <string name="workflow_trigger_monthly">매월</string>
@@ -2007,7 +2006,6 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workflow_editor_enabled">사용</string>
   <string name="workflow_editor_run_now">지금 실행</string>
   <string name="workflow_editor_place">장소</string>
-  <string name="workflow_editor_place_none">장소 선택</string>
   <string name="workflow_editor_transition">실행 시점</string>
   <string name="workflow_editor_place_hint">설정 &gt; 워크플로 &gt; 장소에서 장소를 저장하세요. 장소 트리거에는 위치 권한이 필요하며, 앱이 백그라운드에 있는 동안에도 작동하려면 위치를 \'항상 허용\'으로 설정해야 합니다.</string>
   <string name="workflow_editor_tools_note">실행할 때마다 이 어시스턴트의 새 채팅이 시작되고 해당 모델, 도구, 기술이 사용됩니다. 캘린더 일정 생성처럼 승인이 필요한 도구는 실행 중에 응답할 수 없습니다.</string>
@@ -2031,12 +2029,9 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="place_page_use_current_location">현재 위치 사용</string>
   <string name="place_page_show_in_maps">지도 앱에서 보기</string>
   <string name="place_page_delete_title">장소 삭제</string>
-  <string name="place_page_location_permission">위치</string>
-  <string name="place_page_location_permission_desc">현재 위치를 저장하고 장소에 들어가거나 나가는 것을 감지하는 데 필요합니다.</string>
   <string name="place_page_background_location">위치 항상 허용</string>
   <string name="place_page_background_location_desc">위치를 항상 허용한 경우에만 앱이 백그라운드에 있는 동안 장소를 감지할 수 있습니다.</string>
   <string name="place_page_location_unavailable">위치를 가져올 수 없습니다</string>
-  <string name="place_page_invalid_coordinates">올바른 위도와 경도를 입력하세요</string>
   <string name="permission_location">위치</string>
   <string name="permission_location_desc">현재 위치를 저장하고 장소에 들어가거나 나가는 것을 감지하는 데 필요합니다.</string>
   <string name="permission_background_location">위치 항상 허용</string>
@@ -2205,4 +2200,16 @@ mDNS 주소: .local 호스트네임을 사용하며, IP를 몰라도 같은 네�
   <string name="workspace_detail_exit_selection">선택 종료</string>
   <string name="workspace_detail_name_exists">이 이름의 파일 또는 폴더가 이미 존재합니다</string>
   <string name="chat_generation_provider_busy">제공자가 일시적으로 혼잡합니다</string>
+  <string name="setting_mcp_page_server_info">서버 정보</string>
+  <string name="setting_mcp_page_reauthorize">다시 인증</string>
+  <string name="setting_mcp_page_logout_message">이 기기에 저장된 인증 정보가 제거됩니다. 이 서버를 사용하려면 다시 인증해야 합니다.</string>
+  <string name="setting_mcp_page_skills_desc">스킬은 서버가 모델을 위해 작성하는 지침입니다. 모델이 이를 따라 명령을 실행할 수 있으므로 신뢰하지 않는 스킬은 꺼 두세요.</string>
+  <string name="chat_page_nickname_locked">이 어시스턴트에서 사용자 이름 %1$s이(가) 고정되었습니다</string>
+  <string name="chat_page_nickname_unlocked">사용자 이름 고정이 해제되어 다시 %1$s을(를) 사용합니다</string>
+  <string name="chat_page_nickname_lock">이 어시스턴트에서 닉네임 고정</string>
+  <string name="chat_page_nickname_unlock">닉네임 고정 해제</string>
+  <string name="workflow_editor_precise">정확한 시간 사용</string>
+  <string name="workflow_editor_precise_desc">배터리를 더 많이 소모합니다</string>
+  <string name="workflow_editor_precise_denied">앱의 정확한 알람이 꺼져 있어 실행 시간이 대략적으로만 유지됩니다</string>
+  <string name="workflow_editor_precise_allow">정확한 알람 허용</string>
 </resources>

@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">基础设定</string>
   <string name="assistant_page_tab_extensions">扩展管理</string>
   <string name="assistant_page_tab_local_tools">本地工具</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">连接器 (MCP)</string>
   <string name="assistant_page_tab_memory">记忆</string>
   <string name="assistant_page_tab_prompt">提示词</string>
   <string name="assistant_page_tab_request">自定义请求</string>
@@ -398,7 +398,7 @@
   <string name="language_spanish">🇪🇸 西班牙语</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">正在同步MCP服务器...</string>
-  <string name="mcp_picker_title">MCP服务器</string>
+  <string name="mcp_picker_title">连接器 (MCP)</string>
   <string name="menu">菜单</string>
   <string name="menu_page_afternoon_greeting">下午好\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">晚上好\uD83D\uDC4B</string>
@@ -751,7 +751,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">流式HTTP服务器的URL地址</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">连接器 (MCP)</string>
   <string name="setting_mcp_page_tools">工具</string>
   <string name="setting_mcp_page_tools_unavailable_message">添加MCP Server时无法查看工具列表，请添加完后再来查看</string>
   <string name="setting_mcp_page_transport_type">传输类型</string>
@@ -808,7 +808,7 @@
   <string name="setting_page_extensions_desc">管理提示词注入、技能等扩展</string>
   <string name="setting_page_general_settings">通用设置</string>
   <string name="setting_page_interaction_notification_settings">互动与通知</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">连接器 (MCP)</string>
   <string name="setting_page_mcp_desc">配置MCP服务器</string>
   <string name="setting_page_message_display_settings">消息显示</string>
   <string name="setting_page_model_and_services">模型与服务</string>
@@ -1914,7 +1914,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="assistant_page_memory_reset_title">删除并重置</string>
   <string name="assistant_page_memory_reset_confirm">要删除全部 %d 条记忆吗？之后做梦会从聊天开头重新读起，整段聊天记录都会发送给记忆模型。此操作无法撤销。</string>
   <string name="workflow_page_started">工作流已开始</string>
-  <string name="workflow_page_no_prompt">尚无提示词</string>
   <string name="workflow_trigger_scheduled">星期与时间</string>
   <string name="workflow_trigger_interval">间隔</string>
   <string name="workflow_trigger_monthly">每月</string>
@@ -1972,7 +1971,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="place_page_use_current_location">使用当前位置</string>
   <string name="place_page_show_in_maps">在地图应用中显示</string>
   <string name="place_page_delete_title">删除地点</string>
-  <string name="place_page_location_permission">位置</string>
   <string name="lorebook_update_page_error_no_model">请先选择模型</string>
   <string name="lorebook_update_page_error_no_provider">未找到该模型的提供商</string>
   <string name="lorebook_update_page_error_unreadable">回复中未包含可读取的条目列表</string>
@@ -1998,14 +1996,11 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workflow_editor_enabled">已启用</string>
   <string name="workflow_editor_run_now">立即运行</string>
   <string name="workflow_editor_place">地点</string>
-  <string name="workflow_editor_place_none">选择地点</string>
   <string name="workflow_editor_transition">运行时机</string>
   <string name="workflow_editor_place_hint">请在“设置”&gt;“工作流”&gt;“地点”中保存地点。地点触发器需要位置权限，并且必须始终允许获取位置信息，应用在后台运行时才能正常工作。</string>
-  <string name="place_page_location_permission_desc">用于保存您的当前位置，并在您到达或离开某个地点时进行感知。</string>
   <string name="place_page_background_location">始终允许获取位置信息</string>
   <string name="place_page_background_location_desc">只有在始终允许获取位置信息的情况下，应用在后台运行时才能感知地点。</string>
   <string name="place_page_location_unavailable">无法获取您的位置</string>
-  <string name="place_page_invalid_coordinates">请输入有效的纬度和经度</string>
   <string name="permission_location">位置信息</string>
   <string name="permission_location_desc">用于保存您的当前位置，并在您到达或离开某个地点时进行感知。</string>
   <string name="permission_background_location">始终获取位置信息</string>
@@ -2205,4 +2200,16 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_detail_exit_selection">退出选择</string>
   <string name="workspace_detail_name_exists">已存在同名的文件或文件夹</string>
   <string name="chat_generation_provider_busy">提供商暂时繁忙</string>
+  <string name="setting_mcp_page_server_info">服务器信息</string>
+  <string name="setting_mcp_page_reauthorize">重新授权</string>
+  <string name="setting_mcp_page_logout_message">这将移除保存在此设备上的授权。您需要重新授权才能使用此服务器。</string>
+  <string name="setting_mcp_page_skills_desc">技能是服务器为模型编写的指令。模型可能会遵循这些指令并执行命令，因此请关闭您不信任的技能。</string>
+  <string name="chat_page_nickname_locked">已在此助手上锁定用户名 %1$s</string>
+  <string name="chat_page_nickname_unlocked">用户名已解锁，重新使用 %1$s</string>
+  <string name="chat_page_nickname_lock">在此助手上锁定昵称</string>
+  <string name="chat_page_nickname_unlock">解锁昵称</string>
+  <string name="workflow_editor_precise">使用精确时间</string>
+  <string name="workflow_editor_precise_desc">更耗电</string>
+  <string name="workflow_editor_precise_denied">本应用未开启精确闹钟，运行时间仅为近似值</string>
+  <string name="workflow_editor_precise_allow">允许使用精确闹钟</string>
 </resources>

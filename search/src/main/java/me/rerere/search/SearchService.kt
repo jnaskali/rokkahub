@@ -72,6 +72,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.SerperOptions -> SerperSearchService
                 is SearchServiceOptions.DeepSeekOptions -> DeepSeekSearchService
                 is SearchServiceOptions.KimiOptions -> KimiSearchService
+                is SearchServiceOptions.AnySearchOptions -> AnySearchService
                 is SearchServiceOptions.CustomJsOptions -> CustomJsSearchService
             } as SearchService<T>
         }
@@ -158,7 +159,9 @@ sealed class SearchServiceOptions {
     companion object {
         val DEFAULT = BingLocalOptions()
 
+        /** 可添加的类型及显示名称，顺序即添加列表的顺序 */
         val TYPES = mapOf(
+            DeepSeekOptions::class to "DeepSeek",
             BingLocalOptions::class to "Bing",
             RikkaHubOptions::class to "RikkaHub",
             ZhipuOptions::class to "Zhipu",
@@ -177,15 +180,15 @@ sealed class SearchServiceOptions {
             GrokOptions::class to "Grok",
             TinyfishOptions::class to "Tinyfish",
             SerperOptions::class to "Serper",
-            DeepSeekOptions::class to "DeepSeek",
             KimiOptions::class to "Kimi",
+            AnySearchOptions::class to "AnySearch",
             CustomJsOptions::class to "Custom JS",
         )
 
         /** 新建各类型的默认配置，避免依赖 kotlin-reflect 调用构造函数 */
         val FACTORIES: Map<KClass<out SearchServiceOptions>, () -> SearchServiceOptions> = mapOf(
+            DeepSeekOptions::class to { DeepSeekOptions() },
             BingLocalOptions::class to { BingLocalOptions() },
-            RikkaHubOptions::class to { RikkaHubOptions() },
             ZhipuOptions::class to { ZhipuOptions() },
             DoubaoOptions::class to { DoubaoOptions() },
             TavilyOptions::class to { TavilyOptions() },
@@ -202,8 +205,8 @@ sealed class SearchServiceOptions {
             GrokOptions::class to { GrokOptions() },
             TinyfishOptions::class to { TinyfishOptions() },
             SerperOptions::class to { SerperOptions() },
-            DeepSeekOptions::class to { DeepSeekOptions() },
             KimiOptions::class to { KimiOptions() },
+            AnySearchOptions::class to { AnySearchOptions() },
             CustomJsOptions::class to { CustomJsOptions() },
         )
     }
@@ -318,13 +321,17 @@ sealed class SearchServiceOptions {
         val summary: Boolean = true,
     ) : SearchServiceOptions()
 
+    /** 不再允许添加（不在 [TYPES] 中），类型保留以兼容已有配置，删除会导致旧设置无法解码 */
     @Serializable
     @SerialName("rikkahub")
     data class RikkaHubOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
         val depth: String = "standard",
-    ) : SearchServiceOptions()
+    ) : SearchServiceOptions() {
+        override val displayName: String
+            get() = "RikkaHub"
+    }
 
     @Serializable
     @SerialName("grok")
@@ -363,6 +370,14 @@ sealed class SearchServiceOptions {
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
         val baseUrl: String = KimiSearchService.DEFAULT_BASE_URL,
+    ) : SearchServiceOptions()
+
+    @Serializable
+    @SerialName("anysearch")
+    data class AnySearchOptions(
+        override val id: Uuid = Uuid.random(),
+        /** 可留空，留空时使用按 IP 限制的匿名额度 */
+        val apiKey: String = "",
     ) : SearchServiceOptions()
 
     @Serializable

@@ -122,7 +122,7 @@
   <string name="assistant_page_tab_basic">基本設定</string>
   <string name="assistant_page_tab_extensions">擴充功能</string>
   <string name="assistant_page_tab_local_tools">本地工具</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">連接器 (MCP)</string>
   <string name="assistant_page_tab_memory">記憶</string>
   <string name="assistant_page_tab_prompt">提示詞</string>
   <string name="assistant_page_tab_request">自定義請求</string>
@@ -395,7 +395,7 @@
   <string name="language_spanish">🇪🇸 西班牙文</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">正在同步MCP伺服器...</string>
-  <string name="mcp_picker_title">MCP伺服器</string>
+  <string name="mcp_picker_title">連接器 (MCP)</string>
   <string name="menu">選單</string>
   <string name="menu_page_afternoon_greeting">下午好\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">晚上好\uD83D\uDC4B</string>
@@ -706,7 +706,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">串流HTTP伺服器的URL地址</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">連接器 (MCP)</string>
   <string name="setting_mcp_page_tools">工具</string>
   <string name="setting_mcp_page_tools_unavailable_message">添加MCP Server時無法查看工具列表，請添加完後再來查看</string>
   <string name="setting_mcp_page_transport_type">傳輸類型</string>
@@ -763,7 +763,7 @@
   <string name="setting_page_extensions_desc">管理提示注入、技能等功能</string>
   <string name="setting_page_general_settings">通用設定</string>
   <string name="setting_page_interaction_notification_settings">互動與通知</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">連接器 (MCP)</string>
   <string name="setting_page_mcp_desc">配置MCP伺服器</string>
   <string name="setting_page_message_display_settings">訊息顯示</string>
   <string name="setting_page_model_and_services">模型與服務</string>
@@ -1986,7 +1986,6 @@
   <string name="workflow_editor_enabled">已啟用</string>
   <string name="workflow_editor_run_now">立即執行</string>
   <string name="workflow_editor_place">地點</string>
-  <string name="workflow_editor_place_none">選擇地點</string>
   <string name="workflow_editor_transition">執行時機</string>
   <string name="workflow_editor_place_hint">請在「設定」、「工作流程」、「地點」中儲存地點。地點觸發條件需要位置權限，且必須將位置權限設為「一律允許」，應用程式在背景執行時才能正常運作。</string>
   <string name="workflow_editor_tools_note">每次執行都會為此助理開啟新對話，並使用其模型、工具和技能。需要核准的工具（例如建立行事曆活動）在執行期間將不會獲得回應。</string>
@@ -2030,7 +2029,6 @@
   <string name="assistant_detail_workflows_desc">依排程或在特定地點啟動的執行</string>
   <string name="workflow_page_places">地點</string>
   <string name="workflow_page_started">工作流程已開始</string>
-  <string name="workflow_page_no_prompt">尚無提示詞</string>
   <string name="workflow_trigger_scheduled">星期與時間</string>
   <string name="workflow_trigger_interval">間隔</string>
   <string name="workflow_trigger_monthly">每月</string>
@@ -2038,12 +2036,9 @@
   <string name="workflow_trigger_geofence">地點</string>
   <string name="workflow_trigger_enter">進入</string>
   <string name="place_page_delete_title">刪除地點</string>
-  <string name="place_page_location_permission">位置</string>
-  <string name="place_page_location_permission_desc">用於儲存您目前的位置，並在您抵達或離開某個地點時察覺。</string>
   <string name="place_page_background_location">一律允許位置</string>
   <string name="place_page_background_location_desc">只有一律允許位置資訊，應用程式在背景執行時才能察覺地點。</string>
   <string name="place_page_location_unavailable">無法取得您的位置</string>
-  <string name="place_page_invalid_coordinates">請輸入有效的緯度和經度</string>
   <string name="permission_location">位置</string>
   <string name="permission_location_desc">用於儲存您目前的位置，並在您抵達或離開某個地點時察覺。</string>
   <string name="permission_background_location">一律允許位置</string>
@@ -2203,4 +2198,16 @@
   <string name="workspace_detail_exit_selection">退出選取</string>
   <string name="workspace_detail_name_exists">已有相同名稱的檔案或資料夾</string>
   <string name="chat_generation_provider_busy">提供商暫時忙碌</string>
+  <string name="setting_mcp_page_server_info">伺服器資訊</string>
+  <string name="setting_mcp_page_reauthorize">重新授權</string>
+  <string name="setting_mcp_page_logout_message">這將移除儲存在此裝置上的授權。您需要重新授權才能使用此伺服器。</string>
+  <string name="setting_mcp_page_skills_desc">技能是伺服器為模型撰寫的指示。模型可能會遵循這些指示並執行指令，因此請關閉您不信任的技能。</string>
+  <string name="chat_page_nickname_locked">已在此助理上鎖定使用者名稱 %1$s</string>
+  <string name="chat_page_nickname_unlocked">已解鎖使用者名稱，恢復使用 %1$s</string>
+  <string name="chat_page_nickname_lock">在此助理上鎖定暱稱</string>
+  <string name="chat_page_nickname_unlock">解鎖暱稱</string>
+  <string name="workflow_editor_precise">使用精確時間</string>
+  <string name="workflow_editor_precise_desc">耗電量較高</string>
+  <string name="workflow_editor_precise_denied">應用程式的精確鬧鐘已停用，因此執行時間僅為約略值</string>
+  <string name="workflow_editor_precise_allow">允許精確鬧鐘</string>
 </resources>

@@ -172,7 +172,7 @@
   <string name="backup_page_password">Passwort</string>
   <string name="assistant_page_tab_extensions">Erweiterungen</string>
   <string name="assistant_page_tab_local_tools">Lokale Tools</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">Konnektoren (MCP)</string>
   <string name="assistant_page_tab_memory">Erinnerungen</string>
   <string name="assistant_page_tab_prompt">Prompts</string>
   <string name="assistant_page_tab_request">Benutzerdefinierte Anfrage</string>
@@ -379,7 +379,7 @@
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">MCP-Server werden synchronisiert...</string>
-  <string name="mcp_picker_title">MCP-Server</string>
+  <string name="mcp_picker_title">Konnektoren (MCP)</string>
   <string name="menu">Menü</string>
   <string name="menu_page_afternoon_greeting">Guten Tag👋</string>
   <string name="menu_page_evening_greeting">Guten Abend👋</string>
@@ -737,7 +737,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">URL-Adresse für Streamable-HTTP-Server</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">Konnektoren (MCP)</string>
   <string name="setting_files_page_title">Dateiverwaltung</string>
   <string name="setting_mcp_page_add_header">Header hinzufügen</string>
   <string name="setting_mcp_page_add_one_to_get_started">Füge einen hinzu, um loszulegen</string>
@@ -837,7 +837,7 @@
   <string name="setting_page_extensions_desc">Prompt-Injektionen, Skills und mehr verwalten</string>
   <string name="setting_page_general_settings">Allgemeine Einstellungen</string>
   <string name="setting_page_interaction_notification_settings">Interaktion &amp; Benachrichtigungen</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">Konnektoren (MCP)</string>
   <string name="setting_page_mcp_desc">MCP-Server konfigurieren</string>
   <string name="setting_page_message_display_settings">Nachrichtenanzeige</string>
   <string name="setting_page_model_and_services">Modelle &amp; Dienste</string>
@@ -1981,7 +1981,6 @@
   <string name="workflow_page_done">Fertig</string>
   <string name="workflow_page_delete_title">Workflow löschen</string>
   <string name="workflow_page_started">Workflow gestartet</string>
-  <string name="workflow_page_no_prompt">Noch kein Prompt</string>
   <string name="workflow_trigger_scheduled">Tage und Uhrzeit</string>
   <string name="workflow_trigger_interval">Intervall</string>
   <string name="workflow_trigger_monthly">Monatlich</string>
@@ -2005,7 +2004,6 @@
   <string name="workflow_editor_enabled">Aktiviert</string>
   <string name="workflow_editor_run_now">Jetzt ausführen</string>
   <string name="workflow_editor_place">Ort</string>
-  <string name="workflow_editor_place_none">Ort wählen</string>
   <string name="workflow_editor_transition">Läuft, wenn</string>
   <string name="workflow_editor_place_hint">Speichere Orte unter Einstellungen &gt; Workflows &gt; Orte. Ortsauslöser brauchen die Standortberechtigung, und damit sie im Hintergrund funktionieren, muss der Standort immer erlaubt sein.</string>
   <string name="workflow_editor_tools_note">Jede Ausführung startet eine neue Unterhaltung für diesen Assistenten und verwendet dessen Modell, Tools und Skills. Tools, die eine Bestätigung brauchen (z. B. Kalendereinträge erstellen), werden während der Ausführung nicht beantwortet.</string>
@@ -2029,12 +2027,9 @@
   <string name="place_page_use_current_location">Aktuellen Standort verwenden</string>
   <string name="place_page_show_in_maps">In einer Karten-App anzeigen</string>
   <string name="place_page_delete_title">Ort löschen</string>
-  <string name="place_page_location_permission">Standort</string>
-  <string name="place_page_location_permission_desc">Wird benötigt, um deine aktuelle Position zu speichern und zu bemerken, wenn du einen Ort betrittst oder verlässt.</string>
   <string name="place_page_background_location">Standort immer erlauben</string>
   <string name="place_page_background_location_desc">Orte werden nur bemerkt, während die App im Hintergrund ist, wenn der Standort immer erlaubt ist.</string>
   <string name="place_page_location_unavailable">Standort konnte nicht ermittelt werden</string>
-  <string name="place_page_invalid_coordinates">Gib einen gültigen Breiten- und Längengrad ein</string>
   <string name="permission_location">Standort</string>
   <string name="permission_location_desc">Wird benötigt, um deine aktuelle Position zu speichern und zu bemerken, wenn du einen Ort betrittst oder verlässt.</string>
   <string name="permission_background_location">Standort immer</string>
@@ -2203,4 +2198,16 @@
   <string name="workspace_detail_exit_selection">Auswahl beenden</string>
   <string name="workspace_detail_name_exists">Eine Datei oder ein Ordner mit diesem Namen existiert bereits</string>
   <string name="chat_generation_provider_busy">Anbieter ist vorübergehend ausgelastet</string>
+  <string name="setting_mcp_page_server_info">Server-Info</string>
+  <string name="setting_mcp_page_reauthorize">Erneut autorisieren</string>
+  <string name="setting_mcp_page_logout_message">Dadurch wird die auf diesem Gerät gespeicherte Autorisierung entfernt. Du musst dich erneut autorisieren, um diesen Server zu verwenden.</string>
+  <string name="setting_mcp_page_skills_desc">Skills sind Anweisungen, die der Server für das Modell verfasst. Das Modell kann ihnen folgen und Befehle ausführen, also deaktiviere die Skills, denen du nicht vertraust.</string>
+  <string name="chat_page_nickname_locked">Spitzname %1$s für diesen Assistenten gesperrt</string>
+  <string name="chat_page_nickname_unlocked">Spitzname entsperrt, %1$s wird wieder verwendet</string>
+  <string name="chat_page_nickname_lock">Spitzname für diesen Assistenten sperren</string>
+  <string name="chat_page_nickname_unlock">Spitzname entsperren</string>
+  <string name="workflow_editor_precise">Exakte Zeit verwenden</string>
+  <string name="workflow_editor_precise_desc">Höherer Akkuverbrauch</string>
+  <string name="workflow_editor_precise_denied">Exakte Alarme sind für die App deaktiviert, daher bleiben Ausführungen zeitlich ungenau</string>
+  <string name="workflow_editor_precise_allow">Exakte Alarme zulassen</string>
 </resources>

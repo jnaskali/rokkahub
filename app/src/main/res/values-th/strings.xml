@@ -212,7 +212,7 @@
   <string name="backup_page_unknown_error">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
   <string name="assistant_page_tab_extensions">ส่วนขยาย</string>
   <string name="assistant_page_tab_local_tools">เครื่องมือภายในเครื่อง</string>
-  <string name="assistant_page_tab_mcp">MCP</string>
+  <string name="assistant_page_tab_mcp">ตัวเชื่อมต่อ (MCP)</string>
   <string name="assistant_page_tab_memory">ความจำ</string>
   <string name="assistant_page_tab_prompt">พรอมต์</string>
   <string name="assistant_page_tab_request">คำขอกำหนดเอง</string>
@@ -449,7 +449,7 @@
   <string name="language_spanish">🇪🇸 Español</string>
   <string name="language_traditional_chinese">🇨🇳 繁體中文</string>
   <string name="mcp_picker_syncing">กำลังซิงค์เซิร์ฟเวอร์ MCP...</string>
-  <string name="mcp_picker_title">เซิร์ฟเวอร์ MCP</string>
+  <string name="mcp_picker_title">ตัวเชื่อมต่อ (MCP)</string>
   <string name="menu">เมนู</string>
   <string name="menu_page_afternoon_greeting">สวัสดีตอนบ่าย\uD83D\uDC4B</string>
   <string name="menu_page_evening_greeting">สวัสดีตอนเย็น\uD83D\uDC4B</string>
@@ -749,7 +749,7 @@
   <string name="setting_mcp_page_sse_url_placeholder">https://example.com/sse</string>
   <string name="setting_mcp_page_streamable_http_url_desc">ที่อยู่ URL สำหรับเซิร์ฟเวอร์ Streamable HTTP</string>
   <string name="setting_mcp_page_streamable_http_url_placeholder">https://example.com/mcp</string>
-  <string name="setting_mcp_page_title">MCP</string>
+  <string name="setting_mcp_page_title">ตัวเชื่อมต่อ (MCP)</string>
   <string name="setting_mcp_page_header_name_placeholder">เช่น: Authorization</string>
   <string name="setting_mcp_page_header_value">ค่าส่วนหัว</string>
   <string name="setting_mcp_page_header_value_placeholder">เช่น: Bearer token123</string>
@@ -802,7 +802,7 @@
   <string name="setting_page_extensions_desc">จัดการการแทรกพรอมต์ ทักษะ และอื่น ๆ</string>
   <string name="setting_page_general_settings">การตั้งค่าทั่วไป</string>
   <string name="setting_page_interaction_notification_settings">การโต้ตอบ &amp; การแจ้งเตือน</string>
-  <string name="setting_page_mcp">MCP</string>
+  <string name="setting_page_mcp">ตัวเชื่อมต่อ (MCP)</string>
   <string name="setting_page_mcp_desc">กำหนดค่าเซิร์ฟเวอร์ MCP</string>
   <string name="setting_page_message_display_settings">การแสดงข้อความ</string>
   <string name="setting_page_model_and_services">โมเดล &amp; บริการ</string>
@@ -1981,7 +1981,6 @@
   <string name="workflow_page_done">เสร็จสิ้น</string>
   <string name="workflow_page_delete_title">ลบเวิร์กโฟลว์</string>
   <string name="workflow_page_started">เริ่มเวิร์กโฟลว์แล้ว</string>
-  <string name="workflow_page_no_prompt">ยังไม่มีพรอมต์</string>
   <string name="workflow_trigger_scheduled">วันและเวลา</string>
   <string name="workflow_trigger_interval">ช่วงเวลา</string>
   <string name="workflow_trigger_monthly">รายเดือน</string>
@@ -2005,7 +2004,6 @@
   <string name="workflow_editor_enabled">เปิดใช้งาน</string>
   <string name="workflow_editor_run_now">รันตอนนี้</string>
   <string name="workflow_editor_place">สถานที่</string>
-  <string name="workflow_editor_place_none">เลือกสถานที่</string>
   <string name="workflow_editor_transition">รันเมื่อ</string>
   <string name="workflow_editor_place_hint">บันทึกสถานที่ใน การตั้งค่า &gt; เวิร์กโฟลว์ &gt; สถานที่ ทริกเกอร์สถานที่ต้องใช้สิทธิ์ตำแหน่ง และต้องอนุญาตตำแหน่งตลอดเวลาจึงจะทำงานขณะแอปอยู่ในพื้นหลัง</string>
   <string name="workflow_editor_tools_note">การรันแต่ละครั้งจะเริ่มบทสนทนาใหม่ของผู้ช่วยนี้และใช้โมเดล เครื่องมือ และทักษะของผู้ช่วย เครื่องมือที่ต้องอนุมัติ เช่น การสร้างกิจกรรมในปฏิทิน จะไม่ได้รับคำตอบระหว่างการรัน</string>
@@ -2029,12 +2027,9 @@
   <string name="place_page_use_current_location">ใช้ตำแหน่งปัจจุบัน</string>
   <string name="place_page_show_in_maps">แสดงในแอปแผนที่</string>
   <string name="place_page_delete_title">ลบสถานที่</string>
-  <string name="place_page_location_permission">ตำแหน่ง</string>
-  <string name="place_page_location_permission_desc">จำเป็นเพื่อบันทึกตำแหน่งปัจจุบันของคุณ และเพื่อรับรู้เมื่อคุณมาถึงหรือออกจากสถานที่</string>
   <string name="place_page_background_location">อนุญาตตำแหน่งตลอดเวลา</string>
   <string name="place_page_background_location_desc">จะรับรู้สถานที่ขณะแอปอยู่ในพื้นหลังได้เมื่ออนุญาตตำแหน่งตลอดเวลาเท่านั้น</string>
   <string name="place_page_location_unavailable">ไม่สามารถรับตำแหน่งของคุณได้</string>
-  <string name="place_page_invalid_coordinates">ป้อนละติจูดและลองจิจูดที่ถูกต้อง</string>
   <string name="permission_location">ตำแหน่ง</string>
   <string name="permission_location_desc">จำเป็นเพื่อบันทึกตำแหน่งปัจจุบันของคุณ และเพื่อรับรู้เมื่อคุณมาถึงหรือออกจากสถานที่</string>
   <string name="permission_background_location">ตำแหน่งตลอดเวลา</string>
@@ -2203,4 +2198,16 @@
   <string name="workspace_detail_exit_selection">ออกจากการเลือก</string>
   <string name="workspace_detail_name_exists">มีไฟล์หรือโฟลเดอร์ชื่อนี้อยู่แล้ว</string>
   <string name="chat_generation_provider_busy">ผู้ให้บริการไม่ว่างชั่วคราว</string>
+  <string name="setting_mcp_page_server_info">ข้อมูลเซิร์ฟเวอร์</string>
+  <string name="setting_mcp_page_reauthorize">อนุญาตอีกครั้ง</string>
+  <string name="setting_mcp_page_logout_message">การดำเนินการนี้จะลบการอนุญาตที่บันทึกไว้ในอุปกรณ์นี้ คุณจะต้องอนุญาตอีกครั้งเพื่อใช้งานเซิร์ฟเวอร์นี้</string>
+  <string name="setting_mcp_page_skills_desc">ทักษะคือคำแนะนำที่เซิร์ฟเวอร์เขียนไว้ให้โมเดล โมเดลอาจทำตามคำแนะนำเหล่านั้นและรันคำสั่ง ดังนั้นโปรดปิดทักษะที่คุณไม่ไว้วางใจ</string>
+  <string name="chat_page_nickname_locked">ล็อกชื่อผู้ใช้ %1$s ไว้สำหรับผู้ช่วยนี้แล้ว</string>
+  <string name="chat_page_nickname_unlocked">ปลดล็อกชื่อผู้ใช้แล้ว กลับไปใช้ %1$s อีกครั้ง</string>
+  <string name="chat_page_nickname_lock">ล็อกชื่อเล่นสำหรับผู้ช่วยนี้</string>
+  <string name="chat_page_nickname_unlock">ปลดล็อกชื่อเล่น</string>
+  <string name="workflow_editor_precise">ใช้เวลาแบบแม่นยำ</string>
+  <string name="workflow_editor_precise_desc">ใช้แบตเตอรี่มากขึ้น</string>
+  <string name="workflow_editor_precise_denied">การตั้งเวลาแบบแม่นยำปิดอยู่สำหรับแอปนี้ การรันจึงยังคงเป็นแบบประมาณ</string>
+  <string name="workflow_editor_precise_allow">อนุญาตการตั้งเวลาแบบแม่นยำ</string>
 </resources>

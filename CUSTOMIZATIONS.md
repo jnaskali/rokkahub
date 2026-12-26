@@ -280,7 +280,11 @@ Keep this list up to date whenever the fork diverges from upstream.
   remains. The `@Preview` sample data (`ChartCard`, `Tag`, `CardGroup`, `DataTable`, `AIIcon`) and the Assistant →
   Prompts template-preview sample messages (`AssistantPromptPage`) are English literals rather than resources
   (2026-12-20). Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
-  configured translation API, otherwise new keys stay English-only in every other locale.
+  configured translation API, otherwise new keys stay English-only in every other locale. The same applies to strings
+   upstream adds later: the MCP server detail page's server info, OAuth and skills texts, and the MCP page's
+   authorization texts, are resources (`setting_mcp_page_*`, 2026-12-26 merge); the eight nickname-lock and
+   `workflow_editor_precise*` keys that had stayed English-only are translated, and five never-used keys
+   (`place_page_*`, `workflow_editor_place_none`, `workflow_page_no_prompt`) are removed.
 - **Per-assistant nicknames** (downstream feature): `Assistant.lockedUserNickname` (nullable, `null` = not
   locked; a field on the assistant, so no DataStore key and no schema change, and it is included in backups) holds the
   user nickname an assistant uses instead of the global `DisplaySetting.userNickname`, which is left untouched and stays
@@ -355,7 +359,7 @@ Git merges line by line, so where a fork edit sits decides whether the next upst
 
 ### Conflicts to expect
 
-From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge and from dry runs of a hypothetical upstream 36 against the current tree:
+From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge, the post-3.4.1 merges and from dry runs of a hypothetical upstream 36 against the current tree:
 
 | File | Why | Resolution |
 | --- | --- | --- |
@@ -364,6 +368,8 @@ From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge and from dry runs o
 | `AppDatabaseFactory.kt`, when upstream added a hand-written migration | Upstream adds an import and a list entry where the fork removed `Migration_34_35`. | Take upstream's two new lines, not the reappearing `Migration_34_35` ones, and wrap the new migration in `RokkaMigrations.kt`. |
 | `res/values-*/strings.xml` | Both sides add keys. | Keep both sides, then `grep -o 'name="[^"]*"' \| sort \| uniq -d`: a key both sides define fails the resource build, so drop the fork's definition. |
 | Upstream files where the fork replaced hard-coded strings (2026-12: `WorkspaceDetailPage.kt`, `WorkspaceDetailVM.kt`) | Upstream localizes the same literals itself. | Take upstream's side, drop the fork's keys for them, and keep only the fork feature the file carries (there `setShellCommandWhitelist`, `// Rokka`). |
+| `SearchService.kt` (`TYPES`) | The fork keeps the RikkaHub search provider and Latin brand names; upstream removed `RikkaHubOptions` from the list. | Keep the fork's list. The provider stays addable on purpose. |
+| `SettingMcpPage.kt`, `SettingMcpDetailPage.kt` | Upstream reworks the pages and still writes their new texts as Chinese literals. | Take upstream's layout and move its literals to `setting_mcp_page_*` keys; the fork's existing OAuth keys are reused. |
 | Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
 | `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
 | Files carrying the fork's S3 prefix (3.4.1: `S3Sync.kt`; `S3Config.kt` and `S3Tab.kt` merged on their own) | Upstream made the prefix a setting (`S3Config.path`, `backupPrefix()`). | Take upstream's `backupPrefix()` for writing and filtering, make the fork's `rokkahub_backups` the default and the placeholder, and keep listing the legacy `rikkahub_backups/` next to the configured path. |
@@ -384,7 +390,7 @@ After resolving, `grep -n '^<<<<<<<\|^>>>>>>>'` over the conflicted files must b
    - `git diff <tag> --stat` is the fork's whole delta. It must have grown only by what the merge adds on purpose.
    - Fork-only string keys: list the keys in `app/src/main/res/values/strings.xml` that the tag lacks
      (`comm -23` of the two `grep -o 'name="[^"]*"'` lists) before merging, and check after it that every one is
-     still there. 255 keys after the 3.4.1 merge.
+     still there. 254 keys after the 2026-12-26 merge.
 4. Version in `app/build.gradle.kts`: `versionName` is the upstream version, the build appends `-<build>`
    (`rokkaLocalBuild`, 1 unless the release workflow sets it), and `versionCode` goes up. Tags are
    `<upstream version>-<build>`, without a `v`.
