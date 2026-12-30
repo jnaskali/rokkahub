@@ -741,6 +741,7 @@ private fun sourceLabel(source: SourceUsage): String {
             UsageSource.MEMORY -> R.string.stats_page_source_memory
             UsageSource.OCR -> R.string.stats_page_source_ocr
             UsageSource.LOREBOOK -> R.string.stats_page_source_lorebook
+            UsageSource.TOOL_APPROVAL -> R.string.stats_page_source_tool_approval
         }
     )
 }

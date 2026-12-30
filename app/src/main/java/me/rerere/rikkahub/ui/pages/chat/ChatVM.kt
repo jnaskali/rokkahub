@@ -46,6 +46,7 @@ import me.rerere.rikkahub.data.model.MessageNode
 import me.rerere.rikkahub.data.model.NodeFavoriteTarget
 import me.rerere.rikkahub.data.model.getAssistantOf
 import me.rerere.rikkahub.data.model.getChatModelOf
+import me.rerere.rikkahub.data.model.workspaceIds // Rokka
 import me.rerere.rikkahub.data.repository.FavoriteRepository
 import me.rerere.rikkahub.data.repository.WorkspaceRepository
 import me.rerere.rikkahub.service.BackgroundShellManager
@@ -242,12 +243,14 @@ class ChatVM(
         settings.getChatModelOf(conversation)
     }.stateIn(viewModelScope, SharingStarted.Lazily, settings.value.getChatModelOf(conversation.value))
 
-    // 错误状态
+    // 错误状态，只显示这个对话的
     val errors: StateFlow<List<ChatError>> = chatService.errors
+        .map { errors -> errors.filter { it.isVisibleIn(_conversationId) } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     fun dismissError(id: Uuid) = chatService.dismissError(id)
 
-    fun clearAllErrors() = chatService.clearAllErrors()
+    fun clearAllErrors() = chatService.clearErrors(_conversationId)
 
     val messageQueue = chatService.getInboxFlow(_conversationId)
 
@@ -356,8 +359,8 @@ class ChatVM(
         }
     }
 
-    suspend fun forkMessage(message: UIMessage): Conversation {
-        return chatService.forkConversationAtMessage(_conversationId, message.id)
+    suspend fun forkMessage(messageId: Uuid, fromLastCheckpoint: Boolean): Conversation {
+        return chatService.forkConversationAtMessage(_conversationId, messageId, fromLastCheckpoint)
     }
 
     fun deleteMessage(message: UIMessage) {
@@ -389,11 +392,18 @@ class ChatVM(
     /**
      * Rokka: 把这条命令按完全匹配规则加进工作区的免审批白名单, 并批准当前这次调用。
      * 保存失败也照常批准, 因为用户点的就是允许; 新规则对之后创建的工具生效。
+     *
+     * 上游 3.5 起一个助手可以绑定多个工作区, 命令参数里的 workspace 是目标工作区的标签
+     * (`BoundWorkspace.label`, 名称#ID 前 8 位); 没有时就是主工作区。
      */
-    fun alwaysAllowShellCommand(toolCallId: String, command: String) {
+    fun alwaysAllowShellCommand(toolCallId: String, command: String, workspaceLabel: String? = null) {
         viewModelScope.launch {
-            assistant.value.workspaceId?.toString()?.let { workspaceId ->
-                runCatching { workspaceRepository.addShellCommandToWhitelist(workspaceId, command) }
+            val idPrefix = workspaceLabel?.substringAfterLast('#')?.takeIf { it.isNotEmpty() }
+            val workspaceId = assistant.value.workspaceIds
+                .firstOrNull { id -> idPrefix != null && id.toString().startsWith(idPrefix) }
+                ?: assistant.value.workspaceId
+            workspaceId?.toString()?.let { id ->
+                runCatching { workspaceRepository.addShellCommandToWhitelist(id, command) }
                     .onFailure { Log.w(TAG, "addShellCommandToWhitelist failed", it) }
             }
             chatService.handleToolApproval(_conversationId, toolCallId, approved = true)

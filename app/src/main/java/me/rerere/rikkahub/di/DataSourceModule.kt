@@ -19,6 +19,7 @@ import me.rerere.rikkahub.data.ai.LorebookUpdater
 import me.rerere.rikkahub.data.ai.MemoryConsolidationScheduler
 import me.rerere.rikkahub.data.ai.MemoryConsolidator
 import me.rerere.rikkahub.data.ai.RequestLoggingInterceptor
+import me.rerere.rikkahub.data.ai.ToolApprovalReviewer
 import me.rerere.rikkahub.data.ai.TranslationHandler
 import me.rerere.rikkahub.data.ai.UsageRecorder
 import me.rerere.rikkahub.data.ai.account.ProviderAccountManager
@@ -192,6 +193,10 @@ val dataSourceModule = module {
     }
 
     single { LorebookUpdateHandoff() }
+
+    single {
+        ToolApprovalReviewer(context = get(), providerManager = get(), usageRecorder = get())
+    }
 
     single<OkHttpClient> {
         val settingsStore: SettingsStore = get()

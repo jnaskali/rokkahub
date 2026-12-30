@@ -23,12 +23,16 @@ Keep this list up to date whenever the fork diverges from upstream.
   Upstream's 3.4.1 made the S3 prefix a setting (`S3Config.path`, edited in the backup page's S3
   tab); its default and placeholder are `rokkahub_backups` in the fork, and `S3Sync` lists the
   configured path next to the legacy `rikkahub_backups/`.
+  Upstream's 3.5.0 ChatGPT sign-in (`data/ai/account/ChatGPTAuth.kt`) registers the app with ChatGPT under an agent
+  name, which shows up in the user's ChatGPT settings; `AGENT_NAME` is `RokkaHub` here (`// Rokka`, asserted in
+  `ChatGPTAuthTest`). The three `setting_provider_page_chatgpt_*` strings were rebranded in every locale.
   When a merge brings in a new upstream string that names the app, rebrand it the same way.
 - **No tracking or telemetry**: Firebase Analytics and Crashlytics are gone (Gradle plugins, BOM,
   the event logging in `ChatVM`, and the `GOOGLE_SERVICES_JSON` step in both workflows), so the
   app builds without `google-services.json`. The `google-services`, `firebase-bom` and
-  `firebase-crashlytics` entries upstream keeps in `gradle/libs.versions.toml` are dropped on merge.
-  The on-device `CrashHandler` and the in-app Request
+  `firebase-crashlytics` entries upstream keeps in `gradle/libs.versions.toml` are dropped on merge, as are the
+  Firebase Analytics and Crashlytics imports that 3.5.0 put in `AppModule.kt` (the `android.content.Context` import
+  next to them stays: upstream's `DocumentReader` needs it). The on-device `CrashHandler` and the in-app Request
   Logs page are untouched.
 - **No phone-home**: the update checker (`updates.rikka-ai.com`) is removed together with the
   drawer's update card and the "pause for N days" reminder setting, as are `SponsorAPI`
@@ -44,10 +48,17 @@ Keep this list up to date whenever the fork diverges from upstream.
   from `ai` and `mediagen`. The default TTS preset is OpenAI instead of AiHubMix and the SiliconFlow
   preset no longer links to a referral URL. Providers that users already configured are kept.
   Upstream keeps adding reseller presets (after 3.4.0: the built-in and recommended "砂糖酒馆" preset
-  with its affiliate sign-up link); on merge they are dropped with the rest of the block, so
+  with its affiliate sign-up link; 3.5.0: the built-in "新希望" preset, which also brought the Firebase imports
+  back); on merge they are dropped with the rest of the block, so
   `DefaultProviders.kt` resolves to the fork's side and `RecommendedProviders.kt` stays deleted. The
-  preset's icon (`assets/icons/shatang.png`) and its `AIIconMatcher` pattern are kept like the other
-  sponsors' icons: they only render for a provider the user has configured themselves.
+  presets' icons (`assets/icons/shatang.png`, `xinxiwang.png`) and their `AIIconMatcher` patterns are kept like the
+  other sponsors' icons: they only render for a provider the user has configured themselves.
+  Upstream's 3.5.0 provider categories are kept as they are: `data/datastore/ProviderCategory.kt` maps provider IDs
+  to categories, including those of the sponsor presets, which only matters for a provider the user configured
+  themselves, like the icons, and the `ProviderCategoryFilter` chips stay on the provider page. The registry's one
+  reference to the dropped `SEAN_AI_PROVIDER_ID` val is the literal UUID with a `// Rokka` comment;
+  `ProviderCategoryTest` checks `DEFAULT_PROVIDERS` only, and `SettingProviderPage.kt` keeps the filter and loses
+  `RecommendProviderButton`/`Item`.
 - **OpenRouter attribution is a setting** (downstream): `NetworkSetting.openRouterAppTitle` /
   `openRouterAppUrl` (defaults `RikkaHub` / `https://rikka-ai.com`) are applied to `openrouter.ai`
   requests only by `data/remote/OpenRouterAttributionInterceptor.kt` and edited under Settings →
@@ -130,7 +141,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   usage range (`data/ai/CostStats.kt`, `ui/pages/stats/StatsCostSection.kt`, state in
   `StatsVM.costs`): total cost with an input/cached/output split, a daily (monthly for "All")
   bar chart, rankings by model, provider and source, and a note when some tokens of the period
-  belong to models without a price. It counts every usage record, assistant or not. The token
+  belong to models without a price. It counts every usage record, assistant or not. Upstream's 3.5.0
+  `UsageSource.TOOL_APPROVAL` (the automatic approval reviewer) has a label in the source ranking like the fork's
+  `LOREBOOK`. The token
   usage section gets a "By provider" ranking in the same file. Amounts are always plain
   decimals: a cent and up has two decimals, smaller ones four significant digits
   (`$0.00002412`, never `2.412e-05`).
@@ -170,11 +183,6 @@ Keep this list up to date whenever the fork diverges from upstream.
   (`RouteActivity.kt`, `PromptPage(openLorebooks)`). The Manage button and the empty-state button of the lorebook
   list in the chat's extension sheet (`ExtensionSelector.kt`) and on the assistant's Extensions page
   (`AssistantExtensionsPage.kt`) set it; every other entry point still opens the first tab.
-- **Background opacity slider** (downstream fix): `AssistantBasicPage.kt` rounded the slider value through
-  `toFixed(2)` and `toFloatOrNull()`, which formats with the device's default locale. In comma-decimal locales
-  (Finnish, German, …) the parse failed and the `?: 1.0f` fallback always wrote 100%, so the slider appeared
-  stuck. The value is now rounded arithmetically (`(it * 100).roundToInt() / 100f`); `toFixed` itself is left
-  unchanged for display use.
 - **Titles and suggestions follow the conversation's language** (downstream fix): the default title prompt
   (`prompts/TitleSummary.kt`), the default suggestion prompt (`prompts/Suggestion.kt`) and the default assistant
   system prompt (`DefaultSettings.kt`) no longer tell the model to answer in a fixed language, which was the
@@ -253,11 +261,19 @@ Keep this list up to date whenever the fork diverges from upstream.
   `<`, `>`, `(`, `)`, a backtick or `$(` (also inside double quotes for the last two), so `ls; rm -rf ~` still asks.
   Exact rules have no such check. The rules only take effect while the Execute Command switch under Tool Approval is on;
   with it off nothing asks anyway. Logic is `data/ai/tools/ShellCommandWhitelist.kt` (unit tested); the only change in
-  upstream tool code is the `needsApproval` lambda of the shell tool in `WorkspaceTools.kt`. UI: `WorkspaceShellWhitelistCard`
+  upstream tool code is the `needsApproval` lambda of the shell tool in `WorkspaceTools.kt`, which since upstream's
+  3.5.0 multi-workspace refactor checks the whitelist of the workspace the call is bound to
+  (`targets.needsApproval("workspace_shell", input) && !isShellCommandWhitelisted(input, targets.resolve(input).entity.shellCommandWhitelist())`).
+  The whitelist is written through `WorkspaceDAO.updateShellCommandWhitelist` (`// Rokka`): upstream's 3.5.0 `insert`
+  is create-only and whole-row write-backs are forbidden there, as they would overwrite a concurrently written
+  `sandbox_id`. UI: `WorkspaceShellWhitelistCard`
   under Tool Approval on the workspace's Basic tab (shown only when the switch is on), and a third button, "Always allow
   this command", on a pending Execute Command approval in the chat, which asks for confirmation, then saves the command as
   an exact rule and approves the call. Its callback is threaded through `ChatPage`, `ChatList`, `ChatMessage` and `ChatMessageTools` like
-  `onToolAnswer`; `ChatVM` gets a `WorkspaceRepository` for it. The floating chat window does not offer the button.
+  `onToolAnswer`, carrying the `workspace` label of the tool call (`ChatMessageTools` reads the argument), since upstream's
+  3.5.0 wraps tool content in `QuotableContent` there; `ChatVM.alwaysAllowShellCommand` resolves the workspace by the
+  label's `#id8` suffix through `workspaceIds` (the primary workspace when it doesn't match) and gets a
+  `WorkspaceRepository` for it. The floating chat window does not offer the button.
   Caveats: a saved whitelist applies to tools created afterwards, not to the rest of a running turn; a prefix rule covers
   every argument of that command, so `rm*` approves deletions; commands that run other commands under their own name
   (`sh -c`, `xargs`, `env`, `sudo`, `find -exec`) are approved whole by a prefix rule for them; matching is by literal
@@ -277,7 +293,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   literals. Upstream later localized the workspace detail page itself (`WorkspaceError` with `workspace_detail_*` keys,
   2026-12-20 merge); the fork's export-selection keys and its `Context` shim in `WorkspaceDetailVM` /
   `WorkspaceDetailPage` were dropped for upstream's, and of the VM's literals only the terminal's `"Command failed"`
-  remains. The `@Preview` sample data (`ChartCard`, `Tag`, `CardGroup`, `DataTable`, `AIIcon`) and the Assistant →
+  remains. Upstream's 3.5.1 localized the workspace file editor's failure texts as well (`toWorkspaceError` with
+  `workspace_detail_open_source_failed` and `workspace_ssh_editor_save_failed`); the fork's
+  `workspace_file_editor_read_failed` and `_save_failed` keys were dropped for them (2026-12-30 merge). The `@Preview` sample data (`ChartCard`, `Tag`, `CardGroup`, `DataTable`, `AIIcon`) and the Assistant →
   Prompts template-preview sample messages (`AssistantPromptPage`) are English literals rather than resources
   (2026-12-20). Run `bun tools/i18n/src/cli.ts translate-missing` before committing a fork feature; it needs credit on the
   configured translation API, otherwise new keys stay English-only in every other locale. The same applies to strings
@@ -325,7 +343,9 @@ Keep this list up to date whenever the fork diverges from upstream.
   34 → 35, the number upstream's next step uses, so upstream's steps from 34 on are shifted by one here ("Database
   changes" below has the numbering). Upstream's migration files stay byte-identical to upstream:
   `data/db/RokkaMigrations.kt` re-labels them (upstream's `Migration_34_35` runs as 35 → 36), and
-  `AppDatabaseFactory.builder` registers the wrappers as the first entries of its list. `builder` is the part of
+  `AppDatabaseFactory.builder` registers the wrappers as the first entries of its list. An `AutoMigration` upstream
+  adds needs no wrapper, only the shifted numbers: upstream's 35 → 36 (3.5.0, `sandbox_config` and `sandbox_id` on
+  `workspaces`) is `AutoMigration(from = 36, to = 37)` here, the last entry of the list. `builder` is the part of
   `create` up to and including the migrations, so that a test opens a database exactly as the app does; the fork's
   `AutoMigration` is likewise the first entry of the `autoMigrations` list in `AppDatabase.kt`. Upstream's device test
   `Migration_34_35_Test.kt` is dropped, as it targets upstream's slot. `RokkaMigrationsTest`
@@ -359,7 +379,7 @@ Git merges line by line, so where a fork edit sits decides whether the next upst
 
 ### Conflicts to expect
 
-From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge, the post-3.4.1 merges and from dry runs of a hypothetical upstream 36 against the current tree:
+From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge, the post-3.4.1 merges, the 3.5.1 merge and from dry runs of a hypothetical upstream 36 against the current tree:
 
 | File | Why | Resolution |
 | --- | --- | --- |
@@ -367,9 +387,18 @@ From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge, the post-3.4.1 mer
 | `AppDatabase.kt` | Both sides change `version`. | Upstream's number plus F. The fork's `AutoMigration` lines are at the top of the list and merge on their own. |
 | `AppDatabaseFactory.kt`, when upstream added a hand-written migration | Upstream adds an import and a list entry where the fork removed `Migration_34_35`. | Take upstream's two new lines, not the reappearing `Migration_34_35` ones, and wrap the new migration in `RokkaMigrations.kt`. |
 | `res/values-*/strings.xml` | Both sides add keys. | Keep both sides, then `grep -o 'name="[^"]*"' \| sort \| uniq -d`: a key both sides define fails the resource build, so drop the fork's definition. |
-| Upstream files where the fork replaced hard-coded strings (2026-12: `WorkspaceDetailPage.kt`, `WorkspaceDetailVM.kt`) | Upstream localizes the same literals itself. | Take upstream's side, drop the fork's keys for them, and keep only the fork feature the file carries (there `setShellCommandWhitelist`, `// Rokka`). |
+| Upstream files where the fork replaced hard-coded strings (2026-12: `WorkspaceDetailPage.kt`, `WorkspaceDetailVM.kt`; 2026-12-30: `WorkspaceFileEditorPage.kt`) | Upstream localizes the same literals itself. | Take upstream's side, drop the fork's keys for them, and keep only the fork feature the file carries (there `setShellCommandWhitelist`, `// Rokka`). In the file editor, keep one `R` import: upstream moved it to line 3 and the fork's copy stayed at its sorted place. |
 | `SearchService.kt` (`TYPES`) | The fork keeps the RikkaHub search provider and Latin brand names; upstream removed `RikkaHubOptions` from the list. | Keep the fork's list. The provider stays addable on purpose. |
 | `SettingMcpPage.kt`, `SettingMcpDetailPage.kt` | Upstream reworks the pages and still writes their new texts as Chinese literals. | Take upstream's layout and move its literals to `setting_mcp_page_*` keys; the fork's existing OAuth keys are reused. |
+| `SettingProviderPage.kt` (3.5.1) | Upstream adds the `ProviderCategoryFilter` chips where the fork deleted the "Recommended" sheet. | Keep the filter and `label()`, drop `RecommendProviderButton`/`Item` and their imports. The `@Composable` that ends upstream's hunk belongs to `ImportProviderButton`, and `rememberScrollState` stays imported. |
+| `WorkspaceTools.kt`, `ChatMessageTools.kt`, `ChatMessage.kt`, `ChatList.kt`, `ChatPage.kt`, `ChatVM.kt` (3.5.1) | Upstream's multi-workspace refactor and its `QuotableContent` wrapper land on the whitelist's `needsApproval` lambda and on the "Always allow" callback. | Keep upstream's structure and re-apply the fork line inside it ("Workspace commands without confirmation"). |
+| `GoogleProvider.kt`, `InteractionsAPI.kt` (3.5.1) | Upstream's `toJsonRequestBody()` next to the fork's removed `configureReferHeaders`. | Take upstream's body; the headers stay gone. |
+| `UsageRecorder.kt`, `StatsPage.kt` (3.5.1) | Both sides add a `UsageSource` arm (`LOREBOOK`, `TOOL_APPROVAL`). | Keep both; the fork-only `StatsCostSection.kt` needs the new arm too. |
+| `AssistantBasicPage.kt` (3.5.1) | Both sides fixed the background opacity slider, upstream with the same expression. | Take upstream's side; the fork's fix stopped being a difference. |
+| `AppModule.kt` (3.5.1) | Upstream's Firebase imports come back. | Drop them, keep the `Context` import. |
+| `DataSourceModule.kt` (3.5.1) | Both sides append a DI provider at the end of the list. | Keep both, the fork's first. |
+| `Markdown.kt` (3.5.1) | Upstream drops the `R` import the fork's table, copy and download strings still use. | Re-add `import me.rerere.rikkahub.R` with `// Rokka`. |
+| Upstream code that refers to what the fork dropped, without a conflict marker (3.5.1: `ProviderCategory.kt` and `ProviderCategoryTest.kt` use `SEAN_AI_PROVIDER_ID` and `RECOMMENDED_PROVIDERS`; `WorkspaceRepository.kt` used the removed `WorkspaceDAO.upsert`) | It compiles against upstream's tree, not the fork's. | The Kotlin compile finds it. Inline the value or follow upstream's new API with `// Rokka`: the literal UUID there, a column `UPDATE` (`updateShellCommandWhitelist`) here. |
 | Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
 | `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
 | Files carrying the fork's S3 prefix (3.4.1: `S3Sync.kt`; `S3Config.kt` and `S3Tab.kt` merged on their own) | Upstream made the prefix a setting (`S3Config.path`, `backupPrefix()`). | Take upstream's `backupPrefix()` for writing and filtering, make the fork's `rokkahub_backups` the default and the placeholder, and keep listing the legacy `rikkahub_backups/` next to the configured path. |
@@ -384,13 +413,20 @@ After resolving, `grep -n '^<<<<<<<\|^>>>>>>>'` over the conflicted files must b
 1. `./gradlew spotlessApply`. It formats the Kotlin files that differ from `origin/master`, which after a merge is
    everything the merge touched; upstream's files are clean under the same rules, so only resolved files change.
 2. `./gradlew :app:testGithubDebugUnitTest assembleGithubDebug`. `RokkaMigrationsTest` is part of the unit tests, so
-   the database upgrade is covered. `./gradlew test` adds the other modules; `mediagen` and `oauth` have failures
-   that predate the fork's merges (checked against the tree before 3.4.0), so only new failures matter.
+   the database upgrade is covered. `./gradlew test` adds the other modules; `oauth`
+   (`OAuthLoopbackCallbackServerTest`) has a failure that predates the fork's merges (checked against the tree before
+   3.4.0), and since 3.5.0 so does `workspace` (`SandboxSessionsTest`: `ConnectException` to the MockWebServer it
+   starts; the same 25 of 98 fail on upstream's own 3.5.1 tree here), so only new failures matter.
 3. Check that nothing of the fork was lost:
    - `git diff <tag> --stat` is the fork's whole delta. It must have grown only by what the merge adds on purpose.
    - Fork-only string keys: list the keys in `app/src/main/res/values/strings.xml` that the tag lacks
      (`comm -23` of the two `grep -o 'name="[^"]*"'` lists) before merging, and check after it that every one is
-     still there. 254 keys after the 2026-12-26 merge.
+     still there. 252 keys after the 2026-12-30 merge.
+   - Koin definitions: a `single { }` dropped while resolving a DI module still compiles (its import stays)
+     and the unit tests don't build the graph, so it only shows as `InstanceCreationException` at runtime
+     (3.5.1: upstream's `ToolApprovalReviewer`, which crashed `ChatVM` on start). After resolving `di/`, list the
+     removed lines (`git diff <tag> -- app/src/main/java/me/rerere/rikkahub/di/`) and check they are intended
+     removals only; when a device is at hand, install the debug APK and open a chat.
 4. Version in `app/build.gradle.kts`: `versionName` is the upstream version, the build appends `-<build>`
    (`rokkaLocalBuild`, 1 unless the release workflow sets it), and `versionCode` goes up. Tags are
    `<upstream version>-<build>`, without a `v`.
@@ -478,6 +514,7 @@ Let F be the number of fork schema changes released so far (currently 1) and N u
    with other data, extend the rows in `assertUpgraded`.
 5. Update F in this section and the chain below.
 
-The chain after the 3.4.0 merge ends in `AutoMigration` 33 → 34 (upstream), `AutoMigration`
-34 → 35 (`// Rokka`, `shell_command_whitelist`) and 35 → 36 (`RokkaMigrations`, upstream's `Migration_34_35` with the
-`preview` column and its backfill), with schema files 1 to 36 in `app/schemas/`.
+The chain after the 3.5.1 merge ends in `AutoMigration` 33 → 34 (upstream), `AutoMigration`
+34 → 35 (`// Rokka`, `shell_command_whitelist`), 35 → 36 (`RokkaMigrations`, upstream's `Migration_34_35` with the
+`preview` column and its backfill) and `AutoMigration` 36 → 37 (upstream's 35 → 36, `workspaces.sandbox_config` and
+`sandbox_id`), with schema files 1 to 37 in `app/schemas/`.

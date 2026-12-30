@@ -82,8 +82,8 @@ Material 3 look (cards with dividers, plain forms).
 - **workspace**: Sandboxed per-workspace file system and shell execution environment exposed to the AI as tools.
 - **terminal**: Terminal emulator core taken from termux-app's `terminal-emulator` (package `com.termux.terminal`, kept
   binary compatible with the `terminal-view` aar). `TerminalSession` runs over a `TerminalTransport`: local PRoot
-  terminals use `LocalPtyTransport`, SSH workspaces use the app's `SshTerminalTransport`. Origin and local changes are
-  listed in terminal/README.md.
+  terminals use `LocalPtyTransport`, SSH and cloud sandbox workspaces use the app's `RemoteTerminalTransport`. Origin and local
+  changes are listed in terminal/README.md.
 
 ## Concepts
 

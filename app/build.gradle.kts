@@ -24,8 +24,8 @@ android {
         applicationId = "fi.naskali.rokkahub"
         minSdk = 26
         targetSdk = 37
-        versionCode = 203
-        versionName = "3.4.1"
+        versionCode = 205
+        versionName = "3.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
