@@ -59,6 +59,8 @@ Keep this list up to date whenever the fork diverges from upstream.
   reference to the dropped `SEAN_AI_PROVIDER_ID` val is the literal UUID with a `// Rokka` comment;
   `ProviderCategoryTest` checks `DEFAULT_PROVIDERS` only, and `SettingProviderPage.kt` keeps the filter and loses
   `RecommendProviderButton`/`Item`.
+  After 3.5.1 upstream moved the STA1N preset to `cdn.sta1n.cn` and turned MIYU's sponsor slot into a top
+  banner (`docs/sponsors/miyu-banner*.svg`); both were dropped on merge.
 - **OpenRouter attribution is a setting** (downstream): `NetworkSetting.openRouterAppTitle` /
   `openRouterAppUrl` (defaults `RikkaHub` / `https://rikka-ai.com`) are applied to `openrouter.ai`
   requests only by `data/remote/OpenRouterAttributionInterceptor.kt` and edited under Settings →
@@ -402,7 +404,7 @@ From the 3.4.0 merge, the post-3.4.0 merges, the 3.4.1 merge, the post-3.4.1 mer
 | Files the fork deleted | Upstream changes them or adds new uses (3.4.0: `ProfilePage`, `ProfileVM`). | Keep them deleted, strip the uses. |
 | `app/build.gradle.kts` | The fork's `applicationId`, version suffix and removed Firebase; upstream's new dependencies. | Keep the fork's lines, take upstream's dependencies. |
 | Files carrying the fork's S3 prefix (3.4.1: `S3Sync.kt`; `S3Config.kt` and `S3Tab.kt` merged on their own) | Upstream made the prefix a setting (`S3Config.path`, `backupPrefix()`). | Take upstream's `backupPrefix()` for writing and filtering, make the fork's `rokkahub_backups` the default and the placeholder, and keep listing the legacy `rikkahub_backups/` next to the configured path. |
-| `README.md`, `docs/` | The fork rewrote them. | Take the fork's side; remove promotion that upstream adds back (sponsors, donations, downloads, star history). |
+| `README.md`, `README_ZH_*.md`, `docs/` | The fork rewrote `README.md`, deleted the translated READMEs, and carries no sponsor content (after 3.5.1: upstream adds `docs/sponsors/` banners). | Take the fork's side; remove promotion that upstream adds back (sponsors, donations, downloads, star history). |
 | Files fork features hook into (`ChatService.kt`, `ChatDrawerVM.kt`, `ChatMessageNerdLine.kt`, `ChatDrawer.kt`) | Upstream reworks the same method. | Keep both behaviours. The fork's unit tests (`WorkflowToolTest`, `ShellCommandWhitelistTest`, `SettingsFieldsTest`) tell whether its part survived. |
 
 A conflict in an import block can leave an import in twice (3.4.0: `Markdown.kt`), which fails the Kotlin compile.
